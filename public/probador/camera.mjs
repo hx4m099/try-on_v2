@@ -14,11 +14,21 @@ class LiveGarment extends HTMLElement {
   async start(){
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('camera')
     this.report('Esperando permiso para la cámara…')
-    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false})
+    const stream=await navigator.mediaDevices.getUserMedia({video:{...(this.dataset.device ? {deviceId:{exact:this.dataset.device}} : {facingMode:'user'}),width:{ideal:640},height:{ideal:480}},audio:false})
     if(this.cancelled){stream.getTracks().forEach(t=>t.stop());return}
     this.stream=stream
+    const track=stream.getVideoTracks()[0]
+    navigator.mediaDevices.enumerateDevices().then(devices=>{
+      if(this.cancelled)return
+      this.dispatchEvent(new CustomEvent('camera-list',{bubbles:true,detail:{
+        active:track.getSettings().deviceId,
+        devices:devices.filter(d=>d.kind==='videoinput').map(d=>({id:d.deviceId,label:d.label}))
+      }}))
+    }).catch(()=>{})
+    track.onended=()=>{if(!this.cancelled)this.report('La cámara se desconectó. Selecciona otra o vuelve a iniciarla.')}
     const video=document.createElement('video'),canvas=document.createElement('canvas')
-    video.playsInline=true;video.muted=true;video.srcObject=stream
+    canvas.style.visibility="hidden"
+    video.autoplay=true;video.playsInline=true;video.muted=true;video.srcObject=stream
     this.replaceChildren(video,canvas)
     await video.play()
     if(this.cancelled)return
@@ -29,17 +39,41 @@ class LiveGarment extends HTMLElement {
     if(this.cancelled){model.close();return}
     this.model=model
     const view=this.view=this.createRenderer(canvas)
+    const probe=document.createElement('canvas')
+    probe.width=16;probe.height=12
+    const pixels=probe.getContext('2d',{willReadFrequently:true})
+    let darkFrames=0,lastSample=0,lastFrame=performance.now()
     let previous=-1
     const frame=()=>{
       if(this.cancelled)return
       try{
         if(video.readyState>=2 && video.currentTime-previous>=.055){
+          lastFrame=performance.now()
           previous=video.currentTime
+          if(pixels && lastFrame-lastSample>=500){
+            lastSample=lastFrame
+            pixels.drawImage(video,0,0,16,12)
+            const rgba=pixels.getImageData(0,0,16,12).data
+            const dark=!rgba.some((value,index)=>index%4!==3 && value>12)
+            darkFrames=dark ? darkFrames+1 : 0
+          }
+          if(darkFrames>=3 || track.muted){
+            canvas.style.visibility="hidden"
+            this.report('La cámara está enviando una imagen negra. Revisa la tapa de privacidad o selecciona otra cámara.')
+            this.raf=requestAnimationFrame(frame)
+            return
+          }
           const result=model.detectForVideo(video,performance.now())
           const pts=result.landmarks[0],world=result.worldLandmarks[0]
           if(pts && world && Math.max(pts[11].visibility,pts[12].visibility)>.45 && Math.max(pts[23].visibility,pts[24].visibility)>.4){
-            this.report(view.draw(pts,world,this.dataset.style,this.dataset.color,video.videoWidth,video.videoHeight))
-          }else {view.clear();this.report('Acércate al centro y deja visibles los hombros y las caderas.')}
+            const status=view.draw(pts,world,this.dataset.style,this.dataset.color,video.videoWidth,video.videoHeight)
+            canvas.style.visibility=status==='Seguimiento activo'?'visible':'hidden'
+            this.report(status)
+          }else {canvas.style.visibility="hidden";view.clear();this.report('Acércate al centro y deja visibles los hombros y las caderas.')}
+        }
+        if(performance.now()-lastFrame>3500){
+          canvas.style.visibility="hidden"
+          this.report('No llegan imágenes de la cámara. Selecciona otra cámara o vuelve a iniciarla.')
         }
         this.raf=requestAnimationFrame(frame)
       }catch{this.release();this.report('Se interrumpió el seguimiento. Detén y vuelve a iniciar la cámara.')}

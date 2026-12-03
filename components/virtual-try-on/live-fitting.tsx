@@ -29,11 +29,20 @@ export function LiveFitting({ product }: { product: Product }) {
   const [open,setOpen]=useState(false), [running,setRunning]=useState(false)
   const [products,setProducts]=useState<Product[]>([product]), [id,setId]=useState(product.id)
   const [message,setMessage]=useState("Preparando la cámara…")
+  const [devices,setDevices]=useState<{id:string;label:string}[]>([])
+  const [device,setDevice]=useState("")
+  const [activeDevice,setActiveDevice]=useState("")
   const listen = useCallback((node: HTMLDivElement | null) => {
     if (!node) return
     const status = (event: Event) => setMessage((event as CustomEvent<string>).detail)
     node.addEventListener("pose-status", status)
-    return () => node.removeEventListener("pose-status", status)
+    const list=(event:Event)=>{
+      const detail=(event as CustomEvent).detail
+      setDevices(detail.devices)
+      setActiveDevice(detail.active || "")
+    }
+    node.addEventListener("camera-list",list)
+    return () => {node.removeEventListener("pose-status",status);node.removeEventListener("camera-list",list)}
   }, [])
   const selected=products.find(p=>p.id===id) ?? product
   const [engine,setEngine]=useState<typeof import("./wearable-renderer")>()
@@ -56,9 +65,12 @@ export function LiveFitting({ product }: { product: Product }) {
       <label className="grid gap-1">Prenda<select className="rounded-md border bg-background p-2" value={id} onChange={e=>setId(e.target.value)}>
         {products.map(p=><option key={p.id} value={p.id}>{p.nombre}</option>)}
       </select></label>
+      {devices.length>1 && <label className="grid gap-1">Cámara<select className="rounded-md border bg-background p-2" value={device || activeDevice} onChange={event=>{setMessage("Cambiando de cámara…");setDevice(event.target.value)}}>
+        {devices.map((d,index)=><option key={d.id} value={d.id}>{d.label || `Cámara ${index+1}`}</option>)}
+      </select></label>}
       <p className="text-sm text-muted-foreground">Modelo 3D aproximado con seguimiento corporal. El vídeo se procesa en tu dispositivo.</p>
       {running && fit && engine && <div ref={listen}><Script type="module" src="/probador/camera.mjs" onError={()=>setMessage("No se pudo cargar el probador. Comprueba tu conexión.")}/>
-        {createElement("live-garment",{ref:(node: HTMLElement & {createRenderer?: (canvas: HTMLCanvasElement)=>unknown} | null)=>{if(node)node.createRenderer=canvas=>new engine.WearableRenderer(canvas)}, "data-style":fit[0],"data-color":fit[1]})}</div>}
+        {createElement("live-garment",{key:device,"data-device":device,ref:(node: HTMLElement & {createRenderer?: (canvas: HTMLCanvasElement)=>unknown} | null)=>{if(node)node.createRenderer=canvas=>new engine.WearableRenderer(canvas)}, "data-style":fit[0],"data-color":fit[1]})}</div>}
       <p role="status">{!fit?"Esta prenda aún necesita un perfil corporal. Puedes elegir otra.":running?message:"Cámara detenida."}</p>
       <Button disabled={!fit} onClick={()=>{setMessage("Preparando la cámara…");setRunning(!running)}}>{running?"Detener cámara":"Iniciar cámara"}</Button>
     </DialogContent>
