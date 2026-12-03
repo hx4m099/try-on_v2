@@ -1,20 +1,41 @@
 "use client"
 
+import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import type { ModelViewerElement } from "@google/model-viewer"
+import { apiFetch } from "@/lib/api-client"
 
-const looks = [
-  { name: "Conjunto base", file: "persona" },
-  { name: "Capa corta", file: "persona-capa" },
-  { name: "Falda plisada", file: "persona-falda" },
-]
+type Product = { id: string; sku: string; nombre: string; estado: string }
+
+// Each file is fitted to this avatar in its studio pose.
+const garments = new Map([
+  ["RES-LIM-210", "/estudio/lima.gltf"],
+  ["HYB-MTR-350", "/estudio/metro.gltf"],
+])
 
 export function StudioAvatar() {
   const host = useRef<HTMLDivElement>(null)
-  const viewer = useRef<ModelViewerElement | null>(null)
-  const [look, setLook] = useState(0)
+  const viewerRef = useRef<ModelViewerElement | null>(null)
+  const [ready, setReady] = useState(false)
+  const [products, setProducts] = useState<Product[]>([])
+  const [selectedId, setSelectedId] = useState("")
   const [paused, setPaused] = useState(true)
-  const [status, setStatus] = useState("Preparando el estudio…")
+  const [status, setStatus] = useState("Cargando prendas del catálogo…")
+  const product = products.find(item => item.id === selectedId)
+
+  useEffect(() => {
+    const request = new AbortController()
+    apiFetch<{ data: Product[] }>("/api/products", { signal: request.signal })
+      .then(({ data }) => {
+        if (request.signal.aborted) return
+        const compatible = data.filter(item => garments.has(item.sku) && item.estado === "disponible")
+        setProducts(compatible)
+        setSelectedId(compatible[0]?.id ?? "")
+        setStatus(compatible.length ? "Preparando el vestidor…" : "Ahora mismo no hay prendas disponibles para este avatar.")
+      })
+      .catch(() => { if (!request.signal.aborted) setStatus("No pudimos cargar las prendas del catálogo.") })
+    return () => request.abort()
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -25,54 +46,74 @@ export function StudioAvatar() {
     import("@google/model-viewer").then(() => {
       if (!active || !host.current) return
       const element = document.createElement("model-viewer") as ModelViewerElement
-      viewer.current = element
       element.style.cssText = "width:100%;height:100%"
       element.cameraControls = true
-      element.alt = "Modelo humano de cuerpo completo vestido en el estudio TRYON"
       element.cameraOrbit = "0deg 86deg 105%"
       element.shadowIntensity = .85
       element.setAttribute("rotation-per-second", "14deg")
       element.setAttribute("touch-action", "pan-y")
       element.setAttribute("disable-pan", "")
       element.setAttribute("interaction-prompt", "none")
-      element.autoRotate = !preference.matches
-      element.addEventListener("load", () => setStatus(""))
-      element.addEventListener("error", () => setStatus("No se pudo abrir esta vista 3D."))
-      element.src = "/estudio/persona.glb"
       host.current.append(element)
-    }).catch(() => { if (active) setStatus("El visor 3D no está disponible.") })
+      viewerRef.current = element
+      setReady(true)
+    }).catch(() => { if (active) setStatus("El visor 3D no está disponible en este navegador.") })
+    const container = host.current
     return () => {
       active = false
       preference.removeEventListener("change", motion)
-      viewer.current?.remove()
-      viewer.current = null
+      container?.replaceChildren()
+      viewerRef.current = null
     }
   }, [])
 
-  useEffect(() => { if (viewer.current) viewer.current.autoRotate = !paused }, [paused])
+  useEffect(() => {
+    const viewer = viewerRef.current
+    if (!viewer || !product) return
+    const loaded = () => setStatus("")
+    const failed = () => setStatus("No pudimos abrir esta prenda. Puedes consultar su ficha.")
+    viewer.addEventListener("load", loaded)
+    viewer.addEventListener("error", failed)
+    setStatus("Vistiendo a la modelo…")
+    viewer.alt = `Modelo con ${product.nombre}`
+    viewer.src = garments.get(product.sku)!
+    return () => {
+      viewer.removeEventListener("load", loaded)
+      viewer.removeEventListener("error", failed)
+    }
+  }, [ready, product])
 
-  function rotate() {
-    const element = viewer.current
-    if (!element) return
-    const orbit = element.getCameraOrbit()
-    element.cameraOrbit = `${orbit.theta + Math.PI / 4}rad ${orbit.phi}rad ${orbit.radius}m`
+  useEffect(() => { if (viewerRef.current) viewerRef.current.autoRotate = !paused }, [paused, ready])
+
+  function face(degrees: number) {
+    const viewer = viewerRef.current
+    if (!viewer) return
+    setPaused(true)
+    viewer.resetTurntableRotation()
+    viewer.cameraOrbit = `${degrees}deg 86deg ${viewer.getCameraOrbit().radius}m`
   }
 
-  return <div className="avatar-studio flex flex-col">
-    <div ref={host} className="min-h-0 flex-1" />
-    {status && <p className="avatar-status" role="status">{status}</p>}
-    <div className="flex flex-wrap items-center justify-center gap-2 bg-[#f4f1e9] p-3 text-sm">
-      <label>Vestuario <select value={look} onChange={event => {
-        const index = Number(event.target.value)
-        if (!viewer.current) return
-        setLook(index)
-        setStatus("Cargando vestuario…")
-        viewer.current.src = `/estudio/${looks[index].file}.glb`
-      }}>{looks.map((item,index) => <option key={item.file} value={index}>{item.name}</option>)}</select></label>
-      <button onClick={rotate}>Girar 45°</button>
-      <button onClick={() => viewer.current?.zoom(1)} aria-label="Acercar">＋</button>
-      <button onClick={() => viewer.current?.zoom(-1)} aria-label="Alejar">－</button>
-      <button onClick={() => setPaused(!paused)}>{paused ? "Animar figura" : "Pausar animación"}</button>
+  return <section aria-label="Pruébate el look" className="look-panel">
+    <div className="avatar-studio">
+      <div ref={host} className="h-full" />
+      {status && <p className="avatar-status" role="status">{status}</p>}
     </div>
-  </div>
+    <div className="look-panel-controls">
+      {product && <div className="look-product">
+        <label>Prenda del catálogo<select value={product.id} onChange={event => setSelectedId(event.target.value)}>
+          {products.map(item => <option value={item.id} key={item.id}>{item.nombre}</option>)}
+        </select></label>
+        <Link href={`/productos/${product.id}`}>Ver ficha ↗</Link>
+      </div>}
+      <fieldset disabled={!ready || !!status} aria-label="Controles del avatar">
+        <button onClick={() => face(0)}>Frente</button>
+        <button onClick={() => face(90)}>Perfil</button>
+        <button onClick={() => face(180)}>Espalda</button>
+        <button onClick={() => viewerRef.current?.zoom(1)} aria-label="Acercar">+</button>
+        <button onClick={() => viewerRef.current?.zoom(-1)} aria-label="Alejar">−</button>
+        <button onClick={() => setPaused(!paused)}>{paused ? "Girar 360°" : "Pausar giro"}</button>
+      </fieldset>
+      <p>Representación aproximada. El selector incluye las prendas con un modelo preparado para este cuerpo.</p>
+    </div>
+  </section>
 }

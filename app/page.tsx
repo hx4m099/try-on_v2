@@ -13,15 +13,15 @@ export default function HomePage() {
       <div className="studio-aperture" aria-hidden="true"><span>TRYON</span></div>
       <div className="atelier-copy">
         <p className="atelier-kicker">TRYON WEB</p>
-        <h1><span className="hero-line">Tu vestidor</span><span className="hero-line"><em>virtual.</em></span></h1>
-        <p className="atelier-intro">Explora prendas por categoría, consulta su disponibilidad y descubre cuáles puedes probarte con la cámara.</p>
-        <div className="home-actions"><Link href="/productos" className="atelier-link">Ver catálogo <ArrowUpRight size={18}/></Link><Link href="#probador">Ir al probador ↘</Link></div>
+        <h1><span className="hero-line">Pruébate</span><span className="hero-line"><em>el look.</em></span></h1>
+        <p className="atelier-intro">Elige una prenda del catálogo y gira a la modelo para ver cómo queda desde cada ángulo.</p>
+        <div className="home-actions"><Link href="/productos" className="atelier-link">Ver catálogo <ArrowUpRight size={18}/></Link><Link href="#probador">Probarme con mi cámara</Link></div>
       </div>
-      <figure className="atelier-figure hero-showcase"><StudioAvatar/><figcaption><strong>Tu próxima perspectiva</strong><span>Estudio 3D · Vestuario de muestra</span></figcaption></figure>
+      <figure className="atelier-figure hero-showcase"><StudioAvatar/></figure>
     </div>
     <div className="studio-divider"><span>Descubre. Explora. Pruébate.</span><a href="#probador">Tu próxima perspectiva ↓</a></div>
     <HomeCatalog/>
-    <section id="probador" className="home-method"><div><p className="atelier-kicker">PROBADOR EN VIVO</p><h2>Prendas con cámara</h2><img className="fitting-preview" src="/prendas/polo-estudio.webp" alt="Polo de rayas"/><LiveFitting label="Probar polo de rayas"/></div><ol>
+    <section id="probador" className="home-method"><div><p className="atelier-kicker">PROBADOR EN VIVO</p><h2>Prendas con cámara</h2><img className="fitting-preview" src="/prendas/polo-estudio.webp" alt="Polo de rayas"/><LiveFitting label="Probarme con mi cámara"/></div><ol>
       <li><strong>Activa tu cámara</strong><p>Elige la prenda y permite el acceso. El vídeo se procesa en tu dispositivo.</p></li>
       <li><strong>Encuadra el torso</strong><p>Deja visibles hombros y caderas. Mueve los brazos o gira despacio para ver el polo desde otro ángulo.</p></li>
       <li><strong>Observa el ajuste</strong><p>La posición es aproximada. Puedes detener la cámara o cerrar el probador en cualquier momento.</p></li>
