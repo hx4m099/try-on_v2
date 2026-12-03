@@ -18,7 +18,7 @@ const spaceGrotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: "TryOn",
-  description: "Plataforma moderna de gestión de inventario con tecnología de probador virtual basada en Lens Studio",
+  description: "Plataforma moderna de gestión de inventario con tecnología de probador virtual con prendas 3D de Blender",
   icons: {
     icon: "/logo.png",
     shortcut: "/logo.png",

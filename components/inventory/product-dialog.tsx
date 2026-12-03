@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { garmentModelUrl } from "@/lib/garment-model"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
@@ -144,25 +145,6 @@ export function ProductDialog({
     if (current[index]) {
       current[index] = { ...current[index], [field]: value }
       handleChange("inventory", current)
-    }
-  }
-
-  // Lens Handlers
-  const handleAddLensRow = () => {
-    const current = productForm.lenses || []
-    handleChange("lenses", [...current, { lensId: "", colorCode: "" }])
-  }
-
-  const handleRemoveLensRow = (index: number) => {
-    const current = productForm.lenses || []
-    handleChange("lenses", current.filter((_, i) => i !== index))
-  }
-
-  const handleLensChange = (index: number, field: "lensId" | "colorCode", value: string) => {
-    const current = [...(productForm.lenses || [])]
-    if (current[index]) {
-      current[index] = { ...current[index], [field]: value }
-      handleChange("lenses", current)
     }
   }
 
@@ -383,67 +365,11 @@ export function ProductDialog({
             </div>
           </div>
 
-          {/* Lenses Section */}
-          <div className="grid gap-2 bg-muted/30 p-4 rounded-lg border border-border/50">
-            <div className="flex items-center justify-between">
-              <Label>Lentes AR (Snapchat)</Label>
-              <Button type="button" variant="ghost" size="sm" onClick={handleAddLensRow} className="h-8 gap-2">
-                <Plus className="h-3 w-3" /> Agregar Lente
-              </Button>
-            </div>
-            
-            <div className="max-h-[200px] overflow-y-auto space-y-2 pr-2 custom-scrollbar">
-              {(productForm.lenses || []).length === 0 && (
-                <div className="text-sm text-muted-foreground italic text-center py-2">
-                  No hay lentes asignados. Agrega uno para habilitar la prueba virtual.
-                </div>
-              )}
-
-              {(productForm.lenses || []).map((lens, index) => (
-                <div key={index} className="flex gap-2 items-start">
-                  <div className="flex-1 grid gap-1">
-                    <Input
-                      placeholder="Lens ID (UUID)..."
-                      value={lens.lensId}
-                      onChange={(e) => handleLensChange(index, "lensId", e.target.value)}
-                      className="font-mono text-xs"
-                    />
-                  </div>
-                  <div className="w-[140px]">
-                    <Select 
-                      value={lens.colorCode || "default"} 
-                      onValueChange={(val) => handleLensChange(index, "colorCode", val === "default" ? "" : val)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Color" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="default">Cualquiera</SelectItem>
-                        {parsedColors.map((c) => (
-                          <SelectItem key={c.code} value={c.code}>
-                            <div className="flex items-center gap-2">
-                              <div className="h-3 w-3 rounded-full border" style={{ backgroundColor: c.code }} />
-                              {c.code}
-                            </div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleRemoveLensRow(index)}
-                    className="text-muted-foreground hover:text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              ))}
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="product-glb">Modelo de la prenda (.glb)</Label>
+            <Input id="product-glb" value={productForm.modelUrl} onChange={handleInputChange("modelUrl")} placeholder="https://…/prenda.glb" />
+            {productForm.modelUrl.trim() && !garmentModelUrl(productForm.modelUrl) && <p role="alert" className="text-sm text-destructive">Usa una URL HTTPS o una ruta local que termine en .glb.</p>}
           </div>
-
           {!isEditing && (
             <div className="grid gap-4 bg-muted/30 p-4 rounded-lg border border-border/50">
               <div className="flex items-center justify-between">
@@ -524,7 +450,7 @@ export function ProductDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>
-          <Button onClick={onSubmit} disabled={saving}>
+          <Button onClick={onSubmit} disabled={saving || Boolean(productForm.modelUrl.trim() && !garmentModelUrl(productForm.modelUrl))}>
             {saving ? "Guardando..." : isEditing ? "Actualizar" : "Crear"}
           </Button>
         </DialogFooter>

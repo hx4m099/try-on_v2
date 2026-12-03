@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation"
 import { ChevronDown, Loader2, Plus, Search, Sparkles, Star, TrendingUp, SlidersHorizontal, ArrowUpDown } from "lucide-react"
 
 import { apiFetch } from "@/lib/api-client"
+import { garmentModelUrl } from "@/lib/garment-model"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -23,16 +24,6 @@ type Categoria = {
   nombre: string
 }
 
-type LensAsset = {
-  id: string
-  tipo: string
-  url: string
-  provider: string | null
-  version: string | null
-  metadata: Record<string, unknown> | null
-  activo: boolean
-}
-
 type Producto = {
   id: string
   nombre: string
@@ -46,18 +37,17 @@ type Producto = {
   sku: string | null
   created_at?: string
   nuevo?: boolean
-  hasLens?: boolean
-  lens_assets?: LensAsset[] | null
+  hasModel?: boolean
   colores?: string[]
   tallas?: string[]
 }
 
 export default function ProductosPage() {
-  const [userRole, setUserRole] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState(false)
   const [selectedCategories, setSelectedCategories] = useState<string[]>(["Todos"])
   const [selectedSizes, setSelectedSizes] = useState<string[]>([])
   const [selectedColors, setSelectedColors] = useState<string[]>([])
-  const [showArOnly, setShowArOnly] = useState(false)
+  const [showModelsOnly, setShowModelsOnly] = useState(false)
   const [hoveredCard, setHoveredCard] = useState<string | null>(null)
   const [productos, setProductos] = useState<Producto[]>([])
   const [categorias, setCategorias] = useState<Categoria[]>([])
@@ -66,13 +56,6 @@ export default function ProductosPage() {
   const [showFilters, setShowFilters] = useState(true)
   const [sortBy, setSortBy] = useState("destacados")
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 0])
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      setUserRole(localStorage.getItem("userRole"))
-    }
-    fetchData()
-  }, [])
 
   const { minPrice, maxPrice } = useMemo(() => {
     if (productos.length === 0) return { minPrice: 0, maxPrice: 0 }
@@ -115,6 +98,7 @@ export default function ProductosPage() {
 
   const fetchData = async () => {
     setLoading(true)
+    setLoadError(false)
     try {
       const [productosResponse, categoriasResponse] = await Promise.all([
         apiFetch<{ data: Producto[] }>("/api/products"),
@@ -122,11 +106,10 @@ export default function ProductosPage() {
       ])
 
       const productos = (productosResponse.data ?? []).map((producto: Producto) => {
-        const lensId = getProductLensId(producto)
         return {
           ...producto,
           nuevo: esNuevo(producto.created_at),
-          hasLens: lensId.length > 0,
+          hasModel: Boolean(garmentModelUrl(producto.metadata?.model_url)),
         }
       })
 
@@ -134,10 +117,13 @@ export default function ProductosPage() {
       setCategorias(categoriasResponse.data ?? [])
     } catch (error) {
       console.error(error)
+      setLoadError(true)
     } finally {
       setLoading(false)
     }
   }
+
+  useEffect(() => { void fetchData() }, [])
 
   const categoriasFiltro = useMemo(() => ["Todos", ...categorias.map((c) => c.nombre)], [categorias])
   const MAX_VISIBLE_CATEGORIES = 5
@@ -205,7 +191,7 @@ export default function ProductosPage() {
            return selectedColors.includes(code)
         }))
 
-      const matchAr = !showArOnly || producto.hasLens
+      const matchAr = !showModelsOnly || producto.hasModel
 
       const price = producto.valor_unitario || 0
       const matchPrice = price >= priceRange[0] && price <= priceRange[1]
@@ -217,7 +203,7 @@ export default function ProductosPage() {
         categoria.toLowerCase().includes(query)
       return matchCategoria && matchSearch && matchSize && matchColor && matchAr && matchPrice
     })
-  }, [productos, selectedCategories, searchParams, selectedSizes, selectedColors, showArOnly, priceRange])
+  }, [productos, selectedCategories, searchParams, selectedSizes, selectedColors, showModelsOnly, priceRange])
 
   const productoDestacado = productosFiltrados.find((p) => p.destacado) ?? null
   const productosRegulares = productoDestacado
@@ -270,17 +256,16 @@ export default function ProductosPage() {
                       <div 
                         className={cn(
                           "flex items-center space-x-2 p-2 rounded-md transition-colors cursor-pointer group",
-                          showArOnly ? "bg-black" : "hover:bg-black"
+                          showModelsOnly ? "bg-black" : "hover:bg-black"
                         )}
-                        onClick={() => setShowArOnly(!showArOnly)}
                       >
                         <Checkbox 
                           id="ar-filter" 
-                          checked={showArOnly}
-                          onCheckedChange={(checked) => setShowArOnly(checked as boolean)}
+                          checked={showModelsOnly}
+                          onCheckedChange={(checked) => setShowModelsOnly(checked as boolean)}
                           className={cn(
                             "border-primary",
-                            showArOnly 
+                            showModelsOnly
                               ? "border-white data-[state=checked]:bg-white data-[state=checked]:text-black" 
                               : "group-hover:border-white"
                           )}
@@ -289,10 +274,10 @@ export default function ProductosPage() {
                           htmlFor="ar-filter" 
                           className={cn(
                             "text-sm font-medium leading-none cursor-pointer w-full",
-                            showArOnly ? "text-white" : "group-hover:text-white"
+                            showModelsOnly ? "text-white" : "group-hover:text-white"
                           )}
                         >
-                          AR/Lentes
+                          Prendas en 3D
                         </Label>
                       </div>
                     </div>
@@ -479,17 +464,16 @@ export default function ProductosPage() {
                               <div 
                                 className={cn(
                                   "flex items-center space-x-2 p-2 rounded-md transition-colors cursor-pointer group",
-                                  showArOnly ? "bg-black" : "hover:bg-black"
+                                  showModelsOnly ? "bg-black" : "hover:bg-black"
                                 )}
-                                onClick={() => setShowArOnly(!showArOnly)}
                               >
                                 <Checkbox 
                                   id="mobile-ar-filter" 
-                                  checked={showArOnly}
-                                  onCheckedChange={(checked) => setShowArOnly(checked as boolean)}
+                                  checked={showModelsOnly}
+                                  onCheckedChange={(checked) => setShowModelsOnly(checked as boolean)}
                                   className={cn(
                                     "border-primary",
-                                    showArOnly 
+                                    showModelsOnly
                                       ? "border-white data-[state=checked]:bg-white data-[state=checked]:text-black" 
                                       : "group-hover:border-white"
                                   )}
@@ -498,10 +482,10 @@ export default function ProductosPage() {
                                   htmlFor="mobile-ar-filter" 
                                   className={cn(
                                     "text-sm font-medium leading-none cursor-pointer w-full",
-                                    showArOnly ? "text-white" : "group-hover:text-white"
+                                    showModelsOnly ? "text-white" : "group-hover:text-white"
                                   )}
                                 >
-                                  AR/Lentes
+                                  Prendas en 3D
                                 </Label>
                               </div>
                             </div>
@@ -684,9 +668,9 @@ export default function ProductosPage() {
                               Nuevo
                             </Badge>
                           )}
-                          {producto.hasLens && (
+                          {producto.hasModel && (
                             <Badge className="border-emerald-500/30 bg-emerald-500/15 text-emerald-500 shadow-lg text-[10px] md:text-xs">
-                              <Sparkles className="mr-1 h-3 w-3" /> AR
+                              <Sparkles className="mr-1 h-3 w-3" /> 3D
                             </Badge>
                           )}
                         </div>
@@ -735,7 +719,10 @@ export default function ProductosPage() {
               </div>
             )}
 
-            {!loading && allProducts.length === 0 && (
+            {!loading && loadError && <div role="alert" className="space-y-4 py-16 text-center">
+              <p>No pudimos cargar el catálogo.</p><Button onClick={fetchData}>Volver a intentar</Button>
+            </div>}
+            {!loading && !loadError && allProducts.length === 0 && (
               <div className="text-center py-24">
                 <h3 className="font-display text-2xl font-bold text-foreground mb-2">No se encontraron productos</h3>
                 <p className="text-muted-foreground">Intenta ajustar los filtros de búsqueda</p>
@@ -760,85 +747,4 @@ function esNuevo(created_at?: string) {
 function formatCurrency(value: number | null | undefined) {
   if (value === null || value === undefined) return "--"
   return new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(value)
-}
-
-function getProductLensId(producto?: Producto | null): string {
-  const asset = getPrimaryLensAsset(producto)
-  if (asset) {
-    const metadata = asset.metadata && typeof asset.metadata === "object" ? asset.metadata : null
-    if (metadata) {
-      const candidates = [metadata.lens_id, metadata.lensId, metadata.id]
-      for (const candidate of candidates) {
-        if (typeof candidate === "string" && candidate.trim().length > 0) {
-          return candidate.trim()
-        }
-      }
-    }
-
-    const fromUrl = extractLensIdFromUrl(asset.url)
-    if (fromUrl) {
-      return fromUrl
-    }
-  }
-
-  const fallback = typeof producto?.metadata?.lensId === "string" ? producto.metadata.lensId.trim() : ""
-  return fallback
-}
-
-function getPrimaryLensAsset(producto?: Producto | null): LensAsset | null {
-  if (!producto) return null
-  const assets = Array.isArray(producto.lens_assets) ? producto.lens_assets : []
-  if (!assets.length) return null
-
-  const active = assets.filter((asset) => asset && asset.activo !== false)
-  if (!active.length) return null
-
-  const snapLens = active.find(
-    (asset) => (asset.provider ?? "").toLowerCase() === "snap" && (asset.tipo ?? "").toLowerCase() === "lens"
-  )
-  if (snapLens) {
-    return snapLens
-  }
-
-  const anyLens = active.find((asset) => (asset.tipo ?? "").toLowerCase() === "lens")
-  if (anyLens) {
-    return anyLens
-  }
-
-  return active[0] ?? null
-}
-
-function extractLensIdFromUrl(value?: string | null): string {
-  if (!value) return ""
-  const trimmed = value.trim()
-  if (!trimmed) return ""
-
-  const uuidPattern = /^[0-9a-fA-F-]{32,}$/
-  if (uuidPattern.test(trimmed)) {
-    return trimmed
-  }
-
-  try {
-    const parsed = new URL(trimmed)
-    const paramCandidates = ["lensId", "lens_id", "id"]
-    for (const key of paramCandidates) {
-      const candidate = parsed.searchParams.get(key)
-      if (candidate) {
-        const normalized = candidate.trim()
-        if (normalized && uuidPattern.test(normalized)) {
-          return normalized
-        }
-      }
-    }
-
-    const segments = parsed.pathname.split("/").filter(Boolean)
-    const lastSegment = segments[segments.length - 1]
-    if (lastSegment && uuidPattern.test(lastSegment)) {
-      return lastSegment
-    }
-  } catch {
-    // ignore
-  }
-
-  return ""
 }

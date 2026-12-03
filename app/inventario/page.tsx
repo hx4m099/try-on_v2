@@ -46,7 +46,6 @@ import {
   getInitialProductForm,
   getInitialStockForm,
   buildProductMetadata,
-  buildLensAssetPayload,
   getProductLensId,
 } from "@/components/inventory/utils"
 import { extractLensIdFromUrl } from "@/components/virtual-try-on/types"
@@ -233,6 +232,7 @@ export default function InventarioPage() {
       descripcion: producto.descripcion ?? "",
       estado: producto.estado ?? "disponible",
       destacado: Boolean(producto.destacado),
+      modelUrl: typeof producto.metadata?.model_url === "string" ? producto.metadata.model_url : "",
       imageUrl: typeof metadataImageUrl === "string" ? metadataImageUrl : "",
       lensId: productLensId,
       stockInicial: "0",
@@ -276,9 +276,6 @@ export default function InventarioPage() {
 
     setSavingProduct(true)
     const metadata = buildProductMetadata(productForm, productoEnEdicion?.metadata ?? null)
-    // Legacy lens asset builder, we might still use it if lenses array is empty but lensId is set (backward compat)
-    const lensAsset = buildLensAssetPayload(productForm, productoEnEdicion)
-    
     const tallas = productForm.tallas.split(",").map(t => t.trim()).filter(t => t.length > 0)
     const colores = productForm.colores.split(",").filter(c => c.trim().length > 0)
 
@@ -293,8 +290,6 @@ export default function InventarioPage() {
       metadata,
       tallas: tallas.length > 0 ? tallas : null,
       colores: colores.length > 0 ? colores : null,
-      lensAsset,
-      lenses: productForm.lenses, // Send the new lenses array
       inventory: productForm.inventory, // Send the inventory array for updates too
     }
 

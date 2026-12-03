@@ -11,6 +11,7 @@ export function getInitialProductForm(options: InitialFormOptions = {}): Product
     descripcion: "",
     estado: "disponible",
     destacado: false,
+    modelUrl: "",
     imageUrl: "",
     lensId: "",
     stockInicial: "0",
@@ -38,6 +39,8 @@ export function buildProductMetadata(
   existing: InventoryProductMetadata | null
 ): InventoryProductMetadata | null {
   const metadata: InventoryProductMetadata = { ...(existing ?? {}) }
+  if (form.modelUrl.trim()) metadata.model_url = form.modelUrl.trim()
+  else delete metadata.model_url
   const imageUrl = form.imageUrl.trim()
 
   if (imageUrl) {
@@ -49,7 +52,6 @@ export function buildProductMetadata(
   // Remove legacy fields if they exist in metadata
   delete metadata.tallas
   delete metadata.colores
-  delete metadata.lensId
 
   return Object.keys(metadata).length > 0 ? metadata : null
 }

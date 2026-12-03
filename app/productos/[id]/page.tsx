@@ -2,9 +2,9 @@
 
 import { GarmentGallery } from "@/components/virtual-try-on/garment-gallery"
 import Link from "next/link"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
-import { ArrowLeft, Edit, Eye, Heart, Loader2, Share2, Wand2, Palette, Ruler, Save, X } from "lucide-react"
+import { ArrowLeft, Edit, Heart, Loader2, Share2, Ruler } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -19,20 +19,12 @@ import {
 import { apiFetch } from "@/lib/api-client"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
-import { CameraKitPlayer, type CameraKitPlayerHandle } from "@/components/camera-kit/CameraKitPlayer"
-import { getCameraKitToken, CAMERA_KIT_DEFAULT_LENS_GROUP_ID } from "@/lib/camera-kit"
-import { supabase } from "@/lib/supabase/client"
+import { GarmentStage } from "@/components/virtual-try-on/garment-stage"
+import { garmentModelUrl } from "@/lib/garment-model"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import {
-  formatCurrency,
-  getLensId,
-  getPrimaryLensAsset,
-  getLensIdForColor,
-  getLensAssetForColor,
-  type LensAsset,
-} from "@/components/virtual-try-on/types"
+import { formatCurrency } from "@/components/virtual-try-on/types"
 import { GeminiTryOnDialog } from "@/components/virtual-try-on/gemini-try-on-dialog"
 
 type InventarioItem = {
@@ -52,7 +44,6 @@ type ProductoDetalle = {
   sku: string | null
   estado: string
   inventario_items: InventarioItem[]
-  lens_assets?: LensAsset[] | null
   colores?: string[]
   tallas?: string[] | string
 }
@@ -80,17 +71,7 @@ export default function ProductoDetallePage() {
   const [shareLoading, setShareLoading] = useState(false)
   const [shareUrl, setShareUrl] = useState("")
   const viewLoggedRef = useRef(false)
-  const mediaRef = useRef<HTMLDivElement | null>(null)
-  const [arActive, setArActive] = useState(false)
-  const [cameraFacing, setCameraFacing] = useState<"user" | "environment">("user")
   const { toast } = useToast()
-
-  // AI Recommendations State
-  const [analyzing, setAnalyzing] = useState(false)
-  const [recommendations, setRecommendations] = useState<any | null>(null)
-  const [recommendationOpen, setRecommendationOpen] = useState(false)
-  const playerRef = useRef<CameraKitPlayerHandle>(null)
-  const [lastSnapshotUrl, setLastSnapshotUrl] = useState<string | null>(null)
 
   // Try-On Session State
   const sessionGeneration = useRef(0)
@@ -109,11 +90,6 @@ export default function ProductoDetallePage() {
     complexion: 'media'
   })
   const [savingMeasurements, setSavingMeasurements] = useState(false)
-
-  const [readyView, setReadyView] = useState("")
-  const [cameraIssue, setCameraIssue] = useState("")
-  const cameraToken = getCameraKitToken()
-  const lensGroupId = CAMERA_KIT_DEFAULT_LENS_GROUP_ID
 
   const productoId = params?.id
 
@@ -199,9 +175,6 @@ export default function ProductoDetallePage() {
     setIsFavorited(false)
     setFavoriteLoading(false)
     setShareLoading(false)
-    setArActive(false)
-    setCameraFacing("user")
-    setCameraIssue("")
     setSelectedColor(null)
     setSelectedSize(null)
   }, [productoId])
@@ -310,157 +283,7 @@ export default function ProductoDetallePage() {
     }
   }
 
-  const stockTotal = useMemo(() => {
-    if (!producto?.inventario_items) return 0
-    return producto.inventario_items.reduce((acc, item) => acc + (item.cantidad ?? 0), 0)
-  }, [producto])
-
-  const lensId = useMemo(() => getLensIdForColor(producto, selectedColor), [producto, selectedColor])
-  const lensAsset = useMemo(() => getLensAssetForColor(producto, selectedColor), [producto, selectedColor])
-  const hasLens = lensId.length > 0
-
-  useEffect(() => {
-    if (!hasLens && arActive) {
-      setArActive(false)
-    }
-  }, [arActive, hasLens])
-
-  const cameraViewId = JSON.stringify([productoId, cameraFacing, lensId])
-  const cameraReady = arActive && readyView === cameraViewId
-  const canActivateAr = hasLens && Boolean(cameraToken)
-  const showCameraPlayer = arActive && lensId.length > 0
-
-  const scrollToMedia = () => {
-    if (typeof window === "undefined") return
-    window.requestAnimationFrame(() => {
-      mediaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
-    })
-  }
-
-  const handleStartAr = async () => {
-    // Check if user is logged in via localStorage (client-side check)
-    const role = localStorage.getItem("userRole")
-    if (!role) {
-      router.push(`/login?next=${encodeURIComponent(window.location.pathname)}&reason=tryon`)
-      return
-    }
-
-    if (!canActivateAr) return
-    setReadyView("")
-    setCameraIssue("")
-    setArActive(true)
-    scrollToMedia()
-    startSession()
-  }
-
-  const handleStopAr = () => {
-    setArActive(false)
-    endSession()
-  }
-
-  const handlePlayerError = (error: Error) => {
-    setArActive(false)
-    setCameraIssue(error.message)
-    void endSession("parcial")
-    toast({
-      title: "No pudimos iniciar la cámara",
-      description: error.message,
-      variant: "destructive",
-    })
-  }
-
-  const handleAnalyze = async () => {
-    if (!playerRef.current) return
-    setAnalyzing(true)
-    
-    try {
-      // 1. Capture Snapshot
-      const blob = await playerRef.current.captureSnapshot()
-      if (!blob) throw new Error("No se pudo capturar la imagen de la cámara")
-
-      // 2. Upload to Supabase
-      const fileName = `snapshot-${Date.now()}.jpg`
-      const { error: uploadError } = await supabase.storage
-        .from('tryon-snapshots')
-        .upload(fileName, blob, {
-          contentType: 'image/jpeg',
-          upsert: false
-        })
-
-      if (uploadError) throw new Error(`Error al subir imagen: ${uploadError.message}`)
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('tryon-snapshots')
-        .getPublicUrl(fileName)
-
-      setLastSnapshotUrl(publicUrl)
-
-      // 3. Call AI API
-      const response = await fetch('/api/recommendations/analyze', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          imageUrl: publicUrl,
-          measurements: measurements.altura_cm ? measurements : undefined
-        }),
-      })
-
-      if (!response.ok) throw new Error("Error al analizar la imagen con IA")
-
-      const result = await response.json()
-      if (result.styleRecommendations || result.recommendations) {
-        setRecommendations(result)
-        setRecommendationOpen(true)
-      } else {
-        throw new Error("No se recibieron recomendaciones válidas")
-      }
-
-    } catch (error) {
-      console.error(error)
-      toast({
-        title: "Error al analizar",
-        description: error instanceof Error ? error.message : "Error desconocido",
-        variant: "destructive",
-      })
-    } finally {
-      setAnalyzing(false)
-    }
-  }
-
-  const handleCapture = async () => {
-    if (!playerRef.current || !producto) return
-
-    try {
-      const blob = await playerRef.current.captureSnapshot()
-      if (!blob) throw new Error("Failed to capture snapshot")
-
-      const reader = new FileReader()
-      reader.readAsDataURL(blob)
-      reader.onloadend = async () => {
-        const base64data = reader.result as string
-        
-        const response = await fetch('/api/tryon-history', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            prenda_id: producto.id,
-            image_url: base64data,
-            tryon_type: 'lens',
-            metadata: { productName: producto.nombre }
-          })
-        })
-
-        if (response.ok) {
-          toast({ title: "Guardado", description: "Prueba guardada en tu historial." })
-        } else {
-          throw new Error("Failed to save")
-        }
-      }
-    } catch (error) {
-      console.error(error)
-      toast({ title: "Error", description: "No se pudo guardar la prueba.", variant: "destructive" })
-    }
-  }
+  const modelUrl = garmentModelUrl(producto?.metadata?.model_url)
 
   useEffect(() => {
     const fetchMeasurements = async () => {
@@ -509,19 +332,14 @@ export default function ProductoDetallePage() {
     if (!productoId) return
 
     const generation = ++sessionGeneration.current
-    const validLensAssetId = lensAsset?.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(lensAsset.id) 
-      ? lensAsset.id 
-      : undefined
-
     try {
       const response = await apiFetch<{ sessionId: string; itemId: string }>("/api/tryon-sessions", {
         method: "POST",
         body: JSON.stringify({
           productId: productoId,
-          lensAssetId: validLensAssetId,
           device: typeof navigator !== "undefined" ? navigator.userAgent : "unknown",
           platform: "web",
-          origin: "product-detail",
+          origin: "product-detail-3d",
         }),
       })
 
@@ -649,83 +467,28 @@ export default function ProductoDetallePage() {
           Volver al catálogo
         </Link>
 
-        <div className="grid items-start gap-6 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
-          <div ref={mediaRef}>
-            {showCameraPlayer ? (
-                <div className="relative aspect-[4/5] max-h-[68svh] overflow-hidden rounded-2xl bg-black">
-                  <CameraKitPlayer
-                    ref={playerRef}
-                    key={`${producto.id}-hero-${cameraFacing}-${lensId}`}
-                    apiToken={cameraToken}
-                    lensId={lensId}
-                    lensGroupId={lensGroupId}
-                    cameraFacing={cameraFacing}
-                    onReady={() => setReadyView(cameraViewId)}
-                    onError={handlePlayerError}
-                    className="h-full w-full"
-                  />
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="icon"
-                    disabled={!cameraReady || analyzing}
-                    aria-label="Guardar captura del probador"
-                    onClick={handleCapture}
-                    className="absolute bottom-4 right-4 h-12 w-12 rounded-full shadow-lg bg-white/20 backdrop-blur-md border-white/30 hover:bg-white/40 text-white z-10"
-                  >
-                    <Save className="h-6 w-6" />
-                  </Button>
-                  <Button variant="secondary" className="absolute bottom-4 left-4" disabled={analyzing} onClick={() => {
-                    setReadyView("")
-                    setCameraFacing(facing => facing === "user" ? "environment" : "user")
-                  }}>Cambiar cámara</Button>
-                </div>
-              ) : (
-                <GarmentGallery key={producto.id} name={producto.nombre} cover={producto.metadata?.image_url} gallery={producto.metadata?.gallery} />
-              )}
-            {cameraIssue && <p role="alert" className="mt-3 rounded-lg border p-3 text-sm">La cámara está cerrada. {cameraIssue}</p>}
+        <div className="product-studio grid items-start gap-6 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
+          <div className="min-w-0 space-y-4">
+            {modelUrl && <GarmentStage key={producto.id + modelUrl} src={modelUrl} name={producto.nombre}
+              poster={producto.metadata?.image_url} onReady={userRole ? startSession : undefined} onClose={() => void endSession()} />}
+            {modelUrl ? <details className="rounded-xl border p-4"><summary className="cursor-pointer font-medium">Fotografías de la prenda</summary>
+              <GarmentGallery key={producto.id} name={producto.nombre} cover={producto.metadata?.image_url} gallery={producto.metadata?.gallery} />
+            </details> : <GarmentGallery key={producto.id} name={producto.nombre} cover={producto.metadata?.image_url} gallery={producto.metadata?.gallery} />}
+            {!modelUrl && <p className="text-sm text-muted-foreground">Esta prenda está disponible en fotografía. <Link href="/" className="underline underline-offset-4">Explorar las muestras 3D del estudio</Link></p>}
           </div>
 
           <div>
             <div className="mb-6">
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <p className="text-muted-foreground">{producto.categorias?.nombre ?? "Sin categoría"}</p>
-                {hasLens ? (
-                  <Badge className="flex items-center gap-1 border-emerald-500/30 bg-emerald-500/15 text-emerald-500">
-                    <Eye className="h-3 w-3" /> AR disponible
-                  </Badge>
-                ) : null}
+                {modelUrl && <Badge variant="secondary">Prenda 3D</Badge>}
               </div>
-              <h1 className="font-display text-4xl tracking-tight font-bold text-foreground mb-4">{producto.nombre}</h1>
+              <h1 className="font-serif text-5xl tracking-tight font-medium text-foreground mb-4">{producto.nombre}</h1>
               <p className="text-3xl font-bold text-foreground mb-6">{formatCurrency(producto.valor_unitario)}</p>
             </div>
 
             <div className="space-y-3 mb-8">
-              <div className="grid grid-cols-2 gap-3">
-                {hasLens ? (
-                  <Button
-                    type="button"
-                    className={cn(
-                      "w-full shadow-sm transition-all",
-                      arActive ? "bg-zinc-800 hover:bg-zinc-900 text-white" : ""
-                    )}
-                    onClick={arActive ? handleStopAr : handleStartAr}
-                    disabled={!canActivateAr || analyzing}
-                  >
-                    {arActive ? <X className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
-                    {arActive ? "Cerrar" : "Probar AR"}
-                  </Button>
-                ) : (
-                  <Button
-                    type="button"
-                    className="w-full bg-muted text-muted-foreground opacity-50"
-                    disabled
-                  >
-                    <Eye className="mr-2 h-4 w-4" />
-                    Sin Lens disponible
-                  </Button>
-                )}
-
+              <div>
                 <div className="w-full">
                   {producto.metadata?.image_url ? <GeminiTryOnDialog
                     productImage={producto.metadata.image_url}
@@ -734,23 +497,6 @@ export default function ProductoDetallePage() {
                   /> : <Button disabled className="w-full">Sin foto para IA</Button>}
                 </div>
               </div>
-
-              {hasLens && !cameraToken && <p className="text-sm text-muted-foreground">La cámara necesita configuración. Puedes consultar las fotografías.</p>}
-              {arActive && (
-                <Button
-                  type="button"
-                  className="w-full bg-cyan-600 hover:bg-cyan-700 text-white shadow-sm animate-in fade-in slide-in-from-top-2"
-                  onClick={handleAnalyze}
-                  disabled={!cameraReady || analyzing}
-                >
-                  {analyzing ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <Wand2 className="mr-2 h-4 w-4" />
-                  )}
-                  {analyzing ? "Analizando..." : "Analizar Look con IA"}
-                </Button>
-              )}
 
               <div className="flex items-center justify-between gap-1 p-1 bg-muted/40 rounded-lg border border-border/50">
                 {userRole && (
@@ -776,7 +522,7 @@ export default function ProductoDetallePage() {
                     "flex-1 h-9 px-2 text-xs sm:text-sm",
                     isFavorited ? "text-red-500 hover:text-red-600 hover:bg-red-50" : "text-muted-foreground hover:text-foreground"
                   )}
-                  disabled={favoriteLoading || analyzing}
+                  disabled={favoriteLoading}
                   onClick={handleFavorite}
                 >
                   {favoriteLoading ? (
@@ -846,7 +592,6 @@ export default function ProductoDetallePage() {
                                 aria-label={parts[0]}
                                 title={parts[0]}
                                 onClick={() => {
-                                  if (getLensIdForColor(producto, code) !== lensId) setReadyView("")
                                   setSelectedColor(code)
                                 }}
                               />
@@ -900,124 +645,6 @@ export default function ProductoDetallePage() {
         </div>
 
       </main>
-
-      <Dialog open={recommendationOpen} onOpenChange={setRecommendationOpen}>
-        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Wand2 className="h-5 w-5 text-cyan-600" />
-              Recomendaciones de Estilo
-            </DialogTitle>
-            <DialogDescription>
-              Basado en tu look actual, nuestra IA sugiere:
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            {/* Colorimetry Section */}
-            {recommendations?.colorimetry && (
-              <div className="rounded-lg border p-4 bg-cyan-50/50 dark:bg-cyan-900/10">
-                <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
-                  <Palette className="h-4 w-4 text-cyan-600" /> 
-                  Análisis de Colorimetría
-                </h4>
-                <div className="mb-2">
-                  <span className="font-medium text-sm">{recommendations.colorimetry.season}</span>
-                </div>
-                <p className="text-sm text-muted-foreground mb-3">{recommendations.colorimetry.description}</p>
-                <div className="flex flex-wrap gap-4 mt-2">
-                  {recommendations.colorimetry.bestColors && Array.isArray(recommendations.colorimetry.bestColors) ? (
-                    recommendations.colorimetry.bestColors.map((color: any, i: number) => {
-                      if (typeof color === 'string') {
-                         return (
-                            <Badge key={i} variant="secondary" className="text-xs bg-background/80">
-                              {color}
-                            </Badge>
-                         )
-                      }
-                      return (
-                        <div key={i} className="flex items-center gap-2">
-                          <div 
-                            className="w-6 h-6 rounded-full border shadow-sm ring-1 ring-offset-1 ring-border" 
-                            style={{ backgroundColor: color.hex || '#ccc' }}
-                          />
-                          <span className="text-sm font-medium">{color.name}</span>
-                        </div>
-                      )
-                    })
-                  ) : recommendations.colorimetry.bestColor ? (
-                    <div className="flex items-center gap-2">
-                      <div 
-                        className="w-6 h-6 rounded-full border shadow-sm ring-1 ring-offset-1 ring-border" 
-                        style={{ backgroundColor: recommendations.colorimetry.bestColor.hex }}
-                      />
-                      <span className="text-sm font-medium">{recommendations.colorimetry.bestColor.name}</span>
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-            )}
-
-            {/* Size Section */}
-            {recommendations?.sizeRecommendation && (
-              <div className="rounded-lg border p-4 bg-blue-50/50 dark:bg-blue-900/10">
-                <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
-                  <Ruler className="h-4 w-4 text-blue-600" />
-                  Recomendación de Talla
-                </h4>
-                <div className="mb-1 flex items-center gap-2">
-                  <span className="font-medium text-sm">{recommendations.sizeRecommendation.fit}</span>
-                  {recommendations.sizeRecommendation.sizeRange && (
-                    <Badge variant="outline" className="text-xs border-blue-200 bg-blue-50 text-blue-700">
-                      {recommendations.sizeRecommendation.sizeRange}
-                    </Badge>
-                  )}
-                </div>
-                <p className="text-sm text-muted-foreground">{recommendations.sizeRecommendation.advice}</p>
-              </div>
-            )}
-
-            {/* Style Recommendations */}
-            <h4 className="font-semibold text-sm mt-4 mb-2 flex items-center gap-2">
-              <Wand2 className="h-4 w-4 text-foreground" />
-              Completar el Look
-            </h4>
-            {(recommendations?.styleRecommendations || (Array.isArray(recommendations) ? recommendations : []))?.map((rec: any, index: number) => {
-              const CardContent = () => (
-                <>
-                  <div className="flex justify-between items-start mb-2">
-                    <h4 className="font-semibold text-sm">{rec.name}</h4>
-                    <Badge variant="outline" className="text-xs">{rec.category}</Badge>
-                  </div>
-                  <p className="text-sm text-muted-foreground mb-3">{rec.reason}</p>
-                  <div className="flex items-center gap-2">
-                    <div className="h-1.5 flex-1 bg-secondary rounded-full overflow-hidden">
-                      <div 
-                        className="h-full bg-cyan-500 rounded-full" 
-                        style={{ width: `${rec.confidence}%` }}
-                      />
-                    </div>
-                    <span className="text-xs font-medium text-muted-foreground">{rec.confidence}% Match</span>
-                  </div>
-                </>
-              );
-
-              return rec.id ? (
-                <Link 
-                  key={index} 
-                  href={`/productos/${rec.id}`}
-                  className="block rounded-lg border p-4 bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer"
-                >
-                  <CardContent />
-                </Link>
-              ) : (
-                <div key={index} className="rounded-lg border p-4 bg-muted/30">
-                  <CardContent />
-                </div>
-              );
-            })}
-          </div>
-        </DialogContent>
-      </Dialog>
 
       <Dialog open={measurementsOpen} onOpenChange={setMeasurementsOpen}>
         <DialogContent className="max-w-md">

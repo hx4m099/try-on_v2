@@ -7,6 +7,7 @@ export type ProductFormState = {
   descripcion: string
   estado: string
   destacado: boolean
+  modelUrl: string
   imageUrl: string
   lensId: string
   stockInicial: string

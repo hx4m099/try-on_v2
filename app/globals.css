@@ -184,3 +184,29 @@ body {
     letter-spacing: -0.02em;
   }
 }
+
+.atelier-home { background: #f4f1e9; color: #2c2724; padding: clamp(1.1rem, 4vw, 4rem); }
+.atelier-layout { max-width: 90rem; margin: auto; display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: clamp(2rem, 6vw, 7rem); }
+.atelier-copy { padding: clamp(1rem, 4vw, 4rem) 0; }
+.atelier-kicker { font-size: .72rem; font-weight: 650; letter-spacing: .19em; }
+.atelier-copy h1 { font: 500 clamp(4.2rem, 8.4vw, 9rem)/.93 Georgia, serif; letter-spacing: -.067em; margin: 2rem 0; }
+.atelier-copy em { color: #792d41; }
+.atelier-intro { font-size: clamp(1rem, 1.4vw, 1.25rem); line-height: 1.6; max-width: 31ch; }
+.atelier-link { display: inline-flex; align-items: center; gap: 2rem; margin-top: 2rem; padding: .9rem 1.4rem; border-radius: 2rem; background: #35282c; color: white; transition: background .2s, transform .2s; }
+.atelier-link:hover { background: #792d41; transform: translateY(-2px); }
+.atelier-figure { min-width: 0; }
+.atelier-figure figcaption, .atelier-footer { display:flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.atelier-figure figcaption { margin-top: .8rem; font-size: .8rem; }
+.atelier-figure strong { font: 500 1.45rem Georgia, serif; }
+.atelier-footer { max-width: 90rem; margin: 2.5rem auto 0; border-top: 1px solid #b7ada8; padding-top: 1rem; font-size: .8rem; }
+.garment-stage { position:relative; isolation:isolate; overflow:hidden; height:clamp(300px,61svh,690px); background:radial-gradient(ellipse at 38% 30%,#fbf2e8,#dccac3 78%,#cdb9b3); border-radius:1rem; }
+.garment-canvas, .garment-canvas model-viewer, .garment-poster { position:absolute; inset:0; width:100%; height:100%; }
+.garment-poster { object-fit:contain; padding:3% 4% 8%; pointer-events:none; filter:drop-shadow(0 15px 14px #61453824); }
+.stage-launch, .stage-controls, .stage-message { position:absolute; bottom:1.1rem; left:50%; transform:translateX(-50%); }
+.stage-launch { border-radius:2rem; background:#35282c; color:white; }
+.stage-controls, .stage-message { display:flex; gap:.35rem; border-radius:.85rem; padding:.4rem; background:var(--background); color:var(--foreground); box-shadow:0 3px 20px #382a311a; }
+.stage-message { text-align:center; width:max-content; max-width:90%; flex-direction:column; padding:.85rem; }
+@media(max-width:760px){ .atelier-layout {grid-template-columns:1fr;gap:1rem} .atelier-copy h1 {margin:1rem 0} .atelier-copy h1 br {display:none} .atelier-link {margin-top:1rem} .garment-stage {height:clamp(300px,48svh,450px)} }
+@media(prefers-reduced-motion:no-preference){ .atelier-copy,.atelier-figure,.product-studio {animation:atelier-enter .65s ease-out both} .atelier-figure {animation-delay:.1s} .garment-poster {animation:atelier-enter .6s ease-out both} }
+@media(prefers-reduced-motion:reduce){ .atelier-link {transition:none} }
+@keyframes atelier-enter {from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
