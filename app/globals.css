@@ -246,3 +246,54 @@ live-garment canvas {position:absolute;inset:0;width:100%;height:100%;transform:
  @keyframes lookbook-focus {from{transform:scale(1.16) rotate(-4deg);clip-path:inset(0 0 100%)}to{transform:none;clip-path:inset(0)}}
  @supports(animation-timeline:view()){.home-products a,.home-method,.home-detail{animation:atelier-enter linear both;animation-timeline:view();animation-range:entry 0% entry 90%}}
 }
+
+/* The studio opens within the hero, leaving navigation and content accessible. */
+.atelier-layout {position:relative;isolation:isolate;min-height:78svh;--journey:0}
+.studio-aperture {position:absolute;inset:0;z-index:4;pointer-events:none;display:grid;place-items:center;background:#37252d;color:#f4f1e9;clip-path:inset(0 0 100%);overflow:hidden}
+.studio-aperture span {font:500 clamp(5rem,18vw,19rem)/1 Georgia,serif;letter-spacing:-.09em}
+.hero-line {display:block}
+.hero-showcase {position:relative;transform:translateY(calc(var(--journey) * -35px))}
+.hero-showcase .home-cover {height:clamp(390px,70svh,800px);border-radius:50% 50% 2px 2px;background:radial-gradient(ellipse at 50% 35%,#f9eee2,#c6aaa6 75%,#a48286)}
+.hero-showcase .home-cover img {z-index:2;padding:5%;transform:translateY(calc(var(--journey) * 38px)) scale(calc(1 + var(--journey) * .08))}
+.studio-word {position:absolute;inset:auto 0 6%;text-align:center;font-size:clamp(3rem,7vw,8rem);letter-spacing:-.06em;color:#78545d;opacity:.3}
+.studio-orbit {position:absolute;inset:12% 5%;border:1px solid #8e666e88;border-radius:50%;transform:rotate(-24deg);box-shadow:0 0 0 25px #ffffff10,0 0 0 65px #ffffff0c}
+.studio-divider {max-width:90rem;margin:3rem auto 0;display:flex;justify-content:space-between;gap:1rem;border-block:1px solid #b9a7a4;padding:1.2rem 0;font-size:.8rem;letter-spacing:.06em}
+.home-products a {border-radius:3px;transition:transform .3s,background .3s,box-shadow .3s}
+.home-products img {height:14rem;transition:transform .5s}
+.home-products a:hover {transform:translateY(-6px);box-shadow:0 18px 35px #4d333311}
+.home-products a:hover img {transform:scale(1.05)}
+.home-actions a:last-child {padding:.85rem .3rem;border-bottom:1px solid #9b7d85}
+.home-categories a {transition:background .2s,transform .2s}
+.home-categories a:hover {transform:translateY(-3px)}
+@media(prefers-reduced-motion:no-preference){
+ .studio-aperture {animation:studio-open 1.2s cubic-bezier(.76,0,.24,1) both}
+ .studio-aperture span {animation:studio-type 1.2s ease both}
+ .atelier-copy {animation:atelier-enter 1s .25s both}
+ .hero-line {animation:studio-line 1s .35s cubic-bezier(.16,1,.3,1) both}
+ .hero-line:nth-child(2) {animation-delay:.48s}
+ .hero-showcase {animation:studio-showcase 1.4s .15s cubic-bezier(.16,1,.3,1) both}
+ .hero-showcase .home-cover img {animation:none}
+ .motion-ready .home-selection,.motion-ready .home-method,.motion-ready .home-detail {animation:none;opacity:0;transform:translateY(45px);transition:opacity .85s,transform .85s cubic-bezier(.16,1,.3,1)}
+ .motion-ready .is-revealed {opacity:1;transform:none}
+ @keyframes studio-open {0%,15%{clip-path:inset(0)}100%{clip-path:inset(0 0 100%)}}
+ @keyframes studio-type {from{transform:translateY(15%) scale(.95);opacity:0}25%{opacity:1}to{transform:translateY(-15%) scale(1.04);opacity:1}}
+ @keyframes studio-line {from{clip-path:inset(0 0 100%);transform:translateY(30px)}to{clip-path:inset(0);transform:none}}
+ @keyframes studio-showcase {from{opacity:0;rotate:6deg;scale:.9}to{opacity:1;rotate:0deg;scale:1}}
+}
+@media(prefers-reduced-motion:reduce){
+ .atelier-home *, .atelier-home *::before,.atelier-home *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ .hero-showcase,.hero-showcase .home-cover img {transform:none}
+}
+@media(max-width:760px){
+ .atelier-layout {min-height:0}
+ .atelier-copy h1 {font-size:clamp(3.8rem,15vw,6.5rem)}
+ .hero-showcase .home-cover {height:48svh;min-height:320px}
+ .studio-divider {flex-direction:column;margin-top:1.8rem}
+ .home-products {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-products a {padding:.85rem}
+ .home-products h3 {font-size:1.35rem}
+ .home-products img {height:10rem}
+}
+.hero-showcase .home-cover {border-radius:3px}
+.hero-showcase .home-cover img {object-fit:cover;padding:0;filter:none}
+.hero-showcase .studio-word,.hero-showcase .studio-orbit {display:none}
