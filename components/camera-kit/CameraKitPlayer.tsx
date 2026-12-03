@@ -78,7 +78,7 @@ export const CameraKitPlayer = forwardRef<CameraKitPlayerHandle, CameraKitPlayer
   const [cameraError, setCameraError] = useState<string | null>(null)
   const [lensStatus, setLensStatus] = useState<LensStatus>("idle")
   const [lensError, setLensError] = useState<string | null>(null)
-  const [resetKey, setResetKey] = useState(0)
+
 
   // Use refs for callbacks to avoid re-triggering effects
   const onReadyRef = useRef(onReady)
@@ -116,7 +116,7 @@ export const CameraKitPlayer = forwardRef<CameraKitPlayerHandle, CameraKitPlayer
   useEffect(() => {
     let isCancelled = false
 
-    const initializeSession = async (retryCount = 0) => {
+    const initializeSession = async () => {
       if (!canvasRef.current) return
 
       setBootstrapping(true)
@@ -135,10 +135,11 @@ export const CameraKitPlayer = forwardRef<CameraKitPlayerHandle, CameraKitPlayer
 
         const session = await cameraKit.createSession({ liveRenderTarget: canvasRef.current })
         if (isCancelled) {
-          session.dispose?.()
+          session.destroy?.()
           return
         }
 
+        sessionRef.current = session
         let source: CameraKitSource | null = null
         let mediaStream: MediaStream | null = null
 
@@ -153,6 +154,11 @@ export const CameraKitPlayer = forwardRef<CameraKitPlayerHandle, CameraKitPlayer
             audio: false,
           })
 
+          if (isCancelled) {
+            mediaStream.getTracks().forEach(track => track.stop())
+            return
+          }
+          mediaStreamRef.current = mediaStream
           if (typeof cameraKitModule.createMediaStreamSource !== "function") {
             throw new Error("No se pudo crear la fuente de video para Camera Kit")
           }
@@ -163,18 +169,21 @@ export const CameraKitPlayer = forwardRef<CameraKitPlayerHandle, CameraKitPlayer
         if (isCancelled) {
           mediaStream?.getTracks().forEach((track) => track.stop())
           source?.dispose?.()
-          session.dispose?.()
           return
         }
 
+        sourceRef.current = source
         await session.setSource(source)
+        if (isCancelled) return
         if (typeof source.play === "function") {
           await source.play()
         }
+        if (isCancelled) return
         if (typeof session.play === "function") {
           await session.play()
         }
 
+        if (isCancelled) return
         cameraKitRef.current = cameraKit
         sessionRef.current = session
         sourceRef.current = source
@@ -188,19 +197,6 @@ export const CameraKitPlayer = forwardRef<CameraKitPlayerHandle, CameraKitPlayer
 
         console.error("Camera Kit initialization error:", error)
 
-        if (error instanceof Error && error.message.includes("transferControlToOffscreen")) {
-            console.log("Canvas transfer error detected, forcing reset...")
-            setResetKey(prev => prev + 1)
-            return
-        }
-
-        // Retry logic for network/cache errors
-        if (retryCount < 3) {
-          console.log(`Retrying Camera Kit initialization (Attempt ${retryCount + 1})...`)
-          setTimeout(() => initializeSession(retryCount + 1), 1500)
-          return
-        }
-
         let message =
           error instanceof Error
             ? error.message
@@ -212,9 +208,12 @@ export const CameraKitPlayer = forwardRef<CameraKitPlayerHandle, CameraKitPlayer
             message = "Tu navegador no es compatible o requiere HTTPS."
         }
 
+        if (error instanceof DOMException && error.name === "NotAllowedError") {
+          message = "Permite el acceso a la cámara en el navegador y vuelve a probar."
+        }
         setCameraError(message)
         setBootstrapping(false)
-        onErrorRef.current?.(error instanceof Error ? error : new Error(String(error)))
+        onErrorRef.current?.(new Error(message))
       }
     }
 
@@ -244,9 +243,10 @@ export const CameraKitPlayer = forwardRef<CameraKitPlayerHandle, CameraKitPlayer
 
       cameraKitRef.current = null
     }
-  }, [apiToken, cameraFacing, resetKey]) // Removed onReady/onError from deps
+  }, [apiToken, cameraFacing]) // Removed onReady/onError from deps
 
   useEffect(() => {
+    let cancelled = false
     const applyLens = async () => {
       if (!lensId || !sessionReady || !sessionRef.current || !cameraKitRef.current) {
         setLensStatus("idle")
@@ -318,6 +318,7 @@ export const CameraKitPlayer = forwardRef<CameraKitPlayerHandle, CameraKitPlayer
           throw new Error(`${friendlyMessage} Detalle: ${loadErrors[loadErrors.length - 1].message}`)
         }
 
+        if (cancelled) return
         const session = sessionRef.current
         if (session?.setLens) {
           await session.setLens(lens)
@@ -327,8 +328,9 @@ export const CameraKitPlayer = forwardRef<CameraKitPlayerHandle, CameraKitPlayer
           throw new Error("La sesión actual no permite aplicar lentes")
         }
 
-        setLensStatus("ready")
+        if (!cancelled) setLensStatus("ready")
       } catch (error) {
+        if (cancelled) return
         const message =
           error instanceof Error ? error.message : "No se pudo cargar el lente de realidad aumentada"
         setLensStatus("error")
@@ -338,6 +340,7 @@ export const CameraKitPlayer = forwardRef<CameraKitPlayerHandle, CameraKitPlayer
     }
 
     applyLens()
+    return () => { cancelled = true }
   }, [lensGroupId, lensId, sessionReady]) // Removed onError from deps
 
   const shouldShowOverlay = bootstrapping || Boolean(cameraError) || lensStatus === "loading" || Boolean(lensError)
@@ -345,9 +348,9 @@ export const CameraKitPlayer = forwardRef<CameraKitPlayerHandle, CameraKitPlayer
   return (
     <div className={className} style={style}>
       <div className="relative w-full h-full min-h-[240px] overflow-hidden rounded-xl bg-black">
-        <canvas ref={canvasRef} key={`${cameraFacing}-${resetKey}`} className="h-full w-full" aria-hidden={false} />
+        <canvas ref={canvasRef} key={cameraFacing} className="h-full w-full object-contain" aria-label="Probador en vivo" />
         {shouldShowOverlay ? (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-black/70 px-6 text-center text-sm text-white">
+          <div role="status" className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-black/70 px-6 text-center text-sm text-white">
             {cameraError && <p>{cameraError}</p>}
             {!cameraError && bootstrapping && <p>Activando cámara…</p>}
             {!cameraError && !bootstrapping && lensStatus === "loading" && <p>Cargando lente…</p>}

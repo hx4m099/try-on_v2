@@ -1,6 +1,6 @@
 "use client"
 
-import Image from "next/image"
+import { GarmentGallery } from "@/components/virtual-try-on/garment-gallery"
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
@@ -100,6 +100,7 @@ export default function ProductoDetallePage() {
   })
   const [savingMeasurements, setSavingMeasurements] = useState(false)
 
+  const [cameraIssue, setCameraIssue] = useState("")
   const cameraToken = getCameraKitToken()
   const lensGroupId = CAMERA_KIT_DEFAULT_LENS_GROUP_ID
 
@@ -312,7 +313,7 @@ export default function ProductoDetallePage() {
     }
   }, [arActive, hasLens])
 
-  const canActivateAr = hasLens
+  const canActivateAr = hasLens && Boolean(cameraToken)
   const showCameraPlayer = arActive && lensId.length > 0
 
   const scrollToMedia = () => {
@@ -331,6 +332,7 @@ export default function ProductoDetallePage() {
     }
 
     if (!canActivateAr) return
+    setCameraIssue("")
     setArActive(true)
     scrollToMedia()
     startSession()
@@ -343,6 +345,8 @@ export default function ProductoDetallePage() {
 
   const handlePlayerError = (error: Error) => {
     setArActive(false)
+    setCameraIssue(error.message)
+    void endSession("parcial")
     toast({
       title: "No pudimos iniciar la cámara",
       description: error.message,
@@ -524,7 +528,7 @@ export default function ProductoDetallePage() {
     }
   }
 
-  const endSession = async () => {
+  const endSession = async (status: "exito" | "parcial" = "exito") => {
     if (!sessionIdRef.current) return
 
     const duration = sessionStartTimeRef.current ? (Date.now() - sessionStartTimeRef.current) / 1000 : 0
@@ -537,7 +541,7 @@ export default function ProductoDetallePage() {
           lastItem: itemIdRef.current
             ? {
                 itemId: itemIdRef.current,
-                status: "exito", // Assuming success if they closed it manually
+                status,
                 durationSeconds: duration,
               }
             : undefined,
@@ -625,14 +629,10 @@ export default function ProductoDetallePage() {
           Volver al catálogo
         </Link>
 
-        <div className="grid lg:grid-cols-2 gap-8">
+        <div className="grid items-start gap-6 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
           <div ref={mediaRef}>
-            <div className={cn(
-              "bg-accent rounded-2xl overflow-hidden mb-4 relative transition-all duration-300",
-              showCameraPlayer ? "aspect-[3/4] md:aspect-square h-[60vh] md:h-auto" : "aspect-square"
-            )}>
-              {showCameraPlayer ? (
-                <>
+            {showCameraPlayer ? (
+                <div className="relative aspect-[4/5] max-h-[68svh] overflow-hidden rounded-2xl bg-black">
                   <CameraKitPlayer
                     ref={playerRef}
                     key={`${producto.id}-hero-${cameraFacing}-${lensId}`}
@@ -647,30 +647,18 @@ export default function ProductoDetallePage() {
                     type="button"
                     variant="secondary"
                     size="icon"
+                    aria-label="Guardar captura del probador"
                     onClick={handleCapture}
                     className="absolute bottom-4 right-4 h-12 w-12 rounded-full shadow-lg bg-white/20 backdrop-blur-md border-white/30 hover:bg-white/40 text-white z-10"
                   >
                     <Save className="h-6 w-6" />
                   </Button>
-                </>
+                  <Button variant="secondary" className="absolute bottom-4 left-4" onClick={() => setCameraFacing(facing => facing === "user" ? "environment" : "user")}>Cambiar cámara</Button>
+                </div>
               ) : (
-                <Image
-                  src={producto.metadata?.image_url || "/placeholder.svg"}
-                  alt={producto.nombre}
-                  fill
-                  className="object-cover"
-                />
+                <GarmentGallery key={producto.id} name={producto.nombre} cover={producto.metadata?.image_url} gallery={producto.metadata?.gallery} />
               )}
-            </div>
-            {producto.metadata?.gallery?.length ? (
-              <div className="grid grid-cols-4 gap-4">
-                {producto.metadata.gallery.slice(0, 4).map((url: string, idx: number) => (
-                  <div key={url + idx} className="aspect-square bg-accent rounded-lg overflow-hidden relative">
-                    <Image src={url} alt={`Vista ${idx + 1}`} fill className="object-cover" />
-                  </div>
-                ))}
-              </div>
-            ) : null}
+            {cameraIssue && <p role="alert" className="mt-3 rounded-lg border p-3 text-sm">La cámara está cerrada. {cameraIssue}</p>}
           </div>
 
           <div>
@@ -683,7 +671,7 @@ export default function ProductoDetallePage() {
                   </Badge>
                 ) : null}
               </div>
-              <h1 className="font-display text-4xl font-bold text-foreground mb-4">{producto.nombre}</h1>
+              <h1 className="font-display text-4xl tracking-tight font-bold text-foreground mb-4">{producto.nombre}</h1>
               <p className="text-3xl font-bold text-foreground mb-6">{formatCurrency(producto.valor_unitario)}</p>
             </div>
 
@@ -709,19 +697,20 @@ export default function ProductoDetallePage() {
                     disabled
                   >
                     <Eye className="mr-2 h-4 w-4" />
-                    No AR
+                    Sin Lens disponible
                   </Button>
                 )}
 
                 <div className="w-full">
-                  <GeminiTryOnDialog 
-                    productImage={producto.metadata?.image_url || "/placeholder.svg"} 
+                  {producto.metadata?.image_url ? <GeminiTryOnDialog
+                    productImage={producto.metadata.image_url}
                     productName={producto.nombre}
                     className="w-full shadow-sm"
-                  />
+                  /> : <Button disabled className="w-full">Sin foto para IA</Button>}
                 </div>
               </div>
 
+              {hasLens && !cameraToken && <p className="text-sm text-muted-foreground">La cámara necesita configuración. Puedes consultar las fotografías.</p>}
               {arActive && (
                 <Button
                   type="button"
@@ -814,7 +803,7 @@ export default function ProductoDetallePage() {
                   </div>
                   <div className="flex justify-between py-2 border-b border-border last:border-b-0 items-center">
                     <span className="text-muted-foreground">Colores disponibles</span>
-                    <div className="flex gap-1.5 justify-end">
+                    <div className="flex flex-wrap gap-2 justify-end">
                        {producto.colores && producto.colores.length > 0 ? (
                           producto.colores.map((c, i) => {
                             const parts = c.split(":")
@@ -824,11 +813,13 @@ export default function ProductoDetallePage() {
                               <button 
                                 key={i} 
                                 className={cn(
-                                  "h-6 w-6 rounded-full border shadow-sm transition-all",
+                                  "h-9 w-9 rounded-full border shadow-sm transition-all",
                                   isSelected ? "ring-2 ring-primary ring-offset-2 border-primary" : "border-border hover:scale-110"
                                 )}
                                 style={{ backgroundColor: code }} 
-                                title={code}
+                                aria-pressed={isSelected}
+                                aria-label={parts[0]}
+                                title={parts[0]}
                                 onClick={() => setSelectedColor(code)}
                               />
                             )
@@ -861,6 +852,7 @@ export default function ProductoDetallePage() {
                                      ? "bg-primary text-primary-foreground border-primary" 
                                      : "bg-background text-foreground border-border hover:border-primary/50"
                                  )}
+                                 aria-pressed={isSelected}
                                  onClick={() => setSelectedSize(t)}
                                >
                                  {t}
