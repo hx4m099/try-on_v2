@@ -1,5 +1,5 @@
 import { HomeMotion } from "@/components/virtual-try-on/home-motion"
-import Image from "next/image"
+import { StudioAvatar } from "@/components/virtual-try-on/studio-avatar"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { LiveFitting } from "@/components/virtual-try-on/live-fitting"
@@ -17,9 +17,7 @@ export default function HomePage() {
         <p className="atelier-intro">Explora prendas por categoría, consulta su disponibilidad y descubre cuáles puedes probarte con la cámara.</p>
         <div className="home-actions"><Link href="/productos" className="atelier-link">Ver catálogo <ArrowUpRight size={18}/></Link><Link href="#probador">Ir al probador ↘</Link></div>
       </div>
-      <figure className="atelier-figure hero-showcase"><div className="home-cover"><span className="studio-orbit" aria-hidden="true"/><span className="studio-word" aria-hidden="true">ESTUDIO</span><Image priority fill sizes="(max-width:760px) 100vw, 52vw" src="/prendas/estudio-virtual.webp" alt="Ilustración editorial de una persona probándose una chaqueta ante un espejo digital"/></div>
-        <figcaption><strong>Moda en otra dimensión</strong><span>Ilustración conceptual</span></figcaption>
-      </figure>
+      <figure className="atelier-figure hero-showcase"><StudioAvatar/><figcaption><strong>Tu próxima perspectiva</strong><span>Estudio 3D · Figura estilizada</span></figcaption></figure>
     </div>
     <div className="studio-divider"><span>Descubre. Explora. Pruébate.</span><a href="#probador">Tu próxima perspectiva ↓</a></div>
     <HomeCatalog/>
