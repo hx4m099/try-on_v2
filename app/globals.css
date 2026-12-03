@@ -315,3 +315,35 @@ live-garment canvas {position:absolute;inset:0;width:100%;height:100%;transform:
 .look-panel button:hover,.look-panel button:focus-visible {background:#ede2db}
 .look-panel button:disabled {opacity:.45}
 .look-panel-controls p {font-size:.8rem;color:#635554}
+
+/* One continuous studio set joins the type, fabric and interactive figure. */
+.atelier-home {padding-top:0}
+.atelier-layout {max-width:none; margin-inline:calc(-1 * clamp(1.1rem,4vw,4rem)); padding:clamp(2rem,4vw,5rem) clamp(1.2rem,6vw,7rem);background:#25151f;color:#fff7ed;overflow:hidden;gap:clamp(1.5rem,4vw,6rem)}
+.atelier-layout::before {content:"";position:absolute;inset:-4%;z-index:-1;background:linear-gradient(100deg,#140e16de 0%,#23121b77 47%,#22172348 100%),url('/prendas/satin-estudio.webp') center/cover;transform:translateY(calc(var(--journey) * 2%))}
+.atelier-layout .atelier-copy {position:relative;z-index:1}
+.atelier-copy h1 {font-size:clamp(4.8rem,9.8vw,10.8rem);font-weight:400;letter-spacing:-.079em;margin:1.6rem 0}
+.atelier-copy em {color:#ffd1c7}
+.atelier-layout .atelier-intro {color:#f4e5e4;max-width:34ch}
+.home-actions .atelier-link {background:#fff5e8;color:#351c2b}
+.home-actions .atelier-link:hover {background:#ffd5c9}
+.hero-showcase .look-panel {border:0;background:transparent;overflow:visible}
+.hero-showcase .avatar-studio {height:clamp(350px,54svh,680px);border-radius:48% 48% 3px 3px;background:radial-gradient(ellipse at 50% 48%,#f5e5db 0,#ddbdc5 46%,#8f7082 83%,#654454);box-shadow:inset 0 1px 1px #fff8,0 24px 70px #16091266}
+.hero-showcase .look-panel-controls {position:relative;background:#261c25;color:#fff1e5;border:1px solid #c3a2ac64;border-radius:0 0 1rem 1rem;padding:1rem 1.3rem}
+.look-product select {color:#fff3e6}.look-product option {color:#281c26;background:#fff9f2}
+.look-panel-controls p {color:#e1cfd2}.look-panel-controls button:hover,.look-panel-controls button:focus-visible {background:#604351}
+.avatar-status {color:#342534}
+.lookbook-edit {max-width:90rem;margin:clamp(3rem,6vw,6rem) auto}
+.edit-grid {display:grid;grid-template-columns:1fr 1fr;gap:clamp(.8rem,2vw,2rem)}
+.edit-grid a {position:relative;overflow:hidden;border-radius:.4rem;background:#d7b8b5;color:#fff}
+.edit-grid img {display:block;width:100%;height:clamp(16rem,35vw,34rem);object-fit:cover;object-position:center 32%;transition:transform .6s}
+.edit-grid span {position:absolute;inset:auto 0 0;padding:2rem 1.1rem 1rem;background:linear-gradient(transparent,#281825d9);font:500 clamp(1.1rem,2.2vw,2.5rem) Georgia,serif}
+@media(prefers-reduced-motion:no-preference){.edit-grid a:hover img{transform:scale(1.035)}}
+@media(max-width:760px){.atelier-layout{gap:.8rem;padding:1.3rem 1.1rem 1.6rem}.atelier-copy h1{font-size:clamp(3.8rem,15vw,6rem)}.hero-showcase .avatar-studio{min-height:300px;height:42svh}.hero-showcase .look-panel-controls{padding:.75rem}.edit-grid img{height:15rem}}
+.garment-swatches {display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-bottom:.65rem}
+.look-panel .garment-swatch {padding:0;overflow:hidden;border-radius:.35rem;background:#eadde0;border:2px solid transparent;transition:transform .2s}
+.garment-swatch img {width:2.25rem;height:2.65rem;object-fit:cover}
+.look-panel .garment-swatch[aria-pressed=true] {border-color:#ffd9c0;outline:1px solid #e9ae9c;outline-offset:2px}
+.look-panel .garment-swatch:hover {transform:translateY(-2px)}
+.catalog-masthead {margin-bottom:2rem;padding:clamp(2rem,5vw,4.5rem);border-radius:.7rem;color:#fff6ee;background:linear-gradient(90deg,#1c101de0,#41182744),url('/prendas/satin-estudio.webp') center 55%/cover}
+.catalog-masthead h1 {font:500 clamp(3.3rem,8vw,7rem)/1 Georgia,serif;letter-spacing:-.065em;margin-bottom:.6rem}
+@media(prefers-reduced-motion:reduce){.look-panel .garment-swatch:hover {transform:none}}

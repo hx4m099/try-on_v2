@@ -1,3 +1,4 @@
+import { studioCollection, studioHref } from "@/lib/studio-collection"
 import { HomeMotion } from "@/components/virtual-try-on/home-motion"
 import { StudioAvatar } from "@/components/virtual-try-on/studio-avatar"
 import Link from "next/link"
@@ -19,7 +20,13 @@ export default function HomePage() {
       </div>
       <figure className="atelier-figure hero-showcase"><StudioAvatar/></figure>
     </div>
-    <div className="studio-divider"><span>Descubre. Explora. Pruébate.</span><a href="#probador">Tu próxima perspectiva ↓</a></div>
+
+    <section className="lookbook-edit" aria-labelledby="edit-heading">
+      <div className="home-section-head"><h2 id="edit-heading">Vestidos del estudio</h2><Link href="/productos">Ver catálogo ↗</Link></div>
+      <div className="edit-grid">{studioCollection.filter(item => item.category === "Vestidos").map(item =>
+        <Link key={item.id} href={studioHref(item.id)}><img src={item.image} loading="lazy" alt={item.nombre + " sobre la modelo"}/><span>{item.nombre} ↗</span></Link>
+      )}</div>
+    </section>
     <HomeCatalog/>
     <section id="probador" className="home-method"><div><p className="atelier-kicker">PROBADOR EN VIVO</p><h2>Prendas con cámara</h2><img className="fitting-preview" src="/prendas/polo-estudio.webp" alt="Polo de rayas"/><LiveFitting label="Probarme con mi cámara"/></div><ol>
       <li><strong>Activa tu cámara</strong><p>Elige la prenda y permite el acceso. El vídeo se procesa en tu dispositivo.</p></li>

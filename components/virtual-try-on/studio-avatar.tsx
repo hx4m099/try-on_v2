@@ -1,5 +1,6 @@
 "use client"
 
+import { catalogFits, studioCollection, studioHref } from "@/lib/studio-collection"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import type { ModelViewerElement } from "@google/model-viewer"
@@ -7,33 +8,33 @@ import { apiFetch } from "@/lib/api-client"
 
 type Product = { id: string; sku: string; nombre: string; estado: string }
 
-// Each file is fitted to this avatar in its studio pose.
-const garments = new Map([
-  ["RES-LIM-210", "/estudio/lima.gltf"],
-  ["HYB-MTR-350", "/estudio/metro.gltf"],
-])
+const studioLooks = studioCollection.map(item => ({
+  id: item.id, nombre: item.nombre, file: "/estudio/" + item.model, preview: item.image, href: studioHref(item.id),
+}))
 
 export function StudioAvatar() {
   const host = useRef<HTMLDivElement>(null)
   const viewerRef = useRef<ModelViewerElement | null>(null)
   const [ready, setReady] = useState(false)
-  const [products, setProducts] = useState<Product[]>([])
-  const [selectedId, setSelectedId] = useState("")
+  const [products, setProducts] = useState(studioLooks)
+  const [selectedId, setSelectedId] = useState(studioLooks[0].id)
   const [paused, setPaused] = useState(true)
   const [status, setStatus] = useState("Cargando prendas del catálogo…")
   const product = products.find(item => item.id === selectedId)
 
   useEffect(() => {
     const request = new AbortController()
+    const initial = new URLSearchParams(window.location.search).get("look")
+    if (studioLooks.some(item => item.id === initial)) setSelectedId(initial!)
     apiFetch<{ data: Product[] }>("/api/products", { signal: request.signal })
       .then(({ data }) => {
         if (request.signal.aborted) return
-        const compatible = data.filter(item => garments.has(item.sku) && item.estado === "disponible")
-        setProducts(compatible)
-        setSelectedId(compatible[0]?.id ?? "")
-        setStatus(compatible.length ? "Preparando el vestidor…" : "Ahora mismo no hay prendas disponibles para este avatar.")
+        const compatible = data.filter(item => catalogFits.has(item.sku) && item.estado === "disponible")
+          .map(item => ({ id: item.id, nombre: item.nombre, ...catalogFits.get(item.sku)!, href: "/productos/" + item.id }))
+        setProducts([...studioLooks, ...compatible])
+        if (compatible.some(item => item.id === initial)) setSelectedId(initial!)
       })
-      .catch(() => { if (!request.signal.aborted) setStatus("No pudimos cargar las prendas del catálogo.") })
+      .catch(() => { /* Studio garments are available even when inventory is offline. */ })
     return () => request.abort()
   }, [])
 
@@ -76,7 +77,7 @@ export function StudioAvatar() {
     viewer.addEventListener("error", failed)
     setStatus("Vistiendo a la modelo…")
     viewer.alt = `Modelo con ${product.nombre}`
-    viewer.src = garments.get(product.sku)!
+    viewer.src = product.file
     return () => {
       viewer.removeEventListener("load", loaded)
       viewer.removeEventListener("error", failed)
@@ -99,11 +100,18 @@ export function StudioAvatar() {
       {status && <p className="avatar-status" role="status">{status}</p>}
     </div>
     <div className="look-panel-controls">
+      <div className="garment-swatches" role="group" aria-label="Cambiar de prenda">
+        {products.map(item => <button type="button" key={item.id} className="garment-swatch"
+          aria-label={item.nombre} title={item.nombre} aria-pressed={item.id === selectedId}
+          onClick={() => setSelectedId(item.id)}>
+          <img src={item.preview} alt="" width="38" height="44"/>
+        </button>)}
+      </div>
       {product && <div className="look-product">
         <label>Prenda del catálogo<select value={product.id} onChange={event => setSelectedId(event.target.value)}>
           {products.map(item => <option value={item.id} key={item.id}>{item.nombre}</option>)}
         </select></label>
-        <Link href={`/productos/${product.id}`}>Ver ficha ↗</Link>
+        <Link href={product.href}>Ver ficha ↗</Link>
       </div>}
       <fieldset disabled={!ready || !!status} aria-label="Controles del avatar">
         <button onClick={() => face(0)}>Frente</button>

@@ -10,6 +10,7 @@ export default function PoloPage() {
         <div className="relative aspect-[4/5] rounded-xl bg-muted">
           <Image fill priority src="/prendas/polo-estudio.webp" alt="Polo de rayas azul marino y blanco" className="object-contain" sizes="(max-width:1024px) 100vw, 50vw"/>
         </div>
+        <Link href="/?look=polo-rayas" className="block text-center underline">Ver sobre la modelo 3D</Link>
         <LiveFitting label="Probarme con la cámara"/>
       </section>
       <section><p className="text-muted-foreground">Muestra del estudio · Con probador virtual</p>

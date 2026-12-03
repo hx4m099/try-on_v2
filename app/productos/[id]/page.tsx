@@ -1,5 +1,6 @@
 "use client"
 
+import { catalogFits } from "@/lib/studio-collection"
 import { GarmentGallery } from "@/components/virtual-try-on/garment-gallery"
 import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
@@ -405,6 +406,7 @@ export default function ProductoDetallePage() {
 
         <div className="product-studio grid items-start gap-6 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
           <div className="min-w-0 space-y-4">
+            {catalogFits.has(producto.sku ?? "") && <Link className="block rounded-full bg-primary px-5 py-3 text-center font-medium text-primary-foreground" href={`/?look=${producto.id}`}>Probar sobre la modelo 3D</Link>}
             {producto.metadata?.wearable_id === "polo" && <LiveFitting key={producto.id} chart={producto.metadata?.shoulder_size_chart} label="Probar con la cámara" />}
             {modelUrl && <GarmentStage key={producto.id + modelUrl} src={modelUrl} name={producto.nombre}
               poster={producto.metadata?.image_url} onReady={userRole ? startSession : undefined} onClose={() => void endSession()} />}

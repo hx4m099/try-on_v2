@@ -1,5 +1,6 @@
 "use client"
 
+import { studioCollection, catalogFits, studioHref } from "@/lib/studio-collection"
 import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useMemo, useState, type ChangeEvent } from "react"
@@ -43,6 +44,13 @@ type Producto = {
   tallas?: string[]
 }
 
+const studioProducts: Producto[] = studioCollection.map(item => ({
+  id: item.id, sku: null, nombre: item.nombre, descripcion: null, categoria_id: null,
+  categorias: { id: item.category, nombre: item.category }, valor_unitario: null,
+  metadata: { studio: true, image_url: item.image, wearable_id: item.id === "polo-rayas" ? "polo" : undefined },
+  destacado: false, estado: "muestra", hasModel: true, colores: [item.color],
+}))
+
 export default function ProductosPage() {
   const [loadError, setLoadError] = useState(false)
   const [selectedCategories, setSelectedCategories] = useState<string[]>(["Todos"])
@@ -50,7 +58,7 @@ export default function ProductosPage() {
   const [selectedColors, setSelectedColors] = useState<string[]>([])
   const [showModelsOnly, setShowModelsOnly] = useState(false)
   const [hoveredCard, setHoveredCard] = useState<string | null>(null)
-  const [productos, setProductos] = useState<Producto[]>([])
+  const [productos, setProductos] = useState<Producto[]>(studioProducts)
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [loading, setLoading] = useState(true)
   const searchParams = useSearchParams()
@@ -114,7 +122,7 @@ export default function ProductosPage() {
         }
       })
 
-      setProductos(productos)
+      setProductos([...studioProducts, ...productos])
       setCategorias(categoriasResponse.data ?? [])
     } catch (error) {
       console.error(error)
@@ -126,7 +134,7 @@ export default function ProductosPage() {
 
   useEffect(() => { void fetchData() }, [])
 
-  const categoriasFiltro = useMemo(() => ["Todos", ...categorias.map((c) => c.nombre)], [categorias])
+  const categoriasFiltro = useMemo(() => ["Todos", ...new Set([...categorias.map(c => c.nombre), ...studioCollection.map(item => item.category)])], [categorias])
   const MAX_VISIBLE_CATEGORIES = 5
   const categoriasVisibles = useMemo(
     () => categoriasFiltro.slice(0, MAX_VISIBLE_CATEGORIES),
@@ -192,7 +200,7 @@ export default function ProductosPage() {
            return selectedColors.includes(code)
         }))
 
-      const matchAr = !showModelsOnly || producto.metadata?.wearable_id === "polo"
+      const matchAr = !showModelsOnly || producto.metadata?.studio || catalogFits.has(producto.sku ?? "") || producto.metadata?.wearable_id === "polo"
 
       const price = producto.valor_unitario || 0
       const matchPrice = price >= priceRange[0] && price <= priceRange[1]
@@ -236,6 +244,7 @@ export default function ProductosPage() {
     <div className="min-h-screen bg-background">
 
       <main className="container mx-auto px-4 py-8">
+        <header className="catalog-masthead"><h1>Catálogo</h1><p>Prendas de inventario y colección digital del estudio.</p></header>
         <div className="flex flex-col lg:flex-row">
           {/* Sidebar Filters - Desktop */}
           <aside 
@@ -436,14 +445,14 @@ export default function ProductosPage() {
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 sticky top-[70px] z-30 bg-background/95 backdrop-blur py-2">
               <div className="flex items-center gap-2">
-                <h1 className="font-display text-2xl font-bold">
+                <h2 className="font-display text-2xl font-bold">
                   {selectedCategories.includes("Todos") 
                     ? "Todos los Productos" 
                     : selectedCategories.length === 1 
                       ? selectedCategories[0] 
                       : `${selectedCategories.length} Categorías`}
                   <span className="ml-2 text-muted-foreground text-lg font-normal">({allProducts.length})</span>
-                </h1>
+                </h2>
               </div>
 
               <div className="flex items-center gap-3">
@@ -636,7 +645,7 @@ export default function ProductosPage() {
                 {allProducts.map((producto) => (
                   <Link
                     key={producto.id}
-                    href={`/productos/${producto.id}`}
+                    href={producto.metadata?.studio ? studioHref(producto.id) : `/productos/${producto.id}`}
                     className="group block h-full"
                     onMouseEnter={() => setHoveredCard(producto.id)}
                     onMouseLeave={() => setHoveredCard(null)}
@@ -650,8 +659,8 @@ export default function ProductosPage() {
                     >
                       <div className="relative overflow-hidden bg-accent aspect-[4/5]">
                         <Image
-                          src={catalogImage(producto.nombre, producto.metadata?.image_url)}
-                          alt={producto.metadata?.image_url ? producto.nombre : "Ilustración orientativa de la categoría"}
+                          src={catalogImage(producto.nombre, producto.metadata?.image_url || catalogFits.get(producto.sku ?? "")?.preview)}
+                          alt={producto.metadata?.image_url || catalogFits.has(producto.sku ?? "") ? producto.nombre : "Ilustración orientativa de la categoría"}
                           fill
                           className="object-cover transition-transform duration-700 group-hover:scale-110"
                         />
@@ -707,7 +716,7 @@ export default function ProductosPage() {
                         
                         <div className="mt-auto pt-3 border-t border-border flex items-center justify-between">
                           <span className="font-display text-lg font-bold text-foreground">
-                            {formatCurrency(producto.valor_unitario)}
+                            {producto.metadata?.studio ? "Muestra digital" : formatCurrency(producto.valor_unitario)}
                           </span>
                           <Button size="sm" className="h-8 rounded-full px-4 text-xs opacity-0 group-hover:opacity-100 transition-opacity">
                             Ver
@@ -723,7 +732,6 @@ export default function ProductosPage() {
             {!loading && loadError && <div role="alert" className="space-y-4 py-16 text-center">
               <p>No pudimos cargar el catálogo.</p><Button onClick={fetchData}>Volver a intentar</Button>
             </div>}
-            {<aside className="mt-8 rounded-lg border p-4"><Link href="/productos/polo-rayas" className="flex items-center gap-5"><Image src="/prendas/polo-estudio.webp" width={96} height={108} alt=""/><span>Muestra del estudio<br/><strong>Probar polo de rayas ↗</strong></span></Link></aside>}
             {!loading && !loadError && allProducts.length === 0 && (
               <div className="text-center py-24">
                 <h3 className="font-display text-2xl font-bold text-foreground mb-2">No se encontraron productos</h3>
