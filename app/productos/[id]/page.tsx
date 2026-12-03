@@ -57,6 +57,15 @@ type ProductoDetalle = {
   tallas?: string[] | string
 }
 
+function Detalle({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between py-2 border-b border-border last:border-b-0">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="font-medium text-foreground text-right">{value}</span>
+    </div>
+  )
+}
+
 export default function ProductoDetallePage() {
   const params = useParams<{ id: string }>()
   const router = useRouter()
@@ -84,6 +93,7 @@ export default function ProductoDetallePage() {
   const [lastSnapshotUrl, setLastSnapshotUrl] = useState<string | null>(null)
 
   // Try-On Session State
+  const sessionGeneration = useRef(0)
   const sessionIdRef = useRef<string | null>(null)
   const itemIdRef = useRef<string | null>(null)
   const sessionStartTimeRef = useRef<number | null>(null)
@@ -100,6 +110,7 @@ export default function ProductoDetallePage() {
   })
   const [savingMeasurements, setSavingMeasurements] = useState(false)
 
+  const [readyView, setReadyView] = useState("")
   const [cameraIssue, setCameraIssue] = useState("")
   const cameraToken = getCameraKitToken()
   const lensGroupId = CAMERA_KIT_DEFAULT_LENS_GROUP_ID
@@ -190,6 +201,7 @@ export default function ProductoDetallePage() {
     setShareLoading(false)
     setArActive(false)
     setCameraFacing("user")
+    setCameraIssue("")
     setSelectedColor(null)
     setSelectedSize(null)
   }, [productoId])
@@ -241,7 +253,7 @@ export default function ProductoDetallePage() {
     }
   }, [favoriteLoading, isFavorited, productoId, toast])
 
-  const handleShare = useCallback(async () => {
+  const handleShare = async () => {
     if (!productoId || shareLoading) {
       return
     }
@@ -296,7 +308,7 @@ export default function ProductoDetallePage() {
     } finally {
       setShareLoading(false)
     }
-  }, [producto?.descripcion, producto?.nombre, productoId, registerEvent, shareLoading, shareUrl, toast])
+  }
 
   const stockTotal = useMemo(() => {
     if (!producto?.inventario_items) return 0
@@ -313,6 +325,8 @@ export default function ProductoDetallePage() {
     }
   }, [arActive, hasLens])
 
+  const cameraViewId = JSON.stringify([productoId, cameraFacing, lensId])
+  const cameraReady = arActive && readyView === cameraViewId
   const canActivateAr = hasLens && Boolean(cameraToken)
   const showCameraPlayer = arActive && lensId.length > 0
 
@@ -332,6 +346,7 @@ export default function ProductoDetallePage() {
     }
 
     if (!canActivateAr) return
+    setReadyView("")
     setCameraIssue("")
     setArActive(true)
     scrollToMedia()
@@ -493,6 +508,7 @@ export default function ProductoDetallePage() {
   const startSession = async () => {
     if (!productoId) return
 
+    const generation = ++sessionGeneration.current
     const validLensAssetId = lensAsset?.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(lensAsset.id) 
       ? lensAsset.id 
       : undefined
@@ -510,6 +526,16 @@ export default function ProductoDetallePage() {
       })
 
       if (response.sessionId && response.itemId) {
+        if (generation !== sessionGeneration.current) {
+          await apiFetch(`/api/tryon-sessions/${response.sessionId}`, {
+            method: "PATCH",
+            body: JSON.stringify({
+              endedAt: new Date().toISOString(),
+              lastItem: { itemId: response.itemId, status: "parcial" },
+            }),
+          })
+          return
+        }
         sessionIdRef.current = response.sessionId
         itemIdRef.current = response.itemId
         sessionStartTimeRef.current = Date.now()
@@ -529,18 +555,24 @@ export default function ProductoDetallePage() {
   }
 
   const endSession = async (status: "exito" | "parcial" = "exito") => {
-    if (!sessionIdRef.current) return
+    sessionGeneration.current++
+    const sessionId = sessionIdRef.current
+    const itemId = itemIdRef.current
+    if (!sessionId) return
 
     const duration = sessionStartTimeRef.current ? (Date.now() - sessionStartTimeRef.current) / 1000 : 0
 
+    sessionIdRef.current = null
+    itemIdRef.current = null
+    sessionStartTimeRef.current = null
     try {
-      await apiFetch(`/api/tryon-sessions/${sessionIdRef.current}`, {
+      await apiFetch(`/api/tryon-sessions/${sessionId}`, {
         method: "PATCH",
         body: JSON.stringify({
           endedAt: new Date().toISOString(),
-          lastItem: itemIdRef.current
+          lastItem: itemId
             ? {
-                itemId: itemIdRef.current,
+                itemId,
                 status,
                 durationSeconds: duration,
               }
@@ -549,16 +581,13 @@ export default function ProductoDetallePage() {
       })
     } catch (error) {
       console.error("Failed to end try-on session", error)
-    } finally {
-      sessionIdRef.current = null
-      itemIdRef.current = null
-      sessionStartTimeRef.current = null
     }
   }
 
   // End session on unmount if active
   useEffect(() => {
     return () => {
+      sessionGeneration.current++
       if (sessionIdRef.current) {
         // We can't await in cleanup, but we can trigger the call
         const sessionId = sessionIdRef.current
@@ -580,15 +609,6 @@ export default function ProductoDetallePage() {
       }
     }
   }, [])
-
-  function Detalle({ label, value }: { label: string; value: string }) {
-    return (
-      <div className="flex justify-between py-2 border-b border-border last:border-b-0">
-        <span className="text-muted-foreground">{label}</span>
-        <span className="font-medium text-foreground text-right">{value}</span>
-      </div>
-    )
-  }
 
   if (loading) {
     return (
@@ -640,6 +660,7 @@ export default function ProductoDetallePage() {
                     lensId={lensId}
                     lensGroupId={lensGroupId}
                     cameraFacing={cameraFacing}
+                    onReady={() => setReadyView(cameraViewId)}
                     onError={handlePlayerError}
                     className="h-full w-full"
                   />
@@ -647,13 +668,17 @@ export default function ProductoDetallePage() {
                     type="button"
                     variant="secondary"
                     size="icon"
+                    disabled={!cameraReady || analyzing}
                     aria-label="Guardar captura del probador"
                     onClick={handleCapture}
                     className="absolute bottom-4 right-4 h-12 w-12 rounded-full shadow-lg bg-white/20 backdrop-blur-md border-white/30 hover:bg-white/40 text-white z-10"
                   >
                     <Save className="h-6 w-6" />
                   </Button>
-                  <Button variant="secondary" className="absolute bottom-4 left-4" onClick={() => setCameraFacing(facing => facing === "user" ? "environment" : "user")}>Cambiar cámara</Button>
+                  <Button variant="secondary" className="absolute bottom-4 left-4" disabled={analyzing} onClick={() => {
+                    setReadyView("")
+                    setCameraFacing(facing => facing === "user" ? "environment" : "user")
+                  }}>Cambiar cámara</Button>
                 </div>
               ) : (
                 <GarmentGallery key={producto.id} name={producto.nombre} cover={producto.metadata?.image_url} gallery={producto.metadata?.gallery} />
@@ -716,7 +741,7 @@ export default function ProductoDetallePage() {
                   type="button"
                   className="w-full bg-cyan-600 hover:bg-cyan-700 text-white shadow-sm animate-in fade-in slide-in-from-top-2"
                   onClick={handleAnalyze}
-                  disabled={analyzing}
+                  disabled={!cameraReady || analyzing}
                 >
                   {analyzing ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -820,7 +845,10 @@ export default function ProductoDetallePage() {
                                 aria-pressed={isSelected}
                                 aria-label={parts[0]}
                                 title={parts[0]}
-                                onClick={() => setSelectedColor(code)}
+                                onClick={() => {
+                                  if (getLensIdForColor(producto, code) !== lensId) setReadyView("")
+                                  setSelectedColor(code)
+                                }}
                               />
                             )
                           })

@@ -191,7 +191,6 @@ export const CameraKitPlayer = forwardRef<CameraKitPlayerHandle, CameraKitPlayer
 
         setBootstrapping(false)
         setSessionReady(true)
-        onReadyRef.current?.()
       } catch (error) {
         if (isCancelled) return
 
@@ -328,7 +327,10 @@ export const CameraKitPlayer = forwardRef<CameraKitPlayerHandle, CameraKitPlayer
           throw new Error("La sesión actual no permite aplicar lentes")
         }
 
-        if (!cancelled) setLensStatus("ready")
+        if (!cancelled) {
+          setLensStatus("ready")
+          onReadyRef.current?.()
+        }
       } catch (error) {
         if (cancelled) return
         const message =
