@@ -3,6 +3,7 @@ import tseslint from "@typescript-eslint/eslint-plugin"
 
 const config = [
   ...next,
+  { ignores: ["public/pose/**"] },
   {
     plugins: {
       "@typescript-eslint": tseslint,

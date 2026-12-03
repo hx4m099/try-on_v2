@@ -8,8 +8,8 @@ export default function HomePage() {
       <div className="atelier-copy">
         <p className="atelier-kicker">TRYON / ESTUDIO DE MODA</p>
         <h1>La forma<br />del <em>tejido.</em></h1>
-        <p className="atelier-intro">Explora el volumen, los pliegues y la silueta de una prenda desde cualquier ángulo.</p>
-        <Link href="/productos" className="atelier-link">Ver catálogo <ArrowUpRight size={19} /></Link>
+        <p className="atelier-intro">Elige una prenda del catálogo y pruébatela con la cámara mientras te mueves.</p>
+        <Link href="/productos" className="atelier-link">Elegir prenda <ArrowUpRight size={19} /></Link>
       </div>
       <SampleCollection />
     </div>

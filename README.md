@@ -90,3 +90,11 @@ La portada incluye dos muestras editables en `design/`, con sus exportaciones GL
 4. En el visor, arrastra para girar, pellizca para acercar o usa los botones. Con teclado, enfoca el modelo y usa las flechas para girar. La ficha conserva las fotos como alternativa y la prueba fotográfica con IA.
 
 El estudio permite inspeccionar la prenda. Para estimar cómo viste a una persona hacen falta un cuerpo calibrado, patrones y medidas reales por talla, rigging y propiedades del tejido para validar la deformación y las colisiones.
+
+### Cámara con seguimiento local
+
+Desde la ficha, **Probarme con la cámara** carga MediaPipe Tasks Vision 0.10.22-rc.20250304 y Pose Landmarker Lite (float16) desde el propio sitio. El vídeo permanece en memoria. La selección utiliza los productos de la API existente. Los seis SKU de demostración tienen siluetas aproximadas. Para otra prenda se puede definir en metadata un tryon_style (blazer, jacket, shirt, top, jogger o glasses) y un tryon_color hexadecimal.
+
+El dibujo sigue puntos corporales en el plano de la cámara. Se pierde si los anclajes dejan de ser visibles. No calcula medidas ni simula tela u oclusión. Los GLB de falda y capa tienen dos mallas con materiales y carecen de esqueleto y pesos. Para vestir esas mallas se necesita calibrar los anclajes, la escala y la orientación sobre un cuerpo de referencia y preparar pesos y oclusión. Continúan disponibles para inspección en el visor secundario.
+
+Cuando el catálogo enlaza exactamente uno de los dos GLB incluidos, el probador utiliza su render con transparencia: la falda sigue las caderas y la capa sigue los hombros. Esta proyección conserva la silueta frontal. El visor 3D sigue mostrando la malla completa.

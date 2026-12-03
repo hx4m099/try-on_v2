@@ -19,6 +19,7 @@ import {
 import { apiFetch } from "@/lib/api-client"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
+import { LiveFitting } from "@/components/virtual-try-on/live-fitting"
 import { GarmentStage } from "@/components/virtual-try-on/garment-stage"
 import { garmentModelUrl } from "@/lib/garment-model"
 import { Input } from "@/components/ui/input"
@@ -469,6 +470,7 @@ export default function ProductoDetallePage() {
 
         <div className="product-studio grid items-start gap-6 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
           <div className="min-w-0 space-y-4">
+            <LiveFitting key={producto.id} product={producto} />
             {modelUrl && <GarmentStage key={producto.id + modelUrl} src={modelUrl} name={producto.nombre}
               poster={producto.metadata?.image_url} onReady={userRole ? startSession : undefined} onClose={() => void endSession()} />}
             {modelUrl ? <details className="rounded-xl border p-4"><summary className="cursor-pointer font-medium">Fotografías de la prenda</summary>
