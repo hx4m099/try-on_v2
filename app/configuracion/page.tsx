@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
+
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -17,10 +17,10 @@ import { LensCard } from "@/components/settings/lens-card"
 import { SecurityCard } from "@/components/settings/security-card"
 import { MetricsCard } from "@/components/settings/metrics-card"
 import { type SettingsFormState, type PasswordFormState } from "@/components/settings/types"
-import { AdminGuard } from "@/components/auth/admin-guard"
+
 
 export default function ConfiguracionPage() {
-  const router = useRouter()
+
   const { toast } = useToast()
 
   const [form, setForm] = useState<SettingsFormState | null>(null)
@@ -56,15 +56,11 @@ export default function ConfiguracionPage() {
       mapResponseToState(response.data)
     } catch (error) {
       const message = error instanceof Error ? error.message : "No pudimos cargar la configuración"
-      if (message === "No autorizado" || message === "Permisos insuficientes") {
-        router.replace("/")
-        return
-      }
       setLoadError(message)
     } finally {
       setLoading(false)
     }
-  }, [mapResponseToState, router])
+  }, [mapResponseToState])
 
   useEffect(() => {
     fetchSettings()
@@ -129,7 +125,7 @@ export default function ConfiguracionPage() {
   }
 
   return (
-    <AdminGuard>
+    <>
       <div className="min-h-screen bg-background">
 
         <main className="container mx-auto max-w-7xl px-4 py-8 sm:px-6">
@@ -188,6 +184,6 @@ export default function ConfiguracionPage() {
           </div>
         </main>
       </div>
-    </AdminGuard>
+    </>
   )
 }

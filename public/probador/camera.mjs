@@ -76,6 +76,15 @@ class LiveGarment extends HTMLElement {
           if(pts && world && Math.max(pts[11].visibility,pts[12].visibility)>.45 && Math.max(pts[23].visibility,pts[24].visibility)>.4){
             const status=view.draw(pts,world,this.dataset.style,this.dataset.color,video.videoWidth,video.videoHeight)
             captured.style.visibility=canvas.style.visibility=status==='Seguimiento activo'?'visible':'hidden'
+            const [left,right]=[world[11],world[12]]
+            const width=Math.hypot(left.x-right.x,left.y-right.y,left.z-right.z)*100
+            if(status==='Seguimiento activo' && Math.min(pts[11].visibility,pts[12].visibility)>.85 && Math.abs(left.z-right.z)<.08 && width>15 && width<75){
+              this.widths=(this.widths || []).concat(width).slice(-15)
+              if(this.widths.length===15 && Math.max(...this.widths)-Math.min(...this.widths)<3){
+                const cm=Math.round([...this.widths].sort((a,b)=>a-b)[7])
+                this.dispatchEvent(new CustomEvent('shoulder-width',{bubbles:true,detail:cm}))
+              }
+            }else this.widths=[]
             this.report(status)
           }else {captured.style.visibility=canvas.style.visibility="hidden";view.clear();this.report('Acércate al centro y deja visibles los hombros y las caderas.')}
         }

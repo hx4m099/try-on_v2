@@ -1,5 +1,6 @@
 "use client"
 
+import { catalogImage } from "@/lib/catalog-image"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { ArrowUpRight } from "lucide-react"
@@ -24,7 +25,7 @@ export function HomeCatalog(){
   return <section className="home-selection" aria-labelledby="selection-title">
     <div className="home-section-head"><h2 id="selection-title">{featured?.length?"Prendas destacadas":"Del catálogo"}</h2><Link href="/productos">Ver todo ↗</Link></div>
     {failed?<p role="status">No pudimos cargar las prendas.</p>:!products?<p role="status">Cargando catálogo…</p>:!products.length?<p>Todavía no hay prendas publicadas.</p>:<div className="home-products">{selection?.slice(0,4).map(p=><Link key={p.id} href={`/productos/${p.id}`}>
-      {p.metadata?.image_url && <img alt="" src={p.metadata.image_url} loading="lazy" />}
+      <img alt={p.metadata?.image_url ? "" : "Ilustración de categoría"} src={catalogImage(p.nombre,p.metadata?.image_url)} loading="lazy" />
       <small>{p.categorias?.nombre}</small><h3>{p.nombre}</h3>
       {typeof p.metadata?.material==="string" && <p>{p.metadata.material}</p>}
       <span>{formatCurrency(p.valor_unitario)} <ArrowUpRight aria-hidden size={18}/></span>

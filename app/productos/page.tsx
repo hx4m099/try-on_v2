@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation"
 import { ChevronDown, Loader2, Plus, Search, Sparkles, Star, TrendingUp, SlidersHorizontal, ArrowUpDown } from "lucide-react"
 
 import { apiFetch } from "@/lib/api-client"
+import { catalogImage } from "@/lib/catalog-image"
 import { garmentModelUrl } from "@/lib/garment-model"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -191,7 +192,7 @@ export default function ProductosPage() {
            return selectedColors.includes(code)
         }))
 
-      const matchAr = !showModelsOnly || producto.hasModel
+      const matchAr = !showModelsOnly || producto.metadata?.wearable_id === "polo"
 
       const price = producto.valor_unitario || 0
       const matchPrice = price >= priceRange[0] && price <= priceRange[1]
@@ -277,7 +278,7 @@ export default function ProductosPage() {
                             showModelsOnly ? "text-white" : "group-hover:text-white"
                           )}
                         >
-                          Prendas en 3D
+                          Con probador virtual
                         </Label>
                       </div>
                     </div>
@@ -485,7 +486,7 @@ export default function ProductosPage() {
                                     showModelsOnly ? "text-white" : "group-hover:text-white"
                                   )}
                                 >
-                                  Prendas en 3D
+                                  Con probador virtual
                                 </Label>
                               </div>
                             </div>
@@ -649,8 +650,8 @@ export default function ProductosPage() {
                     >
                       <div className="relative overflow-hidden bg-accent aspect-[4/5]">
                         <Image
-                          src={producto.metadata?.image_url || "/placeholder.svg"}
-                          alt={producto.nombre}
+                          src={catalogImage(producto.nombre, producto.metadata?.image_url)}
+                          alt={producto.metadata?.image_url ? producto.nombre : "Ilustración orientativa de la categoría"}
                           fill
                           className="object-cover transition-transform duration-700 group-hover:scale-110"
                         />
@@ -722,6 +723,7 @@ export default function ProductosPage() {
             {!loading && loadError && <div role="alert" className="space-y-4 py-16 text-center">
               <p>No pudimos cargar el catálogo.</p><Button onClick={fetchData}>Volver a intentar</Button>
             </div>}
+            {showModelsOnly && <aside className="mt-8 rounded-lg border p-4"><Link href="/#probador" className="flex items-center gap-5"><Image src="/prendas/polo-estudio.webp" width={96} height={108} alt=""/><span>Muestra del estudio<br/><strong>Probar polo de rayas ↗</strong></span></Link></aside>}
             {!loading && !loadError && allProducts.length === 0 && (
               <div className="text-center py-24">
                 <h3 className="font-display text-2xl font-bold text-foreground mb-2">No se encontraron productos</h3>

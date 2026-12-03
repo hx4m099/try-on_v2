@@ -6,14 +6,19 @@ import { Camera } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 
-export function LiveFitting({ label = "Probar polo de rayas" }: { label?: string } = {}) {
+export function LiveFitting({ label = "Probar polo de rayas", chart }: { label?: string; chart?: {size:string; min_cm:number; max_cm:number}[] } = {}) {
   const [open,setOpen]=useState(false), [running,setRunning]=useState(false)
   const [message,setMessage]=useState("Preparando la cámara…")
   const [devices,setDevices]=useState<{id:string;label:string}[]>([])
+  const [width,setWidth]=useState<number|null>(null)
+  const sizes=width && Array.isArray(chart) ? chart.filter(row=>row && typeof row.size==="string" && width>=row.min_cm && width<=row.max_cm) : []
   const [device,setDevice]=useState("")
   const [activeDevice,setActiveDevice]=useState("")
   const listen = useCallback((node: HTMLDivElement | null) => {
     if (!node) return
+    setWidth(null)
+    const measure=(event:Event)=>setWidth((event as CustomEvent<number>).detail)
+    node.addEventListener("shoulder-width",measure)
     const status = (event: Event) => setMessage((event as CustomEvent<string>).detail)
     node.addEventListener("pose-status", status)
     const list=(event:Event)=>{
@@ -22,7 +27,7 @@ export function LiveFitting({ label = "Probar polo de rayas" }: { label?: string
       setActiveDevice(detail.active || "")
     }
     node.addEventListener("camera-list",list)
-    return () => {node.removeEventListener("pose-status",status);node.removeEventListener("camera-list",list)}
+    return () => {node.removeEventListener("shoulder-width",measure);node.removeEventListener("pose-status",status);node.removeEventListener("camera-list",list)}
   }, [])
   const [engine,setEngine]=useState<typeof import("./wearable-renderer")>()
   useEffect(()=>{
@@ -38,6 +43,7 @@ export function LiveFitting({ label = "Probar polo de rayas" }: { label?: string
       <p className="text-sm text-muted-foreground">Modelo 3D aproximado con seguimiento corporal. El vídeo se procesa en tu dispositivo.</p>
       {running && engine && <div ref={listen}><Script type="module" src="/probador/camera.mjs" onError={()=>setMessage("No se pudo cargar el probador. Comprueba tu conexión.")}/>
         {createElement("live-garment",{key:device,"data-device":device,ref:(node: HTMLElement & {createRenderer?: (canvas: HTMLCanvasElement)=>unknown} | null)=>{if(node)node.createRenderer=canvas=>new engine.WearableRenderer(canvas)}, "data-style":"polo","data-color":""})}</div>}
+      {running && message==="Seguimiento activo" && <p className="text-sm">{width ? `Ancho estimado entre hombros: ${width} cm. ${sizes.length===1 ? "Talla orientativa según la tabla: "+sizes[0].size : "Sin equivalencia de talla confirmada para esta prenda."}` : "Mira de frente y mantén los hombros visibles para estimar su ancho."}</p>}
       <p role="status">{running?message:"Cámara detenida."}</p>
       <Button onClick={()=>{setMessage("Preparando la cámara…");setRunning(!running)}}>{running?"Detener cámara":"Iniciar cámara"}</Button>
     </DialogContent>

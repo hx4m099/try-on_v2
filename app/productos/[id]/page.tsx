@@ -4,27 +4,17 @@ import { GarmentGallery } from "@/components/virtual-try-on/garment-gallery"
 import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
-import { ArrowLeft, Edit, Heart, Loader2, Share2, Ruler } from "lucide-react"
+import { ArrowLeft, Edit, Heart, Loader2, Share2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
 import { apiFetch } from "@/lib/api-client"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
 import { LiveFitting } from "@/components/virtual-try-on/live-fitting"
 import { GarmentStage } from "@/components/virtual-try-on/garment-stage"
 import { garmentModelUrl } from "@/lib/garment-model"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { formatCurrency } from "@/components/virtual-try-on/types"
 import { GeminiTryOnDialog } from "@/components/virtual-try-on/gemini-try-on-dialog"
 
@@ -79,18 +69,6 @@ export default function ProductoDetallePage() {
   const sessionIdRef = useRef<string | null>(null)
   const itemIdRef = useRef<string | null>(null)
   const sessionStartTimeRef = useRef<number | null>(null)
-
-  // Measurements State
-  const [measurementsOpen, setMeasurementsOpen] = useState(false)
-  const [measurements, setMeasurements] = useState({
-    altura_cm: '',
-    peso_kg: '',
-    pecho_cm: '',
-    cintura_cm: '',
-    cadera_cm: '',
-    complexion: 'media'
-  })
-  const [savingMeasurements, setSavingMeasurements] = useState(false)
 
   const productoId = params?.id
 
@@ -286,49 +264,6 @@ export default function ProductoDetallePage() {
 
   const modelUrl = garmentModelUrl(producto?.metadata?.model_url)
 
-  useEffect(() => {
-    const fetchMeasurements = async () => {
-      try {
-        const response = await apiFetch<{ measurements: any }>('/api/user/measurements')
-        if (response.measurements) {
-          setMeasurements({
-            altura_cm: response.measurements.altura_cm || '',
-            peso_kg: response.measurements.peso_kg || '',
-            pecho_cm: response.measurements.pecho_cm || '',
-            cintura_cm: response.measurements.cintura_cm || '',
-            cadera_cm: response.measurements.cadera_cm || '',
-            complexion: response.measurements.complexion || 'media'
-          })
-        }
-      } catch (error) {
-        console.error("Error fetching measurements", error)
-      }
-    }
-    if (userRole) {
-      fetchMeasurements()
-    }
-  }, [userRole])
-
-  const handleSaveMeasurements = async () => {
-    setSavingMeasurements(true)
-    try {
-      const response = await apiFetch('/api/user/measurements', {
-        method: 'POST',
-        body: JSON.stringify(measurements)
-      })
-      toast({ title: "Medidas guardadas", description: "Tus medidas se usarán para recomendaciones más precisas." })
-      setMeasurementsOpen(false)
-    } catch (error) {
-      toast({
-        title: "Error al guardar",
-        description: error instanceof Error ? error.message : "Intenta nuevamente",
-        variant: "destructive",
-      })
-    } finally {
-      setSavingMeasurements(false)
-    }
-  }
-
   const startSession = async () => {
     if (!productoId) return
 
@@ -470,7 +405,7 @@ export default function ProductoDetallePage() {
 
         <div className="product-studio grid items-start gap-6 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
           <div className="min-w-0 space-y-4">
-            <LiveFitting key={producto.id} />
+            {producto.metadata?.wearable_id === "polo" && <LiveFitting key={producto.id} chart={producto.metadata?.shoulder_size_chart} label="Probar con la cámara" />}
             {modelUrl && <GarmentStage key={producto.id + modelUrl} src={modelUrl} name={producto.nombre}
               poster={producto.metadata?.image_url} onReady={userRole ? startSession : undefined} onClose={() => void endSession()} />}
             {modelUrl ? <details className="rounded-xl border p-4"><summary className="cursor-pointer font-medium">Fotografías de la prenda</summary>
@@ -501,21 +436,6 @@ export default function ProductoDetallePage() {
               </div>
 
               <div className="flex items-center justify-between gap-1 p-1 bg-muted/40 rounded-lg border border-border/50">
-                {userRole && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="flex-1 h-9 px-2 text-xs sm:text-sm text-muted-foreground hover:text-foreground"
-                    onClick={() => setMeasurementsOpen(true)}
-                  >
-                    <Ruler className="mr-2 h-3.5 w-3.5" />
-                    Medidas
-                  </Button>
-                )}
-                
-                {userRole && <div className="w-px h-4 bg-border/50" />}
-
                 <Button
                   type="button"
                   variant="ghost"
@@ -648,93 +568,7 @@ export default function ProductoDetallePage() {
 
       </main>
 
-      <Dialog open={measurementsOpen} onOpenChange={setMeasurementsOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Mis Medidas Corporales</DialogTitle>
-            <DialogDescription>
-              Ingresa tus medidas para obtener recomendaciones de talla más precisas.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="altura">Altura (cm)</Label>
-                <Input 
-                  id="altura" 
-                  type="number" 
-                  placeholder="170" 
-                  value={measurements.altura_cm}
-                  onChange={(e) => setMeasurements({...measurements, altura_cm: e.target.value})}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="peso">Peso (kg)</Label>
-                <Input 
-                  id="peso" 
-                  type="number" 
-                  placeholder="70" 
-                  value={measurements.peso_kg}
-                  onChange={(e) => setMeasurements({...measurements, peso_kg: e.target.value})}
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="pecho">Pecho (cm)</Label>
-                <Input 
-                  id="pecho" 
-                  type="number" 
-                  placeholder="90" 
-                  value={measurements.pecho_cm}
-                  onChange={(e) => setMeasurements({...measurements, pecho_cm: e.target.value})}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="cintura">Cintura (cm)</Label>
-                <Input 
-                  id="cintura" 
-                  type="number" 
-                  placeholder="80" 
-                  value={measurements.cintura_cm}
-                  onChange={(e) => setMeasurements({...measurements, cintura_cm: e.target.value})}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="cadera">Cadera (cm)</Label>
-                <Input 
-                  id="cadera" 
-                  type="number" 
-                  placeholder="95" 
-                  value={measurements.cadera_cm}
-                  onChange={(e) => setMeasurements({...measurements, cadera_cm: e.target.value})}
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="complexion">Complexión</Label>
-              <Select 
-                value={measurements.complexion} 
-                onValueChange={(val) => setMeasurements({...measurements, complexion: val})}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecciona tu complexión" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="delgada">Delgada</SelectItem>
-                  <SelectItem value="media">Media</SelectItem>
-                  <SelectItem value="atletica">Atlética</SelectItem>
-                  <SelectItem value="robusta">Robusta</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <Button onClick={handleSaveMeasurements} disabled={savingMeasurements} className="w-full mt-4">
-              {savingMeasurements ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Guardar Medidas
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+
     </div>
   )
 }
