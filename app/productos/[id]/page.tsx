@@ -411,7 +411,7 @@ export default function ProductoDetallePage() {
             {modelUrl ? <details className="rounded-xl border p-4"><summary className="cursor-pointer font-medium">Fotografías de la prenda</summary>
               <GarmentGallery key={producto.id} name={producto.nombre} cover={producto.metadata?.image_url} gallery={producto.metadata?.gallery} />
             </details> : <GarmentGallery key={producto.id} name={producto.nombre} cover={producto.metadata?.image_url} gallery={producto.metadata?.gallery} />}
-            {!modelUrl && <p className="text-sm text-muted-foreground">Esta prenda está disponible en fotografía. <Link href="/" className="underline underline-offset-4">Explorar las muestras 3D del estudio</Link></p>}
+            {!modelUrl && <p className="text-sm text-muted-foreground">Esta prenda está disponible en fotografía. <Link href="/productos/polo-rayas" className="underline underline-offset-4">Ver polo de rayas con probador de cámara</Link></p>}
           </div>
 
           <div>

@@ -723,7 +723,7 @@ export default function ProductosPage() {
             {!loading && loadError && <div role="alert" className="space-y-4 py-16 text-center">
               <p>No pudimos cargar el catálogo.</p><Button onClick={fetchData}>Volver a intentar</Button>
             </div>}
-            {showModelsOnly && <aside className="mt-8 rounded-lg border p-4"><Link href="/#probador" className="flex items-center gap-5"><Image src="/prendas/polo-estudio.webp" width={96} height={108} alt=""/><span>Muestra del estudio<br/><strong>Probar polo de rayas ↗</strong></span></Link></aside>}
+            {<aside className="mt-8 rounded-lg border p-4"><Link href="/productos/polo-rayas" className="flex items-center gap-5"><Image src="/prendas/polo-estudio.webp" width={96} height={108} alt=""/><span>Muestra del estudio<br/><strong>Probar polo de rayas ↗</strong></span></Link></aside>}
             {!loading && !loadError && allProducts.length === 0 && (
               <div className="text-center py-24">
                 <h3 className="font-display text-2xl font-bold text-foreground mb-2">No se encontraron productos</h3>

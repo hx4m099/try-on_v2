@@ -1,0 +1,22 @@
+import Image from "next/image"
+import Link from "next/link"
+import { LiveFitting } from "@/components/virtual-try-on/live-fitting"
+
+export default function PoloPage() {
+  return <main className="container mx-auto px-4 py-8">
+    <Link href="/productos" className="underline underline-offset-4">← Volver al catálogo</Link>
+    <div className="mt-8 grid gap-8 lg:grid-cols-2">
+      <section aria-label="Imagen y probador de la prenda" className="space-y-4">
+        <div className="relative aspect-[4/5] rounded-xl bg-muted">
+          <Image fill priority src="/prendas/polo-estudio.webp" alt="Polo de rayas azul marino y blanco" className="object-contain" sizes="(max-width:1024px) 100vw, 50vw"/>
+        </div>
+        <LiveFitting label="Probarme con la cámara"/>
+      </section>
+      <section><p className="text-muted-foreground">Muestra del estudio · Con probador virtual</p>
+        <h1 className="mt-3 font-serif text-5xl">Polo de rayas</h1>
+        <p className="mt-6">Prueba esta prenda con seguimiento corporal en vivo. Permite el acceso a la cámara y deja visibles los hombros y las caderas.</p>
+        <p className="mt-4 text-muted-foreground">El ajuste es aproximado. El vídeo se procesa en tu dispositivo. Esta muestra no tiene precio ni stock de venta.</p>
+      </section>
+    </div>
+  </main>
+}
