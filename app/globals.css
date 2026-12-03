@@ -214,3 +214,29 @@ body {
 live-garment {display:block;position:relative;background:#211e20;border-radius:1rem;overflow:hidden}
 live-garment video {width:100%;height:auto;display:block;transform:scaleX(-1)}
 live-garment canvas {position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none}
+
+.home-cover { position:relative; height:clamp(320px,61svh,690px); background:radial-gradient(ellipse at 33% 22%,#fffaf1,#d9c8bd); border-radius:3px; overflow:hidden; }
+.home-cover img { object-fit:contain; filter:drop-shadow(0 14px 12px #4a332d22); }
+.home-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.8rem; margin-top:2rem; }
+.home-actions .atelier-link { margin:0; }
+.home-actions button { width:auto; height:auto; border:1px solid #6c4952; color:#632b3c; background:transparent; border-radius:2rem; padding:.85rem 1.25rem; }
+.home-actions button:hover { background:#eadfd8; }
+.home-selection,.home-method,.home-detail { max-width:90rem; margin:clamp(3rem,7vw,7rem) auto 0; }
+.home-section-head,.home-categories { display:flex; align-items:baseline; flex-wrap:wrap; gap:1rem; }
+.home-section-head { justify-content:space-between; margin-bottom:1.5rem; }
+.atelier-home h2 { font:500 clamp(2.3rem,4vw,4.5rem)/1.05 Georgia,serif; letter-spacing:-.045em; }
+.home-products { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:1rem; }
+.home-products a { padding:1.25rem; display:grid; align-content:start; gap:.7rem; border-top:2px solid #703444; background:#ebe6dc; }
+.home-products img { width:100%;height:9rem;object-fit:contain; }
+.home-products h3 { font:500 1.65rem/1.1 Georgia,serif; }
+.home-products span { display:flex;justify-content:space-between;align-items:center; }
+.home-products a:hover,.home-categories a:hover {background:#ded4c8}
+.home-categories {margin-top:1.5rem;align-items:center;}
+.home-categories a {border:1px solid #958781;border-radius:2rem;padding:.4rem .85rem;}
+.home-method,.home-detail {display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(2rem,5vw,5rem);align-items:center;}
+.home-method {background:#302b2b;color:#fff8ef;padding:clamp(1.5rem,4vw,4rem);}
+.home-method h2,.home-detail h2 {margin:.9rem 0;}
+.home-method li {padding:.8rem 0;border-bottom:1px solid #ffffff44;}
+.home-method p,.home-detail p {line-height:1.6;}
+.atelier-home :focus-visible {outline:3px solid #96566a;outline-offset:3px;}
+@media(max-width:760px){.home-method,.home-detail{grid-template-columns:1fr}.atelier-copy h1 br{display:initial}.home-cover{height:42svh;min-height:280px}.home-actions{margin-top:1.25rem}}

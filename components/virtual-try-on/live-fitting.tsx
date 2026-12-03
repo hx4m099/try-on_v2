@@ -6,7 +6,7 @@ import { Camera } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 
-export function LiveFitting() {
+export function LiveFitting({ label = "Probar polo de rayas" }: { label?: string } = {}) {
   const [open,setOpen]=useState(false), [running,setRunning]=useState(false)
   const [message,setMessage]=useState("Preparando la cámara…")
   const [devices,setDevices]=useState<{id:string;label:string}[]>([])
@@ -29,7 +29,7 @@ export function LiveFitting() {
     if(open)import("./wearable-renderer").then(setEngine).catch(()=>setMessage("No se pudo cargar el motor 3D."))
   },[open])
   return <Dialog open={open} onOpenChange={value=>{setOpen(value);setRunning(value);setMessage("Preparando la cámara…")}}>
-    <DialogTrigger asChild><Button className="w-full"><Camera/> Probar polo de rayas</Button></DialogTrigger>
+    <DialogTrigger asChild><Button className="w-full"><Camera/> {label}</Button></DialogTrigger>
     <DialogContent className="max-h-[95svh] overflow-auto">
       <DialogTitle>Probador · Polo de rayas</DialogTitle>
       {devices.length>1 && <label className="grid gap-1">Cámara<select className="rounded-md border bg-background p-2" value={device || activeDevice} onChange={event=>{setMessage("Cambiando de cámara…");setDevice(event.target.value)}}>

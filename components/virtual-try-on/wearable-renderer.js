@@ -7,6 +7,21 @@ const basis = (right,up) => {
   const x=right.clone().normalize(), z=x.clone().cross(up).normalize()
   return new T.Matrix4().makeBasis(x,z.clone().cross(x),z)
 }
+// Raise the sleeve cap over the deltoid. Taper to zero at the collar,
+ // cuff and chest, so their existing rig and texture coordinates stay aligned.
+function fitShoulderSeams(geometry) {
+  const positions=geometry.attributes.position
+  for(let i=0;i<positions.count;i++){
+    const x=positions.getX(i), y=positions.getY(i), side=Math.abs(x)
+    const cap=T.MathUtils.smoothstep(side,.095,.185)
+      *(1-T.MathUtils.smoothstep(side,.225,.31))
+      *T.MathUtils.smoothstep(y,.33,.47)
+    positions.setXY(i,x+Math.sign(x)*.018*cap,y+.029*cap)
+  }
+  positions.needsUpdate=true
+  geometry.computeVertexNormals()
+  geometry.computeBoundingSphere()
+}
 const loader = new GLTFLoader()
 const profiles = new Set(["polo"])
 
@@ -43,6 +58,7 @@ export class WearableRenderer {
       scene.traverse(node=>{
         if(node.isBone)this.bones[node.name]=node
         if(node.isSkinnedMesh){
+          if(style==='polo')fitShoulderSeams(node.geometry)
           node.frustumCulled=false;node.castShadow=true;node.receiveShadow=true
           node.material.side=T.DoubleSide
           if(style!=="polo")node.material.color.set(color || (style==='falda-plisada'?'#822940':'#3b6357'))
