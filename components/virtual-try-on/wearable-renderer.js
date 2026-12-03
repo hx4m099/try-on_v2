@@ -8,7 +8,7 @@ const basis = (right,up) => {
   return new T.Matrix4().makeBasis(x,z.clone().cross(x),z)
 }
 const loader = new GLTFLoader()
-const profiles = new Set(["blazer","shirt","top","jacket","jogger","capa-corta","falda-plisada","glasses"])
+const profiles = new Set(["polo","blazer","shirt","top","jacket","jogger","capa-corta","falda-plisada","glasses"])
 
 export class WearableRenderer {
   constructor(canvas) {
@@ -45,13 +45,13 @@ export class WearableRenderer {
         if(node.isSkinnedMesh){
           node.frustumCulled=false;node.castShadow=true;node.receiveShadow=true
           node.material.side=T.DoubleSide
-          node.material.color.set(color || (style==='falda-plisada'?'#822940':'#3b6357'))
+          if(style!=="polo")node.material.color.set(color || (style==='falda-plisada'?'#822940':'#3b6357'))
           if(node.material.name.startsWith('Trim'))node.material.color.multiplyScalar(.62)
         }
       })
     },undefined,()=>{if(this.key===key)this.error=true})
   }
-  disposeMesh(root){root.traverse(n=>{if(n.isMesh){n.geometry.dispose();n.material.dispose();n.skeleton?.dispose()}})}
+  disposeMesh(root){root.traverse(n=>{if(n.isMesh){n.material.map?.dispose();n.geometry.dispose();n.material.dispose();n.skeleton?.dispose()}})}
   clearGarment(){if(this.root){this.scene.remove(this.root);this.disposeMesh(this.root);this.root=null}}
   clear(){this.renderer.clear();this.filtered=null}
   draw(points,world,style,color,width,height){

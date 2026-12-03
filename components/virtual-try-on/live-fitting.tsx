@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 import { apiFetch } from "@/lib/api-client"
 
 type Product = { id: string; nombre: string; sku: string | null; metadata?: Record<string, unknown> | null }
+const polo: Product = {id:"sample-striped-polo", nombre:"Polo de rayas · muestra", sku:null, metadata:{model_url:"/probador/ropa/polo.glb"}}
 const styles: Record<string, [string,string]> = {
   "SAS-GRA-101":["blazer","#48454b"], "HYB-MTR-350":["jacket","#244363"],
   "RES-LIM-210":["shirt","#a2af60"], "ATH-NEB-001":["jogger","#9783ae"],
@@ -15,6 +16,7 @@ const styles: Record<string, [string,string]> = {
 }
 function profile(product: Product) {
   const url = product.metadata?.model_url
+  if (url === polo.metadata?.model_url) return ["polo", ""]
   if (url === "/prendas/falda-plisada.glb") return ["falda-plisada", ""]
   if (url === "/prendas/capa-corta.glb") return ["capa-corta", ""]
   const key = product.metadata?.tryon_style
@@ -27,7 +29,7 @@ function profile(product: Product) {
 
 export function LiveFitting({ product }: { product: Product }) {
   const [open,setOpen]=useState(false), [running,setRunning]=useState(false)
-  const [products,setProducts]=useState<Product[]>([product]), [id,setId]=useState(product.id)
+  const [products,setProducts]=useState<Product[]>([product,polo]), [id,setId]=useState(product.id)
   const [message,setMessage]=useState("Preparando la cámara…")
   const [devices,setDevices]=useState<{id:string;label:string}[]>([])
   const [device,setDevice]=useState("")
@@ -54,12 +56,13 @@ export function LiveFitting({ product }: { product: Product }) {
     if(!open)return
     let active=true
     apiFetch<{data:Product[]}>("/api/products").then(r=>{
-      if(active)setProducts([product,...r.data.filter(p=>p.id!==product.id && profile(p))])
+      if(active)setProducts([product,polo,...r.data.filter(p=>p.id!==product.id && profile(p))])
     }).catch(()=>{})
     return ()=>{active=false}
   },[open,product])
   return <Dialog open={open} onOpenChange={value=>{setOpen(value);setRunning(value && !!profile(product));setId(product.id);setMessage("Preparando la cámara…")}}>
     <DialogTrigger asChild><Button className="w-full"><Camera/> Probarme con la cámara</Button></DialogTrigger>
+    <Button variant="outline" className="w-full" onClick={()=>{setId(polo.id);setRunning(true);setOpen(true);setMessage("Preparando la cámara…")}}>Probar polo de rayas</Button>
     <DialogContent className="max-h-[95svh] overflow-auto">
       <DialogTitle>Probador en vivo</DialogTitle>
       <label className="grid gap-1">Prenda<select className="rounded-md border bg-background p-2" value={id} onChange={e=>setId(e.target.value)}>
