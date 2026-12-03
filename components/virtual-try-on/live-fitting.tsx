@@ -36,6 +36,10 @@ export function LiveFitting({ product }: { product: Product }) {
     return () => node.removeEventListener("pose-status", status)
   }, [])
   const selected=products.find(p=>p.id===id) ?? product
+  const [engine,setEngine]=useState<typeof import("./wearable-renderer")>()
+  useEffect(()=>{
+    if(open)import("./wearable-renderer").then(setEngine).catch(()=>setMessage("No se pudo cargar el motor 3D."))
+  },[open])
   const fit=profile(selected)
   useEffect(()=>{
     if(!open)return
@@ -52,9 +56,9 @@ export function LiveFitting({ product }: { product: Product }) {
       <label className="grid gap-1">Prenda<select className="rounded-md border bg-background p-2" value={id} onChange={e=>setId(e.target.value)}>
         {products.map(p=><option key={p.id} value={p.id}>{p.nombre}</option>)}
       </select></label>
-      <p className="text-sm text-muted-foreground">Silueta aproximada en movimiento. El vídeo se procesa en tu dispositivo.</p>
-      {running && fit && <div ref={listen}><Script type="module" src="/probador/camera.mjs" onError={()=>setMessage("No se pudo cargar el probador. Comprueba tu conexión.")}/>
-        {createElement("live-garment",{"data-style":fit[0],"data-color":fit[1]})}</div>}
+      <p className="text-sm text-muted-foreground">Modelo 3D aproximado con seguimiento corporal. El vídeo se procesa en tu dispositivo.</p>
+      {running && fit && engine && <div ref={listen}><Script type="module" src="/probador/camera.mjs" onError={()=>setMessage("No se pudo cargar el probador. Comprueba tu conexión.")}/>
+        {createElement("live-garment",{ref:(node: HTMLElement & {createRenderer?: (canvas: HTMLCanvasElement)=>unknown} | null)=>{if(node)node.createRenderer=canvas=>new engine.WearableRenderer(canvas)}, "data-style":fit[0],"data-color":fit[1]})}</div>}
       <p role="status">{!fit?"Esta prenda aún necesita un perfil corporal. Puedes elegir otra.":running?message:"Cámara detenida."}</p>
       <Button disabled={!fit} onClick={()=>{setMessage("Preparando la cámara…");setRunning(!running)}}>{running?"Detener cámara":"Iniciar cámara"}</Button>
     </DialogContent>
