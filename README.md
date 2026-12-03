@@ -93,9 +93,7 @@ El estudio permite inspeccionar la prenda. Para estimar cómo viste a una person
 
 ### Cámara con seguimiento local
 
-Desde la ficha, **Probarme con la cámara** carga MediaPipe Tasks Vision 0.10.22-rc.20250304 y Pose Landmarker Lite (float16) desde el propio sitio. El vídeo permanece en memoria. La selección utiliza los productos de la API existente. Los SKU del catálogo seleccionan moldes tridimensionales de referencia. Para otra prenda se puede definir en metadata un tryon_style (blazer, jacket, shirt, top, jogger o glasses) y un tryon_color hexadecimal.
-
-Los modelos de exposición originales de falda y capa tienen volumen y materiales pero carecen de pesos y esqueleto. Al seleccionarlos se carga un patrón vestible de la misma categoría. Los archivos vestibles en `public/probador/ropa/` se generan en metros mediante `blender -b -P scripts/blender/wearables.py`. Incluyen mallas con grosor corporal, esqueleto y pesos. El torso interpola la transformación de cadera y pecho. Las mangas tienen influencias de brazo y antebrazo. Los modelos son aproximaciones de categoría, no digitalizaciones de los artículos.
+Desde la ficha, **Probar polo de rayas** abre la cámara y carga el modelo texturizado. El seguimiento con MediaPipe se ejecuta en el navegador. El polo es la única prenda habilitada para la cámara.
 
 Three.js proyecta la malla con una cámara de perspectiva y usa los puntos de imagen y la profundidad estimada por MediaPipe para orientar los huesos. Volúmenes invisibles de brazos y manos escriben en el búfer de profundidad para dejar ver el vídeo cuando pasan delante. La oclusión es aproximada; las extremidades ocultas, los cruces y los giros rápidos pueden degradar el seguimiento. No hay simulación de tela ni validación de talla.
 

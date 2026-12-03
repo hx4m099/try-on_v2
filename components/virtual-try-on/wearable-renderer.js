@@ -8,7 +8,7 @@ const basis = (right,up) => {
   return new T.Matrix4().makeBasis(x,z.clone().cross(x),z)
 }
 const loader = new GLTFLoader()
-const profiles = new Set(["polo","blazer","shirt","top","jacket","jogger","capa-corta","falda-plisada","glasses"])
+const profiles = new Set(["polo"])
 
 export class WearableRenderer {
   constructor(canvas) {
@@ -87,6 +87,15 @@ export class WearableRenderer {
       const movement=previous.distanceTo(target)
       return previous.clone().lerp(target,T.MathUtils.clamp(.55+movement*4,.55,.96))
     })
+    // On a profile view the far joint often projects onto the near one.
+    // Anchor its metric offset to the visible joint instead of trusting that pixel.
+    for(const [left,right] of [[11,12],[23,24]]){
+      const near=points[left].visibility>=points[right].visibility?left:right
+      const far=near===left?right:left
+      const confidence=T.MathUtils.smoothstep(points[far].visibility,.30,.78)
+      const inferred=p[near].clone().add(real[far].clone().sub(real[near]))
+      p[far].lerp(inferred,1-confidence)
+    }
     this.filtered=p
     const waist=mid(p[23],p[24]), shoulder=mid(p[11],p[12]),up=shoulder.clone().sub(waist)
     const shoulderAxis=p[11].clone().sub(p[12]),hipAxis=p[23].clone().sub(p[24])
@@ -111,18 +120,22 @@ export class WearableRenderer {
       mesh.quaternion.setFromUnitVectors(vec(0,1,0),axis.normalize())
     }
     for(const [side,s,i] of [['L',1,0],['R',-1,1]]){
-      const limb=(name,a,b,start,end)=>{
-        const restDir=end.clone().sub(start),dir=b.clone().sub(a)
-        const restQ=new T.Quaternion().setFromRotationMatrix(rotation)
-        const q=new T.Quaternion().setFromUnitVectors(restDir.clone().normalize().applyQuaternion(restQ),dir.clone().normalize()).multiply(restQ)
-        apply(side+name,a,start,new T.Matrix4().makeRotationFromQuaternion(q),vec(1,1,1).multiplyScalar(T.MathUtils.clamp(dir.length()/restDir.length(),.55,1.7)))
-      }
-      const arm=vec(s*.20,.48,0), elbow=vec(s*.32,.26,0), wrist=vec(s*.41,.065,0)
-      limb('arm',p[11+i],p[13+i],arm,elbow);limb('fore',p[13+i],p[15+i],elbow,wrist)
-      limb('thigh',p[23+i],p[25+i],vec(s*.109,0,0),vec(s*.109,-.43,0))
-      limb('shin',p[25+i],p[27+i],vec(s*.109,-.43,0),vec(s*.109,-.88,0))
-      const r=shoulderAxis.length()
-      mask(i*3,p[11+i],p[13+i],r*.105)
+      const shoulderJoint=p[11+i], elbowJoint=p[13+i]
+      const armRest=vec(s*.20,.48,0), elbowRest=vec(s*.32,.26,0)
+      const restDirection=elbowRest.clone().sub(armRest)
+      const armDirection=elbowJoint.clone().sub(shoulderJoint)
+      const torsoQ=new T.Quaternion().setFromRotationMatrix(rotation)
+      const localDirection=armDirection.clone().applyQuaternion(torsoQ.clone().invert())
+      const swing=new T.Quaternion().setFromUnitVectors(restDirection.clone().normalize(),localDirection.normalize())
+      // A hidden elbow should not twist the sleeve across the torso.
+      swing.slerp(new T.Quaternion(),1-T.MathUtils.smoothstep(points[13+i].visibility,.18,.65))
+      const sleeveFrame=new T.Matrix4().makeRotationFromQuaternion(torsoQ.multiply(swing))
+      apply(side+'arm',shoulderJoint,armRest,sleeveFrame,vec(size.x,size.y,size.z))
+      const r=shoulderWidth
+      // The shoulder and upper arm are inside the polo. Only the exposed
+      // portion below the short sleeve can hide cloth across the body.
+      const exposedStart=shoulderJoint.clone().lerp(elbowJoint,.84)
+      mask(i*3,exposedStart,elbowJoint,r*.075)
       mask(i*3+1,p[13+i],p[15+i],r*.085)
       mask(i*3+2,p[15+i],p[19+i],r*.08)
       for(let k=0;k<3;k++)this.masks[i*3+k].visible=points[[13,15,19][k]+i].visibility>.45
