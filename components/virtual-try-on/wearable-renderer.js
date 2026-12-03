@@ -25,7 +25,7 @@ export class WearableRenderer {
     this.scene.add(this.sun,this.sun.target)
     this.maskMaterial=new T.MeshBasicMaterial({colorWrite:false})
     this.maskGeometry=new T.SphereGeometry(1,16,12)
-    this.masks=Array.from({length:6},()=>{
+    this.masks=Array.from({length:8},()=>{
       const mesh=new T.Mesh(this.maskGeometry,this.maskMaterial)
       mesh.renderOrder=-1;this.scene.add(mesh);return mesh
     })
@@ -53,7 +53,7 @@ export class WearableRenderer {
   }
   disposeMesh(root){root.traverse(n=>{if(n.isMesh){n.material.map?.dispose();n.geometry.dispose();n.material.dispose();n.skeleton?.dispose()}})}
   clearGarment(){if(this.root){this.scene.remove(this.root);this.disposeMesh(this.root);this.root=null}}
-  clear(){this.renderer.clear();this.filtered=null}
+  clear(){this.renderer.clear();this.filtered=null;this.distance=null}
   draw(points,world,style,color,width,height){
     this.select(style,color)
     if(!this.root){this.clear();return this.error?'No se pudo cargar la prenda 3D.':'Cargando prenda 3D…'}
@@ -62,14 +62,30 @@ export class WearableRenderer {
     }
     const image=points.map(p=>vec((p.x-.5)*width,(.5-p.y)*height,0))
     const real=world.map(p=>vec(p.x,-p.y,-p.z))
-    const hip=mid(real[23],real[24]), chest=mid(real[11],real[12])
-    const pixelHeight=mid(image[11],image[12]).distanceTo(mid(image[23],image[24]))
+    const hip=mid(real[23],real[24])
     const focal=height/(2*Math.tan(T.MathUtils.degToRad(25)))
-    const distance=T.MathUtils.clamp(focal*Math.hypot(chest.x-hip.x,chest.y-hip.y)/Math.max(pixelHeight,1),.45,8)
+    // Fit camera distance to all four torso anchors under perspective. For each
+    // pair, the unknown camera translation in X and Y cancels on subtraction.
+    let numerator=0, denominator=0
+    for(const [a,b] of [[11,12],[23,24],[11,23],[12,24],[11,24],[12,23]]){
+      const weight=Math.min(points[a].visibility,points[b].visibility)
+      for(const axis of ['x','y']){
+        const delta=image[a][axis]-image[b][axis]
+        const target=focal*(real[a][axis]-real[b][axis])
+          +image[a][axis]*(real[a].z-hip.z)-image[b][axis]*(real[b].z-hip.z)
+        numerator+=weight*delta*target
+        denominator+=weight*delta*delta
+      }
+    }
+    const estimate=T.MathUtils.clamp(numerator/Math.max(1,denominator),.35,8)
+    this.distance=this.distance==null?estimate:T.MathUtils.lerp(this.distance,estimate,.55)
     const p=image.map((v,i)=>{
-      const depth=Math.max(.15,distance-real[i].z+hip.z)
+      const depth=Math.max(.15,this.distance-real[i].z+hip.z)
       const target=vec(v.x*depth/focal,v.y*depth/focal,-depth)
-      return this.filtered?this.filtered[i].clone().lerp(target,.65):target
+      const previous=this.filtered?.[i]
+      if(!previous)return target
+      const movement=previous.distanceTo(target)
+      return previous.clone().lerp(target,T.MathUtils.clamp(.55+movement*4,.55,.96))
     })
     this.filtered=p
     const waist=mid(p[23],p[24]), shoulder=mid(p[11],p[12]),up=shoulder.clone().sub(waist)
@@ -82,8 +98,11 @@ export class WearableRenderer {
       matrix.multiply(new T.Matrix4().makeTranslation(-rest.x,-rest.y,-rest.z))
       matrix.decompose(bone.position,bone.quaternion,bone.scale)
     }
-    const size=vec(shoulderAxis.length()/.4,up.length()/.48,shoulderAxis.length()/.4)
-    apply('hip',waist,vec(0,0,0),basis(hipAxis,up),size)
+    const shoulderWidth=shoulderAxis.length()
+    const size=vec(shoulderWidth/(style==='polo'?.365:.4),up.length()/.48,shoulderWidth/.4)
+    const hipSize=size.clone()
+    if(style==='polo')hipSize.x=T.MathUtils.clamp(hipAxis.length()/.255,size.x*.85,size.x*1.22)
+    apply('hip',waist,vec(0,0,0),basis(hipAxis,up),hipSize)
     apply('chest',shoulder,vec(0,.48,0),rotation,size)
     apply('head',mid(p[2],p[5]),vec(0,0,0),basis(p[2].clone().sub(p[5]),up),vec(1,1,1).multiplyScalar(p[2].distanceTo(p[5])/.068))
     const mask=(index,a,b,radius)=>{
@@ -107,6 +126,22 @@ export class WearableRenderer {
       mask(i*3+1,p[13+i],p[15+i],r*.085)
       mask(i*3+2,p[15+i],p[19+i],r*.08)
       for(let k=0;k<3;k++)this.masks[i*3+k].visible=points[[13,15,19][k]+i].visibility>.45
+    }
+    // Depth-only neck and upper sternum: show the camera through the opening
+    // while retaining cloth that is closer than the skin.
+    const neck=this.masks[6], sternum=this.masks[7]
+    neck.visible=sternum.visible=style==='polo'
+    if(neck.visible){
+      const vertical=up.clone().normalize(), forward=vec(0,0,1).transformDirection(rotation)
+      const ears=mid(p[7],p[8])
+      const base=shoulder.clone().addScaledVector(vertical,-shoulderWidth*.075)
+      const top=points[7].visibility>.4 && points[8].visibility>.4
+        ? ears : shoulder.clone().addScaledVector(vertical,shoulderWidth*.46)
+      mask(6,base,top,shoulderWidth*.215)
+      neck.position.addScaledVector(forward,shoulderWidth*.035)
+      sternum.position.copy(shoulder).addScaledVector(vertical,-up.length()*.15)
+      sternum.quaternion.setFromRotationMatrix(rotation)
+      sternum.scale.set(shoulderWidth*.40,up.length()*.20,shoulderWidth*.245)
     }
     this.sun.position.copy(shoulder).add(vec(-1,2,1.5));this.sun.target.position.copy(shoulder)
     this.renderer.render(this.scene,this.camera)

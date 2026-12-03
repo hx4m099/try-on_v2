@@ -39,6 +39,10 @@ class LiveGarment extends HTMLElement {
     if(this.cancelled){model.close();return}
     this.model=model
     const view=this.view=this.createRenderer(canvas)
+    const captured=document.createElement('canvas')
+    const capture=captured.getContext('2d',{alpha:false})
+    captured.style.visibility='hidden'
+    this.insertBefore(captured,canvas)
     const probe=document.createElement('canvas')
     probe.width=16;probe.height=12
     const pixels=probe.getContext('2d',{willReadFrequently:true})
@@ -58,21 +62,25 @@ class LiveGarment extends HTMLElement {
             darkFrames=dark ? darkFrames+1 : 0
           }
           if(darkFrames>=3 || track.muted){
-            canvas.style.visibility="hidden"
+            captured.style.visibility=canvas.style.visibility="hidden"
             this.report('La cámara está enviando una imagen negra. Revisa la tapa de privacidad o selecciona otra cámara.')
             this.raf=requestAnimationFrame(frame)
             return
           }
-          const result=model.detectForVideo(video,performance.now())
+          if(captured.width!==video.videoWidth || captured.height!==video.videoHeight){
+            captured.width=video.videoWidth;captured.height=video.videoHeight
+          }
+          capture.drawImage(video,0,0,captured.width,captured.height)
+          const result=model.detectForVideo(captured,performance.now())
           const pts=result.landmarks[0],world=result.worldLandmarks[0]
           if(pts && world && Math.max(pts[11].visibility,pts[12].visibility)>.45 && Math.max(pts[23].visibility,pts[24].visibility)>.4){
             const status=view.draw(pts,world,this.dataset.style,this.dataset.color,video.videoWidth,video.videoHeight)
-            canvas.style.visibility=status==='Seguimiento activo'?'visible':'hidden'
+            captured.style.visibility=canvas.style.visibility=status==='Seguimiento activo'?'visible':'hidden'
             this.report(status)
-          }else {canvas.style.visibility="hidden";view.clear();this.report('Acércate al centro y deja visibles los hombros y las caderas.')}
+          }else {captured.style.visibility=canvas.style.visibility="hidden";view.clear();this.report('Acércate al centro y deja visibles los hombros y las caderas.')}
         }
         if(performance.now()-lastFrame>3500){
-          canvas.style.visibility="hidden"
+          captured.style.visibility=canvas.style.visibility="hidden"
           this.report('No llegan imágenes de la cámara. Selecciona otra cámara o vuelve a iniciarla.')
         }
         this.raf=requestAnimationFrame(frame)
