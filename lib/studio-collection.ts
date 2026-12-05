@@ -1,9 +1,9 @@
 export const studioCollection = [
-  { id: "vestido-vino", nombre: "Vestido midi granate", category: "Vestidos", model: "vino.gltf", image: "/prendas/vestido-vino.webp", color: "Granate" },
-  { id: "vestido-jade", nombre: "Vestido corto jade", category: "Vestidos", model: "jade.gltf", image: "/prendas/vestido-jade.webp", color: "Jade" },
-  { id: "polo-rayas", nombre: "Polo de rayas", category: "Polos", model: "polo.gltf", image: "/prendas/polo-estudio.webp", color: "Azul marino" },
-  { id: "falda-plisada", nombre: "Falda plisada", category: "Faldas", model: "persona-falda.glb", image: "/prendas/falda-plisada.webp", color: "Burdeos" },
-  { id: "capa-corta", nombre: "Capa corta", category: "Capas", model: "persona-capa.glb", image: "/prendas/capa-corta.webp", color: "Verde" },
+  { id: "vestido-vino", price: 219900, nombre: "Vestido midi granate", category: "Vestidos", model: "vino.gltf", image: "/prendas/vestido-vino.webp", color: "Granate" },
+  { id: "vestido-jade", price: 179900, nombre: "Vestido corto jade", category: "Vestidos", model: "jade.gltf", image: "/prendas/vestido-jade.webp", color: "Jade" },
+  { id: "polo-rayas", price: 89900, nombre: "Polo de rayas", category: "Polos", model: "polo.gltf", image: "/prendas/polo-estudio.webp", color: "Azul marino" },
+  { id: "falda-plisada", price: 129900, nombre: "Falda plisada", category: "Faldas", model: "persona-falda.glb", image: "/prendas/falda-plisada.webp", color: "Burdeos" },
+  { id: "capa-corta", price: 169900, nombre: "Capa corta", category: "Capas", model: "persona-capa.glb", image: "/prendas/capa-corta.webp", color: "Verde" },
 ]
 
 export const catalogFits = new Map([

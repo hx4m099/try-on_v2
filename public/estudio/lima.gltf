@@ -109,6 +109,10 @@
 				},
 				"metallicFactor":0,
 				"roughnessFactor":0.7799999713897705
+			},
+			"normalTexture":{
+				"index":3,
+				"scale":0.45
 			}
 		},
 		{
@@ -386,6 +390,9 @@
 		{
 			"sampler":0,
 			"source":2
+		},
+		{
+			"source":3
 		}
 	],
 	"images":[
@@ -403,6 +410,9 @@
 			"mimeType":"image/png",
 			"name":"f001_opacity_color",
 			"uri":"f001_opacity_color.png"
+		},
+		{
+			"uri":"rostro-normal.jpg"
 		}
 	],
 	"accessors":[

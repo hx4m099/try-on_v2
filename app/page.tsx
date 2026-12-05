@@ -22,9 +22,9 @@ export default function HomePage() {
     </div>
 
     <section className="lookbook-edit" aria-labelledby="edit-heading">
-      <div className="home-section-head"><h2 id="edit-heading">Vestidos del estudio</h2><Link href="/productos">Ver catálogo ↗</Link></div>
+      <div className="home-section-head"><h2 id="edit-heading">Vestidos</h2><Link href="/productos">Ver catálogo ↗</Link></div>
       <div className="edit-grid">{studioCollection.filter(item => item.category === "Vestidos").map(item =>
-        <Link key={item.id} href={studioHref(item.id)}><img src={item.image} loading="lazy" alt={item.nombre + " sobre la modelo"}/><span>{item.nombre} ↗</span></Link>
+        <Link key={item.id} href={studioHref(item.id)}><img src={item.image} loading="lazy" alt={item.nombre}/><span>{item.nombre} ↗</span></Link>
       )}</div>
     </section>
     <HomeCatalog/>

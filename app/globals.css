@@ -347,3 +347,7 @@ live-garment canvas {position:absolute;inset:0;width:100%;height:100%;transform:
 .catalog-masthead {margin-bottom:2rem;padding:clamp(2rem,5vw,4.5rem);border-radius:.7rem;color:#fff6ee;background:linear-gradient(90deg,#1c101de0,#41182744),url('/prendas/satin-estudio.webp') center 55%/cover}
 .catalog-masthead h1 {font:500 clamp(3.3rem,8vw,7rem)/1 Georgia,serif;letter-spacing:-.065em;margin-bottom:.6rem}
 @media(prefers-reduced-motion:reduce){.look-panel .garment-swatch:hover {transform:none}}
+.edit-grid a {background:#ede7df}
+.edit-grid img {object-fit:contain;object-position:center;height:clamp(18rem,38vw,36rem);padding:1rem 0 3rem}
+.edit-grid span {background:#ede7df;color:#38282c;padding:.6rem 1.2rem}
+.hero-showcase .look-panel-controls {margin-top:.7rem;border-radius:1rem}

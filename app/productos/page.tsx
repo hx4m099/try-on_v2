@@ -46,9 +46,9 @@ type Producto = {
 
 const studioProducts: Producto[] = studioCollection.map(item => ({
   id: item.id, sku: null, nombre: item.nombre, descripcion: null, categoria_id: null,
-  categorias: { id: item.category, nombre: item.category }, valor_unitario: null,
+  categorias: { id: item.category, nombre: item.category }, valor_unitario: item.price,
   metadata: { studio: true, image_url: item.image, wearable_id: item.id === "polo-rayas" ? "polo" : undefined },
-  destacado: false, estado: "muestra", hasModel: true, colores: [item.color],
+  destacado: false, estado: "catalogo", hasModel: true, colores: [item.color],
 }))
 
 export default function ProductosPage() {
@@ -76,7 +76,7 @@ export default function ProductosPage() {
   }, [productos])
 
   useEffect(() => {
-    if (maxPrice > 0 && priceRange[1] === 0) {
+    if (maxPrice > 0) {
        setPriceRange([minPrice, maxPrice])
     }
   }, [minPrice, maxPrice])
@@ -244,7 +244,7 @@ export default function ProductosPage() {
     <div className="min-h-screen bg-background">
 
       <main className="container mx-auto px-4 py-8">
-        <header className="catalog-masthead"><h1>Catálogo</h1><p>Prendas de inventario y colección digital del estudio.</p></header>
+        <header className="catalog-masthead"><h1>Catálogo</h1><p>Explora las prendas por categoría, color y precio.</p></header>
         <div className="flex flex-col lg:flex-row">
           {/* Sidebar Filters - Desktop */}
           <aside 
@@ -716,7 +716,7 @@ export default function ProductosPage() {
                         
                         <div className="mt-auto pt-3 border-t border-border flex items-center justify-between">
                           <span className="font-display text-lg font-bold text-foreground">
-                            {producto.metadata?.studio ? "Muestra digital" : formatCurrency(producto.valor_unitario)}
+                            {formatCurrency(producto.valor_unitario)}
                           </span>
                           <Button size="sm" className="h-8 rounded-full px-4 text-xs opacity-0 group-hover:opacity-100 transition-opacity">
                             Ver

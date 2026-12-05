@@ -141,6 +141,10 @@
 				},
 				"metallicFactor":0,
 				"roughnessFactor":0.7799999713897705
+			},
+			"normalTexture":{
+				"index":4,
+				"scale":0.45
 			}
 		},
 		{
@@ -239,6 +243,9 @@
 		{
 			"sampler":0,
 			"source":3
+		},
+		{
+			"source":4
 		}
 	],
 	"images":[
@@ -261,6 +268,9 @@
 			"mimeType":"image/jpeg",
 			"name":"polo",
 			"uri":"polo.jpg"
+		},
+		{
+			"uri":"rostro-normal.jpg"
 		}
 	],
 	"skins":[
