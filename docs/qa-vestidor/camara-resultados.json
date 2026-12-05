@@ -1,0 +1,25 @@
+[
+  {
+    "test": "Cámara virtual local inicia, detiene, reinicia y cierra",
+    "ok": true,
+    "details": [
+      [
+        640,
+        480,
+        7.099622
+      ],
+      "Acércate al centro y deja visibles los hombros y las caderas.",
+      "ended"
+    ]
+  },
+  {
+    "test": "Permiso denegado",
+    "ok": true,
+    "details": "Mensaje útil"
+  },
+  {
+    "test": "Visor aislado de producto",
+    "ok": true,
+    "details": "/prendas/falda-plisada.glb"
+  }
+]

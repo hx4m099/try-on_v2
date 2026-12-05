@@ -1,0 +1,9 @@
+[
+  [
+    {
+      "page": "http://localhost:3122/productos/polo-rayas",
+      "console": "INFO: Created TensorFlow Lite XNNPACK delegate for CPU."
+    }
+  ],
+  []
+]

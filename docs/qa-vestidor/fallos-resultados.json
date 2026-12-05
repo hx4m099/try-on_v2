@@ -1,0 +1,44 @@
+[
+  {
+    "test": "Modelo fallido y catálogo API vacío",
+    "ok": true,
+    "details": "Vista 3D no disponible\nReintentar\nFrente\nPerfil\nEspalda\n+\n−\nGirar 360°\nVestidos · Colección digital\nVestido midi granate\nVestido corto jade\nPolo de rayas\nFalda plisada\nCapa corta\nVer ficha\n\nAjuste visual sobre una modelo de referencia."
+  },
+  {
+    "test": "Reintento descarga",
+    "ok": true,
+    "details": {
+      "orbit": {
+        "theta": 0,
+        "phi": 1.5009831567151233,
+        "radius": 3.6313044479868615,
+        "toString": null
+      },
+      "fov": 30.000000000000004,
+      "aut": false,
+      "theta": 0,
+      "src": "/estudio/vino.gltf?retry=1",
+      "anim": []
+    }
+  },
+  {
+    "test": "Filtro sin coincidencias",
+    "ok": true,
+    "details": "http://localhost:3122/productos?search=qa-inexistente"
+  },
+  {
+    "test": "Red lenta",
+    "ok": true,
+    "details": "Preparando vista 3D · 75%"
+  },
+  {
+    "test": "Tiempo de espera acotado",
+    "ok": true,
+    "details": "Vista 3D no disponible\nReintentar"
+  },
+  {
+    "test": "Sin WebGL",
+    "ok": true,
+    "details": "Vista 3D no disponible\nReintentar"
+  }
+]

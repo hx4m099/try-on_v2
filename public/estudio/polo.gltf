@@ -9,7 +9,9 @@
 			"name":"Scene",
 			"nodes":[
 				0,
-				6
+				6,
+				7,
+				8
 			]
 		}
 	],
@@ -22,8 +24,8 @@
 			"name":"hip",
 			"rotation":[
 				-8.557136332854043e-09,
-				1.7114272665708086e-08,
-				-2.928983286277023e-16,
+				2.4203234971764687e-08,
+				-4.1422078995684666e-16,
 				1
 			],
 			"scale":[
@@ -33,7 +35,7 @@
 			],
 			"translation":[
 				0,
-				-5.960464477539063e-08,
+				-1.1920928955078125e-07,
 				0
 			]
 		},
@@ -41,8 +43,8 @@
 			"name":"chest",
 			"rotation":[
 				-8.557136332854043e-09,
-				1.7114272665708086e-08,
-				-2.928983286277023e-16,
+				2.4203234971764687e-08,
+				-4.1422078995684666e-16,
 				1
 			],
 			"scale":[
@@ -52,7 +54,7 @@
 			],
 			"translation":[
 				0,
-				-5.960464477539063e-08,
+				-1.1920928955078125e-07,
 				0
 			]
 		},
@@ -60,8 +62,8 @@
 			"name":"Larm",
 			"rotation":[
 				-8.557136332854043e-09,
-				1.7114272665708086e-08,
-				-2.928983286277023e-16,
+				2.4203234971764687e-08,
+				-4.1422078995684666e-16,
 				1
 			],
 			"scale":[
@@ -71,7 +73,7 @@
 			],
 			"translation":[
 				0,
-				-5.960464477539063e-08,
+				-1.1920928955078125e-07,
 				0
 			]
 		},
@@ -79,8 +81,8 @@
 			"name":"Rarm",
 			"rotation":[
 				-8.557136332854043e-09,
-				1.7114272665708086e-08,
-				-2.928983286277023e-16,
+				2.4203234971764687e-08,
+				-4.1422078995684666e-16,
 				1
 			],
 			"scale":[
@@ -90,7 +92,7 @@
 			],
 			"translation":[
 				0,
-				-5.960464477539063e-08,
+				-1.1920928955078125e-07,
 				0
 			]
 		},
@@ -118,6 +120,14 @@
 				0.9409999847412109,
 				-0.03200000151991844
 			]
+		},
+		{
+			"mesh":2,
+			"name":"Brazo bajo la manga"
+		},
+		{
+			"mesh":3,
+			"name":"Brazo bajo la manga.001"
 		}
 	],
 	"materials":[
@@ -135,16 +145,16 @@
 		{
 			"doubleSided":true,
 			"name":"f001_head",
+			"normalTexture":{
+				"index":1,
+				"scale":0.44999998807907104
+			},
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
-					"index":1
+					"index":2
 				},
 				"metallicFactor":0,
 				"roughnessFactor":0.7799999713897705
-			},
-			"normalTexture":{
-				"index":4,
-				"scale":0.45
 			}
 		},
 		{
@@ -153,7 +163,7 @@
 			"name":"f001_opacity",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
-					"index":2
+					"index":3
 				},
 				"metallicFactor":0,
 				"roughnessFactor":0.7799999713897705
@@ -164,10 +174,24 @@
 			"name":"AM_102_035_002",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
-					"index":3
+					"index":4
 				},
 				"metallicFactor":0,
 				"roughnessFactor":0.8954954743385315
+			}
+		},
+		{
+			"doubleSided":true,
+			"name":"Brazo",
+			"pbrMetallicRoughness":{
+				"baseColorFactor":[
+					0.6600000262260437,
+					0.36500000953674316,
+					0.23199999332427979,
+					1
+				],
+				"metallicFactor":0,
+				"roughnessFactor":0.4000000059604645
 			}
 		}
 	],
@@ -225,6 +249,32 @@
 					"material":3
 				}
 			]
+		},
+		{
+			"name":"Brazo bajo la manga",
+			"primitives":[
+				{
+					"attributes":{
+						"POSITION":25,
+						"NORMAL":26
+					},
+					"indices":27,
+					"material":4
+				}
+			]
+		},
+		{
+			"name":"Brazo bajo la manga.001",
+			"primitives":[
+				{
+					"attributes":{
+						"POSITION":28,
+						"NORMAL":29
+					},
+					"indices":27,
+					"material":4
+				}
+			]
 		}
 	],
 	"textures":[
@@ -245,6 +295,7 @@
 			"source":3
 		},
 		{
+			"sampler":0,
 			"source":4
 		}
 	],
@@ -253,6 +304,11 @@
 			"mimeType":"image/png",
 			"name":"f001_body_color",
 			"uri":"f001_body_color.png"
+		},
+		{
+			"mimeType":"image/jpeg",
+			"name":"rostro-normal",
+			"uri":"rostro-normal.jpg"
 		},
 		{
 			"mimeType":"image/png",
@@ -268,9 +324,6 @@
 			"mimeType":"image/jpeg",
 			"name":"polo",
 			"uri":"polo.jpg"
-		},
-		{
-			"uri":"rostro-normal.jpg"
 		}
 	],
 	"skins":[
@@ -298,7 +351,7 @@
 			"min":[
 				-0.31351566314697266,
 				-0.004575957544147968,
-				-0.14711768925189972
+				-0.1262364387512207
 			],
 			"type":"VEC3"
 		},
@@ -432,13 +485,13 @@
 			"componentType":5126,
 			"count":27986,
 			"max":[
-				0.3396998345851898,
-				1.4829961061477661,
-				0.13145700097084045
+				0.3396998643875122,
+				1.4829959869384766,
+				0.13145701587200165
 			],
 			"min":[
 				-0.34125974774360657,
-				0.8083438873291016,
+				0.808343768119812,
 				-0.17880362272262573
 			],
 			"type":"VEC3"
@@ -478,6 +531,56 @@
 			"componentType":5126,
 			"count":4,
 			"type":"MAT4"
+		},
+		{
+			"bufferView":25,
+			"componentType":5126,
+			"count":240,
+			"max":[
+				-0.13600000739097595,
+				1.3609999418258667,
+				0.00800000037997961
+			],
+			"min":[
+				-0.29499998688697815,
+				1.1419999599456787,
+				-0.12200000137090683
+			],
+			"type":"VEC3"
+		},
+		{
+			"bufferView":26,
+			"componentType":5126,
+			"count":240,
+			"type":"VEC3"
+		},
+		{
+			"bufferView":27,
+			"componentType":5123,
+			"count":1200,
+			"type":"SCALAR"
+		},
+		{
+			"bufferView":28,
+			"componentType":5126,
+			"count":240,
+			"max":[
+				0.29499998688697815,
+				1.3609999418258667,
+				0.00800000037997961
+			],
+			"min":[
+				0.13600000739097595,
+				1.1419999599456787,
+				-0.12200000137090683
+			],
+			"type":"VEC3"
+		},
+		{
+			"bufferView":29,
+			"componentType":5126,
+			"count":240,
+			"type":"VEC3"
 		}
 	],
 	"bufferViews":[
@@ -629,6 +732,36 @@
 			"buffer":0,
 			"byteLength":256,
 			"byteOffset":2062932
+		},
+		{
+			"buffer":0,
+			"byteLength":2880,
+			"byteOffset":2063188,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":2880,
+			"byteOffset":2066068,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":2400,
+			"byteOffset":2068948,
+			"target":34963
+		},
+		{
+			"buffer":0,
+			"byteLength":2880,
+			"byteOffset":2071348,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":2880,
+			"byteOffset":2074228,
+			"target":34962
 		}
 	],
 	"samplers":[
@@ -639,7 +772,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":2063188,
+			"byteLength":2077108,
 			"uri":"polo.bin"
 		}
 	]

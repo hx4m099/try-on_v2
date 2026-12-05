@@ -244,7 +244,7 @@ live-garment canvas {position:absolute;inset:0;width:100%;height:100%;transform:
 @media(prefers-reduced-motion:no-preference){
  .home-cover img {animation:lookbook-focus 1.6s cubic-bezier(.16,1,.3,1) both}
  @keyframes lookbook-focus {from{transform:scale(1.16) rotate(-4deg);clip-path:inset(0 0 100%)}to{transform:none;clip-path:inset(0)}}
- @supports(animation-timeline:view()){.home-products a,.home-method,.home-detail{animation:atelier-enter linear both;animation-timeline:view();animation-range:entry 0% entry 90%}}
+
 }
 
 /* The studio opens within the hero, leaving navigation and content accessible. */
@@ -273,8 +273,8 @@ live-garment canvas {position:absolute;inset:0;width:100%;height:100%;transform:
  .hero-line:nth-child(2) {animation-delay:.48s}
  .hero-showcase {animation:studio-showcase 1.4s .15s cubic-bezier(.16,1,.3,1) both}
  .hero-showcase .home-cover img {animation:none}
- .motion-ready .home-selection,.motion-ready .home-method,.motion-ready .home-detail {animation:none;opacity:0;transform:translateY(45px);transition:opacity .85s,transform .85s cubic-bezier(.16,1,.3,1)}
- .motion-ready .is-revealed {opacity:1;transform:none}
+ .motion-ready .is-revealed {animation:section-arrive .68s cubic-bezier(.18,.7,.25,1) both}
+ @keyframes section-arrive {from{opacity:.55;transform:translateY(20px)}to{opacity:1;transform:none}}
  @keyframes studio-open {0%,15%{clip-path:inset(0)}100%{clip-path:inset(0 0 100%)}}
  @keyframes studio-type {from{transform:translateY(15%) scale(.95);opacity:0}25%{opacity:1}to{transform:translateY(-15%) scale(1.04);opacity:1}}
  @keyframes studio-line {from{clip-path:inset(0 0 100%);transform:translateY(30px)}to{clip-path:inset(0);transform:none}}
@@ -351,3 +351,21 @@ live-garment canvas {position:absolute;inset:0;width:100%;height:100%;transform:
 .edit-grid img {object-fit:contain;object-position:center;height:clamp(18rem,38vw,36rem);padding:1rem 0 3rem}
 .edit-grid span {background:#ede7df;color:#38282c;padding:.6rem 1.2rem}
 .hero-showcase .look-panel-controls {margin-top:.7rem;border-radius:1rem}
+
+.look-viewer,.look-viewer model-viewer {display:block;width:100%;height:100%}
+.look-poster {position:absolute;inset:0;background:#eee8df}
+.look-poster img {object-fit:contain;padding:1rem 0 3.25rem}
+.look-status {position:absolute;inset:auto .8rem .7rem;display:flex;align-items:center;justify-content:center;gap:.75rem;color:#3b2632;font-size:.85rem}
+.look-status span,.look-status button {background:#fcf9f2;padding:.45rem .8rem;border-radius:1.5rem}
+.look-panel .view-tools {margin:0;background:#332831;color:#fff5eb;display:flex;justify-content:center;gap:.25rem;border-radius:0 0 .8rem .8rem;padding:.55rem .35rem}
+.look-panel .view-tools button {border-color:transparent;min-height:40px}
+.look-panel .view-tools button:hover,.look-panel .view-tools button:focus-visible {background:#57444d}
+.look-panel .view-tools button:disabled {opacity:.6}
+.look-panel-controls .garment-swatches {margin:.8rem 0}
+.look-panel .garment-swatch {min-width:43px;min-height:45px}
+.look-product small {font-size:.78rem;color:#e7cbd4}
+.atelier-footer nav {display:flex;gap:1.4rem;flex-wrap:wrap}
+.atelier-footer a {padding:.5rem 0;text-decoration:underline;text-underline-offset:.22em}
+@media(max-width:760px){.look-panel .view-tools button{min-width:38px;padding:.35rem .48rem;font-size:.82rem}.hero-showcase{transform:none}.look-product label{min-width:0}.look-product select{max-width:100%}.look-panel-controls .garment-swatches{gap:.3rem}}
+
+.look-resolving {min-height:320px;display:grid;place-content:center;background:#eee8df;color:#392b31}

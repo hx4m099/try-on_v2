@@ -202,7 +202,7 @@ export function DashboardFilters({ filters, availableFilters }: DashboardFilters
           </PopoverTrigger>
           <PopoverContent className="w-auto p-3" align="start">
             <Calendar
-              initialFocus
+              autoFocus
               mode="range"
               defaultMonth={fromDate}
               selected={selectedRange}

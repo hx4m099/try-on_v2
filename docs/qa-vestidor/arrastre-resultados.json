@@ -1,0 +1,19 @@
+[
+  {
+    "test": "Arrastre libre de órbita",
+    "ok": true,
+    "details": {
+      "orbit": {
+        "theta": -1.745329251994329,
+        "phi": 1.3716995084192467,
+        "radius": 3.6313044479868615,
+        "toString": null
+      },
+      "fov": 30.000000000000004,
+      "aut": false,
+      "theta": 0,
+      "src": "/estudio/vino.gltf",
+      "anim": []
+    }
+  }
+]

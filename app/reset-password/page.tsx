@@ -10,6 +10,30 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
+const extractToken = () => {
+  if (typeof window === "undefined") return null
+
+  const parseParams = (raw: string) => {
+    const params = new URLSearchParams(raw)
+    if (params.get("type") !== "recovery") return null
+    const access_token = params.get("access_token")
+    if (!access_token) return null
+    return access_token
+  }
+
+  if (window.location.hash) {
+    const data = parseParams(window.location.hash.slice(1))
+    if (data) return data
+  }
+
+  if (window.location.search) {
+    const data = parseParams(window.location.search.slice(1))
+    if (data) return data
+  }
+
+  return null
+}
+
 export default function ResetPasswordPage() {
   const router = useRouter()
   const [password, setPassword] = useState("")
@@ -34,30 +58,6 @@ export default function ResetPasswordPage() {
 
     processRecoveryLink()
   }, [])
-
-  const extractToken = () => {
-    if (typeof window === "undefined") return null
-
-    const parseParams = (raw: string) => {
-      const params = new URLSearchParams(raw)
-      if (params.get("type") !== "recovery") return null
-      const access_token = params.get("access_token")
-      if (!access_token) return null
-      return access_token
-    }
-
-    if (window.location.hash) {
-      const data = parseParams(window.location.hash.slice(1))
-      if (data) return data
-    }
-
-    if (window.location.search) {
-      const data = parseParams(window.location.search.slice(1))
-      if (data) return data
-    }
-
-    return null
-  }
 
   const handlePasswordUpdate = async (event: FormEvent) => {
     event.preventDefault()
@@ -88,6 +88,8 @@ export default function ResetPasswordPage() {
 
       setStatusMessage("Contraseña actualizada. Ya puedes iniciar sesión nuevamente.")
       setTimeout(() => router.push("/login"), 2000)
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "No se pudo actualizar la contraseña.")
     } finally {
       setIsSubmitting(false)
     }

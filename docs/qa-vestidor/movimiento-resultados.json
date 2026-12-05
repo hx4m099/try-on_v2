@@ -1,0 +1,32 @@
+[
+  {
+    "test": "Entrada breve con movimiento normal",
+    "ok": true,
+    "details": [
+      "-24deg 86deg 105%",
+      "0deg 86deg 105%"
+    ]
+  },
+  {
+    "test": "Revelado con scroll",
+    "ok": true,
+    "details": "home-method is-revealed"
+  },
+  {
+    "test": "Reducir movimiento y teclado",
+    "ok": true,
+    "details": {
+      "orbit": {
+        "theta": 0,
+        "phi": 1.5009831567151233,
+        "radius": 3.6313044479868615,
+        "toString": null
+      },
+      "fov": 30.000000000000004,
+      "aut": false,
+      "theta": 0,
+      "src": "/estudio/vino.gltf",
+      "anim": []
+    }
+  }
+]

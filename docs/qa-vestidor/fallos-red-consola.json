@@ -1,0 +1,13 @@
+[
+  [
+    {
+      "page": "http://localhost:3122/",
+      "console": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://localhost:3122/",
+      "console": "TypeError: Failed to fetch\n    at nc.load (http://localhost:3122/_next/static/chunks/0kc6_tx_gbvmy.js:1:161657)\n    at n.load (http://localhost:3122/_next/static/chunks/0kc6_tx_gbvmy.js:36:7334)\n    at http://localhost:3122/_next/static/chunks/13n5vwyucgk67.js:408:90271\n    at new Promise (<anonymous>)\n    at http://localhost:3122/_next/static/chunks/13n5vwyucgk67.js:408:90249\n    at ib.preload (http://localhost:3122/_next/static/chunks/13n5vwyucgk67.js:408:90288)\n    at ib.load (http://localhost:3122/_next/static/chunks/13n5vwyucgk67.js:408:90497)\n    at i (http://localhost:3122/_next/static/chunks/13n5vwyucgk67.js:568:6796)\n    at new Promise (<anonymous>)\n    at oo.setSource (http://localhost:3122/_next/static/chunks/13n5vwyucgk67.js:568:6692)"
+    }
+  ],
+  []
+]

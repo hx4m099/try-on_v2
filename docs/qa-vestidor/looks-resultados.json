@@ -1,0 +1,276 @@
+[
+  {
+    "test": "Selector y miniaturas",
+    "ok": true,
+    "details": [
+      [
+        "vestido-vino",
+        "Vestido midi granate"
+      ],
+      [
+        "vestido-jade",
+        "Vestido corto jade"
+      ],
+      [
+        "polo-rayas",
+        "Polo de rayas"
+      ],
+      [
+        "falda-plisada",
+        "Falda plisada"
+      ],
+      [
+        "capa-corta",
+        "Capa corta"
+      ],
+      [
+        "6820529e-b3b8-4cd0-b6de-c5b756bb41cc",
+        "Chaqueta Metro Shell"
+      ],
+      [
+        "92bdd11c-332b-4247-9a7d-293447b3c698",
+        "Guayabera Lima"
+      ]
+    ]
+  },
+  {
+    "test": "Vestido midi granate",
+    "ok": true,
+    "details": {
+      "id": "vestido-vino",
+      "category": "Vestidos · Colección digital",
+      "model": "/estudio/vino.gltf",
+      "href": "/productos/estudio/vestido-vino",
+      "preview": [
+        "/prendas/vestido-vino.webp",
+        true
+      ],
+      "degrees": [
+        0,
+        90,
+        180
+      ]
+    }
+  },
+  {
+    "test": "Vestido corto jade",
+    "ok": true,
+    "details": {
+      "id": "vestido-jade",
+      "category": "Vestidos · Colección digital",
+      "model": "/estudio/jade.gltf",
+      "href": "/productos/estudio/vestido-jade",
+      "preview": [
+        "/prendas/vestido-jade.webp",
+        true
+      ],
+      "degrees": [
+        0,
+        90,
+        180
+      ]
+    }
+  },
+  {
+    "test": "Polo de rayas",
+    "ok": true,
+    "details": {
+      "id": "polo-rayas",
+      "category": "Polos · Colección digital",
+      "model": "/estudio/polo.gltf",
+      "href": "/productos/polo-rayas",
+      "preview": [
+        "/prendas/polo-estudio.webp",
+        true
+      ],
+      "degrees": [
+        0,
+        90,
+        180
+      ]
+    }
+  },
+  {
+    "test": "Falda plisada",
+    "ok": true,
+    "details": {
+      "id": "falda-plisada",
+      "category": "Faldas · Colección digital",
+      "model": "/estudio/persona-falda.glb",
+      "href": "/productos/estudio/falda-plisada",
+      "preview": [
+        "/prendas/falda-plisada.webp",
+        true
+      ],
+      "degrees": [
+        0,
+        90,
+        180
+      ]
+    }
+  },
+  {
+    "test": "Capa corta",
+    "ok": true,
+    "details": {
+      "id": "capa-corta",
+      "category": "Capas · Colección digital",
+      "model": "/estudio/capa.gltf",
+      "href": "/productos/estudio/capa-corta",
+      "preview": [
+        "/prendas/capa-corta.webp",
+        true
+      ],
+      "degrees": [
+        0,
+        90,
+        180
+      ]
+    }
+  },
+  {
+    "test": "Chaqueta Metro Shell",
+    "ok": true,
+    "details": {
+      "id": "6820529e-b3b8-4cd0-b6de-c5b756bb41cc",
+      "category": "Hybrid Tech · Producto de demostración",
+      "model": "/estudio/metro.gltf",
+      "href": "/productos/6820529e-b3b8-4cd0-b6de-c5b756bb41cc",
+      "preview": [
+        "/prendas/look-metro.webp",
+        true
+      ],
+      "degrees": [
+        0,
+        90,
+        180
+      ]
+    }
+  },
+  {
+    "test": "Guayabera Lima",
+    "ok": true,
+    "details": {
+      "id": "92bdd11c-332b-4247-9a7d-293447b3c698",
+      "category": "Resort · Producto de demostración",
+      "model": "/estudio/lima.gltf",
+      "href": "/productos/92bdd11c-332b-4247-9a7d-293447b3c698",
+      "preview": [
+        "/prendas/look-lima.webp",
+        true
+      ],
+      "degrees": [
+        0,
+        90,
+        180
+      ]
+    }
+  },
+  {
+    "test": "Zoom",
+    "ok": true,
+    "details": [
+      {
+        "orbit": {
+          "theta": 0,
+          "phi": 1.5009831567151233,
+          "radius": 3.651000681246114,
+          "toString": null
+        },
+        "fov": 30.000000000000004,
+        "aut": false,
+        "theta": 0,
+        "src": "/estudio/lima.gltf",
+        "anim": []
+      },
+      {
+        "orbit": {
+          "theta": 0,
+          "phi": 1.5009831567151233,
+          "radius": 3.5780496622322633,
+          "toString": null
+        },
+        "fov": 28.823683174569698,
+        "aut": false,
+        "theta": 0,
+        "src": "/estudio/lima.gltf",
+        "anim": []
+      },
+      {
+        "orbit": {
+          "theta": 0,
+          "phi": 1.5009831567151233,
+          "radius": 3.651000681246114,
+          "toString": null
+        },
+        "fov": 30.000000000000004,
+        "aut": false,
+        "theta": 0,
+        "src": "/estudio/lima.gltf",
+        "anim": []
+      }
+    ]
+  },
+  {
+    "test": "Activar y pausar giro",
+    "ok": true,
+    "details": [
+      {
+        "orbit": {
+          "theta": 0,
+          "phi": 1.5009831567151233,
+          "radius": 3.651000681246114,
+          "toString": null
+        },
+        "fov": 30.000000000000004,
+        "aut": true,
+        "theta": 0.36075257507023273,
+        "src": "/estudio/lima.gltf",
+        "anim": []
+      },
+      {
+        "orbit": {
+          "theta": 0,
+          "phi": 1.5009831567151233,
+          "radius": 3.651000681246114,
+          "toString": null
+        },
+        "fov": 30.000000000000004,
+        "aut": false,
+        "theta": 0.39332390957094804,
+        "src": "/estudio/lima.gltf",
+        "anim": []
+      },
+      {
+        "orbit": {
+          "theta": 0,
+          "phi": 1.5009831567151233,
+          "radius": 3.651000681246114,
+          "toString": null
+        },
+        "fov": 30.000000000000004,
+        "aut": false,
+        "theta": 0.39332390957094804,
+        "src": "/estudio/lima.gltf",
+        "anim": []
+      }
+    ]
+  },
+  {
+    "test": "Cambio rápido",
+    "ok": true,
+    "details": {
+      "orbit": {
+        "theta": 0,
+        "phi": 1.5009831567151233,
+        "radius": 3.634836037418715,
+        "toString": null
+      },
+      "fov": 30.000000000000004,
+      "aut": false,
+      "theta": 0,
+      "src": "/estudio/jade.gltf",
+      "anim": []
+    }
+  }
+]

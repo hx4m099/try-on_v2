@@ -1,0 +1,53 @@
+[
+  {
+    "test": "Nueva geometría Chaqueta Metro Shell",
+    "ok": true,
+    "details": {
+      "orbit": {
+        "theta": 3.141592653589793,
+        "phi": 1.5009831567151233,
+        "radius": 3.651000681246114,
+        "toString": null
+      },
+      "fov": 30.000000000000004,
+      "aut": false,
+      "theta": 0,
+      "src": "/estudio/metro.gltf",
+      "anim": []
+    }
+  },
+  {
+    "test": "Nueva geometría Polo de rayas",
+    "ok": true,
+    "details": {
+      "orbit": {
+        "theta": 3.141592653589793,
+        "phi": 1.5009831567151233,
+        "radius": 3.6486892992083555,
+        "toString": null
+      },
+      "fov": 30.000000000000004,
+      "aut": false,
+      "theta": 0,
+      "src": "/estudio/polo.gltf",
+      "anim": []
+    }
+  },
+  {
+    "test": "Nueva geometría Capa corta",
+    "ok": true,
+    "details": {
+      "orbit": {
+        "theta": 3.141592653589793,
+        "phi": 1.5009831567151233,
+        "radius": 3.645445644211109,
+        "toString": null
+      },
+      "fov": 30.000000000000004,
+      "aut": false,
+      "theta": 0,
+      "src": "/estudio/capa.gltf",
+      "anim": []
+    }
+  }
+]

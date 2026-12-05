@@ -123,7 +123,7 @@ export function TryOnHistorySheet() {
                   mode="single"
                   selected={date}
                   onSelect={setDate}
-                  initialFocus
+                  autoFocus
                   locale={es}
                 />
                 {date && (

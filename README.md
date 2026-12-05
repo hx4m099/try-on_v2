@@ -98,3 +98,22 @@ Desde la ficha, **Probar polo de rayas** abre la cámara y carga el modelo textu
 Three.js proyecta la malla con una cámara de perspectiva y usa los puntos de imagen y la profundidad estimada por MediaPipe para orientar los huesos. Volúmenes invisibles de brazos y manos escriben en el búfer de profundidad para dejar ver el vídeo cuando pasan delante. La oclusión es aproximada; las extremidades ocultas, los cruces y los giros rápidos pueden degradar el seguimiento. No hay simulación de tela ni validación de talla.
 
 El **Polo de rayas** del probador usa la geometría, las UV y la textura de “T-shirt” de Hyperrealitystudio. Adaptamos su escala y añadimos pesos para cadera, pecho y brazos. [Modelo original](https://sketchfab.com/3d-models/t-shirt-7c8a4dede482474fa5a74f24c6fc5e81) · [Licencia CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+### Probador con avatar en la portada
+
+El vestidor de la portada carga una escena de la modelo por prenda. Las miniaturas, el selector y el enlace a la ficha usan la misma selección. La entrada hace un giro breve de cámara. Con movimiento reducido, la vista comienza de frente.
+
+| Prenda | Fuente del catálogo | Experiencias disponibles |
+| --- | --- | --- |
+| Vestido midi granate, vestido corto jade | Colección digital del estudio | Avatar, imagen y ficha con precio |
+| Polo de rayas | Colección digital del estudio | Avatar, cámara local, imagen y ficha con precio |
+| Falda plisada, capa corta | Colección digital del estudio | Avatar, visor de la pieza aislada, imagen y ficha con precio |
+| Guayabera Lima y Chaqueta Metro Shell | Productos de demostración del inventario de Supabase | Avatar de referencia cuando el SKU está disponible, imagen y ficha con el precio del inventario |
+
+Los cinco productos digitales y la relación entre SKU y malla se mantienen en `lib/studio-collection.ts`. Las escenas vestidas están en `public/estudio/`. El catálogo muestra imágenes individuales de la prenda. Las fichas consultan por separado la compatibilidad con el avatar, la cámara y el visor de una pieza aislada.
+
+Para incorporar un SKU al avatar, prepara en Blender una escena con la misma escala, orientación y pose que el cuerpo de referencia. Revisa bajo las mangas, en la cadera y en la espalda que la ropa interior quede cubierta. Exporta las mallas glTF, comprueba sus texturas desde el navegador y genera la imagen de catálogo con la misma geometría. Asocia el modelo y la imagen al SKU una vez comprobadas las tres vistas. La URL de un modelo aislado en inventario habilita el visor de producto.
+
+La modelo y sus texturas proceden de Microsoft Rocketbox. Los vestidos, la capa, los ajustes de manga y las vistas de producto se prepararon en Blender. El mapa de normales del tejido es procedural. El diseño del polo conserva el crédito de Hyperrealitystudio indicado arriba. Las escenas vestidas mantienen una pose fija durante la órbita. Para animar esa pose o estimar tallas hacen falta prendas con pesos compatibles, patrones y medidas reales por talla. [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) · [Licencia MIT incluida](public/estudio/Rocketbox-LICENSE.txt)
+
+[Pruebas de escritorio y móvil del vestidor](docs/qa-vestidor/informe.md) · [Comparación de frente, perfil y espalda](docs/qa-vestidor/siete-prendas.jpg)

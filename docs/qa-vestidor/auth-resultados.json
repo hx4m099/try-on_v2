@@ -1,0 +1,30 @@
+[
+  {
+    "test": "Protección Dashboard None",
+    "ok": true,
+    "details": "http://127.0.0.1:3131/"
+  },
+  {
+    "test": "Protección Dashboard cliente",
+    "ok": true,
+    "details": "http://127.0.0.1:3131/"
+  },
+  {
+    "test": "Dashboard con sesión admin firmada",
+    "ok": true,
+    "details": [
+      "Operaciones de inventario",
+      "Operaciones de inventario"
+    ]
+  },
+  {
+    "test": "Admin Configuración permanece abierta",
+    "ok": true,
+    "details": "http://127.0.0.1:3131/configuracion"
+  },
+  {
+    "test": "Login error y formulario registro",
+    "ok": true,
+    "details": "http://127.0.0.1:3131/registro"
+  }
+]

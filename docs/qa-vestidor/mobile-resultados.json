@@ -1,0 +1,27 @@
+[
+  {
+    "test": "Móvil táctil y sin desbordamiento",
+    "ok": true,
+    "details": [
+      0,
+      {
+        "orbit": {
+          "theta": 1.5707963267948966,
+          "phi": 1.5009831567151233,
+          "radius": 3.645445644211109,
+          "toString": null
+        },
+        "fov": 30.000000000000004,
+        "aut": false,
+        "theta": 0,
+        "src": "/estudio/capa.gltf",
+        "anim": []
+      }
+    ]
+  },
+  {
+    "test": "Producto sin modelo",
+    "ok": true,
+    "details": "/productos/8f9b13bf-37a4-4a6b-82d4-ef9f1c0941fc"
+  }
+]

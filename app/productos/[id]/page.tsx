@@ -1,6 +1,6 @@
 "use client"
 
-import { catalogFits } from "@/lib/studio-collection"
+import { availableCatalogFit, catalogFits, isSeedProduct } from "@/lib/studio-collection"
 import { GarmentGallery } from "@/components/virtual-try-on/garment-gallery"
 import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
@@ -74,9 +74,11 @@ export default function ProductoDetallePage() {
   const productoId = params?.id
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      setUserRole(localStorage.getItem("userRole"))
-    }
+    const request = new AbortController()
+    apiFetch<{data: {role: string} | null}>("/api/auth/me", {signal: request.signal})
+      .then(({data}) => { if (!request.signal.aborted) setUserRole(data?.role ?? null) })
+      .catch(() => {})
+    return () => request.abort()
   }, [])
 
   const registerEvent = useCallback(
@@ -102,8 +104,7 @@ export default function ProductoDetallePage() {
     }
 
     // Check if user is logged in before fetching to avoid 401 errors
-    const role = localStorage.getItem("userRole")
-    if (!role) {
+    if (!userRole) {
       setIsFavorited(false)
       return
     }
@@ -116,7 +117,9 @@ export default function ProductoDetallePage() {
         setIsFavorited(false)
       }
     }
-  }, [productoId])
+  }, [productoId, userRole])
+
+  useEffect(() => { void refreshFavorite() }, [refreshFavorite])
 
   useEffect(() => {
     if (!productoId) return
@@ -130,7 +133,6 @@ export default function ProductoDetallePage() {
         } else {
           setProducto(response.data)
           setError(null)
-          await refreshFavorite()
         }
       } catch (error) {
         const message = error instanceof Error ? error.message : "No pudimos cargar el producto"
@@ -142,7 +144,7 @@ export default function ProductoDetallePage() {
     }
 
     fetchProducto()
-  }, [productoId, refreshFavorite])
+  }, [productoId])
 
   useEffect(() => {
     if (typeof window !== "undefined" && productoId) {
@@ -406,20 +408,21 @@ export default function ProductoDetallePage() {
 
         <div className="product-studio grid items-start gap-6 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
           <div className="min-w-0 space-y-4">
-            {catalogFits.has(producto.sku ?? "") && <Link className="block rounded-full bg-primary px-5 py-3 text-center font-medium text-primary-foreground" href={`/?look=${producto.id}`}>Probar sobre la modelo 3D</Link>}
+            {availableCatalogFit(producto) && <Link className="block rounded-full bg-primary px-5 py-3 text-center font-medium text-primary-foreground" href={`/?look=${producto.id}`}>Probar sobre la modelo 3D</Link>}
             {producto.metadata?.wearable_id === "polo" && <LiveFitting key={producto.id} chart={producto.metadata?.shoulder_size_chart} label="Probar con la cámara" />}
             {modelUrl && <GarmentStage key={producto.id + modelUrl} src={modelUrl} name={producto.nombre}
               poster={producto.metadata?.image_url} onReady={userRole ? startSession : undefined} onClose={() => void endSession()} />}
             {modelUrl ? <details className="rounded-xl border p-4"><summary className="cursor-pointer font-medium">Fotografías de la prenda</summary>
-              <GarmentGallery key={producto.id} name={producto.nombre} cover={producto.metadata?.image_url} gallery={producto.metadata?.gallery} />
-            </details> : <GarmentGallery key={producto.id} name={producto.nombre} cover={producto.metadata?.image_url} gallery={producto.metadata?.gallery} />}
-            {!modelUrl && <p className="text-sm text-muted-foreground">Esta prenda está disponible en fotografía. <Link href="/productos/polo-rayas" className="underline underline-offset-4">Ver polo de rayas con probador de cámara</Link></p>}
+              <GarmentGallery key={producto.id} name={producto.nombre} cover={producto.metadata?.image_url || catalogFits.get(producto.sku ?? "")?.preview} gallery={producto.metadata?.gallery} />
+            </details> : <GarmentGallery key={producto.id} name={producto.nombre} cover={producto.metadata?.image_url || catalogFits.get(producto.sku ?? "")?.preview} gallery={producto.metadata?.gallery} />}
+            {!availableCatalogFit(producto) && <p className="text-sm text-muted-foreground">Modelo 3D no disponible para vestir al avatar.</p>}
           </div>
 
           <div>
             <div className="mb-6">
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <p className="text-muted-foreground">{producto.categorias?.nombre ?? "Sin categoría"}</p>
+                {isSeedProduct(producto.sku) && <Badge variant="secondary">Producto de demostración</Badge>}
                 {modelUrl && <Badge variant="secondary">Prenda 3D</Badge>}
               </div>
               <h1 className="font-serif text-5xl tracking-tight font-medium text-foreground mb-4">{producto.nombre}</h1>

@@ -15,7 +15,7 @@ export default function PoloPage() {
         <Link href="/?look=polo-rayas" className="block text-center underline">Ver sobre la modelo 3D</Link>
         <LiveFitting label="Probarme con la cámara"/>
       </section>
-      <section><p className="text-muted-foreground">Polos · Con probador virtual</p>
+      <section><p className="text-muted-foreground">Polos · Colección digital del estudio</p>
         <h1 className="mt-3 font-serif text-5xl">Polo de rayas</h1>
         <p className="mt-4 text-3xl font-semibold">{formatCurrency(studioCollection.find(item => item.id === "polo-rayas")!.price)}</p>
         <p className="mt-6">Prueba esta prenda con seguimiento corporal en vivo. Permite el acceso a la cámara y deja visibles los hombros y las caderas.</p>

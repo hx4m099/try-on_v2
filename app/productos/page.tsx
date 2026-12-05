@@ -1,6 +1,6 @@
 "use client"
 
-import { studioCollection, catalogFits, studioHref } from "@/lib/studio-collection"
+import { studioCollection, catalogFits, availableCatalogFit, isSeedProduct, studioHref } from "@/lib/studio-collection"
 import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useMemo, useState, type ChangeEvent } from "react"
@@ -118,7 +118,7 @@ export default function ProductosPage() {
         return {
           ...producto,
           nuevo: esNuevo(producto.created_at),
-          hasModel: Boolean(garmentModelUrl(producto.metadata?.model_url)),
+          hasModel: Boolean(availableCatalogFit(producto) || garmentModelUrl(producto.metadata?.model_url)),
         }
       })
 
@@ -200,7 +200,7 @@ export default function ProductosPage() {
            return selectedColors.includes(code)
         }))
 
-      const matchAr = !showModelsOnly || producto.metadata?.studio || catalogFits.has(producto.sku ?? "") || producto.metadata?.wearable_id === "polo"
+      const matchAr = !showModelsOnly || producto.metadata?.studio || availableCatalogFit(producto) || producto.metadata?.wearable_id === "polo"
 
       const price = producto.valor_unitario || 0
       const matchPrice = price >= priceRange[0] && price <= priceRange[1]
@@ -668,6 +668,8 @@ export default function ProductosPage() {
                         <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent opacity-60" />
 
                         <div className="absolute top-2 left-2 flex flex-col gap-1">
+                          {isSeedProduct(producto.sku) && <Badge variant="secondary" className="text-xs">Demostración</Badge>}
+                          {producto.metadata?.studio && <Badge variant="secondary" className="text-xs">Colección digital</Badge>}
                           {producto.destacado && (
                             <Badge className="bg-primary text-primary-foreground border-0 shadow-lg text-[10px] md:text-xs">
                               Destacado

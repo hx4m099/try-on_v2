@@ -69,7 +69,7 @@ export function Navbar() {
   }, [userEmail, userName, accounts])
 
   useEffect(() => {
-    const role = localStorage.getItem("userRole") as "cliente" | "admin" | null
+    const request = new AbortController()
     const storedName = localStorage.getItem("userName")
     
     try {
@@ -88,14 +88,14 @@ export function Navbar() {
       localStorage.removeItem("savedAccounts")
     }
 
-    setUserRole(role)
     if (storedName) {
       setUserName(storedName)
     }
 
     const fetchUser = async () => {
       try {
-        const response = await apiFetch<{ data: { display_name: string; email: string; role: "cliente" | "admin" } | null }>("/api/auth/me")
+        const response = await apiFetch<{ data: { display_name: string; email: string; role: "cliente" | "admin" } | null }>("/api/auth/me", {signal: request.signal})
+        if (request.signal.aborted) return
         if (response.data) {
           if (response.data.display_name) {
             setUserName(response.data.display_name)
@@ -105,30 +105,19 @@ export function Navbar() {
           setUserRole(response.data.role)
           localStorage.setItem("userRole", response.data.role)
         } else {
-          // Only clear if we don't have a role in localStorage to avoid flickering during switch
-          if (!localStorage.getItem("userRole")) {
-            localStorage.removeItem("userRole")
-            localStorage.removeItem("userName")
-            setUserRole(null)
-            setUserName(null)
-            setUserEmail(null)
-          }
-        }
-      } catch (error) {
-        // Silently fail if not authenticated
-        console.debug("User not authenticated", error)
-        // Only clear if we don't have a role in localStorage to avoid flickering during switch
-        if (!localStorage.getItem("userRole")) {
           localStorage.removeItem("userRole")
           localStorage.removeItem("userName")
           setUserRole(null)
           setUserName(null)
           setUserEmail(null)
         }
+      } catch {
+        if (!request.signal.aborted) setUserRole(null)
       }
     }
-    
-    fetchUser()
+
+    void fetchUser()
+    return () => request.abort()
   }, [pathname])
 
   const handleLogout = async () => {

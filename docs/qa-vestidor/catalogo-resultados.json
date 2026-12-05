@@ -1,0 +1,65 @@
+[
+  {
+    "test": "Filtro de catálogo con probador",
+    "ok": true,
+    "details": [
+      [
+        "http://localhost:3122/productos/estudio/vestido-vino",
+        "Colección digital\n3D\nVestidos\nVestido midi granate\n$ 219.900\nVer",
+        "/prendas/vestido-vino.webp"
+      ],
+      [
+        "http://localhost:3122/productos/estudio/vestido-jade",
+        "Colección digital\n3D\nVestidos\nVestido corto jade\n$ 179.900\nVer",
+        "/prendas/vestido-jade.webp"
+      ],
+      [
+        "http://localhost:3122/productos/polo-rayas",
+        "Colección digital\n3D\nPolos\nPolo de rayas\n$ 89.900\nVer",
+        "/prendas/polo-estudio.webp"
+      ],
+      [
+        "http://localhost:3122/productos/estudio/falda-plisada",
+        "Colección digital\n3D\nFaldas\nFalda plisada\n$ 129.900\nVer",
+        "/prendas/falda-plisada.webp"
+      ],
+      [
+        "http://localhost:3122/productos/estudio/capa-corta",
+        "Colección digital\n3D\nCapas\nCapa corta\n$ 169.900\nVer",
+        "/prendas/capa-corta.webp"
+      ],
+      [
+        "http://localhost:3122/productos/6820529e-b3b8-4cd0-b6de-c5b756bb41cc",
+        "Demostración\n3D\nHybrid Tech\nChaqueta Metro Shell\n$ 560.000\nVer",
+        "/prendas/look-metro.webp"
+      ],
+      [
+        "http://localhost:3122/productos/92bdd11c-332b-4247-9a7d-293447b3c698",
+        "Demostración\n3D\nResort\nGuayabera Lima\n$ 210.000\nVer",
+        "/prendas/look-lima.webp"
+      ]
+    ]
+  },
+  {
+    "test": "Entrada por ficha de inventario",
+    "ok": true,
+    "details": {
+      "orbit": {
+        "theta": 0,
+        "phi": 1.5009831567151233,
+        "radius": 3.651000681246114,
+        "toString": null
+      },
+      "fov": 30.000000000000004,
+      "aut": false,
+      "theta": 0,
+      "src": "/estudio/metro.gltf",
+      "anim": []
+    }
+  },
+  {
+    "test": "Enlace antiguo sin modelo",
+    "ok": true,
+    "details": "La prenda solicitada no está disponible para el avatar. Puedes elegir otra."
+  }
+]
