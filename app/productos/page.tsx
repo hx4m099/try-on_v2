@@ -53,12 +53,18 @@ export default function ProductosPage() {
   const [selectedCategories, setSelectedCategories] = useState<string[]>(["Todos"])
   const [selectedSizes, setSelectedSizes] = useState<string[]>([])
   const [selectedColors, setSelectedColors] = useState<string[]>([])
-  const [cameraOnly, setCameraOnly] = useState(false)
   const [hoveredCard, setHoveredCard] = useState<string | null>(null)
   const [productos, setProductos] = useState<Producto[]>(studioProducts)
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [loading, setLoading] = useState(true)
   const searchParams = useSearchParams()
+  const cameraOnly = searchParams.get("camara") === "1"
+  function setCameraOnly(enabled: boolean) {
+    const url = new URL(window.location.href)
+    if (enabled) url.searchParams.set("camara", "1")
+    else url.searchParams.delete("camara")
+    window.history.replaceState(null, "", url)
+  }
   const [showFilters, setShowFilters] = useState(true)
   const [sortBy, setSortBy] = useState("destacados")
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 0])
@@ -226,7 +232,7 @@ export default function ProductosPage() {
     <div className="min-h-screen bg-background">
 
       <main className="container mx-auto px-4 py-8">
-        <header className="catalog-masthead"><h1>Catálogo</h1><p>Explora las prendas por categoría, color y precio.</p></header>
+        <header className="catalog-masthead"><h1>{cameraOnly ? "Prendas con probador" : "Catálogo"}</h1><p>{cameraOnly ? "Selecciona una prenda y abre la cámara desde su ficha." : "Explora las prendas por categoría, color y precio."}</p></header>
         <div className="flex flex-col lg:flex-row">
           {/* Sidebar Filters - Desktop */}
           <aside 

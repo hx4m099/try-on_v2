@@ -4,22 +4,24 @@ import { ArrowUpRight, Camera } from "lucide-react"
 
 import { HomeCatalog } from "@/components/virtual-try-on/home-catalog"
 import { HomeInventory } from "@/components/virtual-try-on/home-inventory"
-import { LiveFitting } from "@/components/virtual-try-on/live-fitting"
+import { studioCollection } from "@/lib/studio-collection"
 
 export default function HomePage() {
   return (
     <main className="store-home">
       <section id="probador" className="fitting-hero" aria-labelledby="fitting-title">
-        <picture className="fitting-portrait">
-          <source media="(max-width: 680px)" srcSet="/catalogo/portada-movil.webp" />
-          <Image src="/catalogo/portada.webp" alt="Retrato editorial con un polo de rayas azul marino y blanco" width={1536} height={1024} loading="eager" fetchPriority="high" sizes="100vw" />
-        </picture>
+        <div className="collection-composition" aria-hidden="true">
+          {["vestido-vino", "capa-corta", "falda-plisada"].map(id => {
+            const item = studioCollection.find(product => product.id === id)
+            return item && <Image key={id} src={item.image} alt="" width={480} height={560} sizes="30vw" loading="eager" />
+          })}
+        </div>
         <div className="fitting-copy">
           <p className="fitting-label"><Camera size={16} aria-hidden /> Probador virtual</p>
           <h1 id="fitting-title">Pruébatelo.<br /><span>En directo.</span></h1>
-          <p className="fitting-intro">Mira cómo te queda el polo de rayas con la cámara de tu dispositivo.</p>
+          <p className="fitting-intro">Explora la colección. Elige una prenda con probador y mira cómo te queda con tu cámara.</p>
           <div className="fitting-actions">
-            <LiveFitting label="Abrir probador" />
+            <Link className="fitting-primary" href="/productos?camara=1">Elegir prenda</Link>
             <Link href="/productos">Ver catálogo <ArrowUpRight size={17} aria-hidden /></Link>
           </div>
         </div>

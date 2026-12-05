@@ -14,9 +14,6 @@ const collection = studioCollection.map(item => ({
   id: item.id, name: item.nombre, href: studioHref(item.id), image: item.image, price: item.price,
   detail: item.category + " · Colección digital", camera: hasCameraFitting(item.wearableId), illustration: false,
 }))
-const polo = collection.find(item => item.camera)!
-const studio = [polo, ...collection.filter(item => item.id !== polo.id)]
-
 export function HomeCatalog() {
   const { products, failed, retry } = useHomeInventory()
   const track = useRef<HTMLUListElement>(null)
@@ -30,7 +27,7 @@ export function HomeCatalog() {
       camera: hasCameraFitting(item.metadata?.wearable_id),
     }
   })
-  const cards = [...studio, ...inventory]
+  const cards = [...collection, ...inventory]
   const categories = new Map(products?.flatMap(item => item.categorias ? [[item.categorias.id, item.categorias.nombre] as const] : []))
 
   useEffect(() => {
