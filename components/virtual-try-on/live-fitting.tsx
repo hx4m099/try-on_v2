@@ -4,7 +4,7 @@ import { createElement, useEffect, useCallback, useState } from "react"
 import Script from "next/script"
 import { Camera } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 
 export function LiveFitting({ label = "Probar polo de rayas", chart }: { label?: string; chart?: {size:string; min_cm:number; max_cm:number}[] } = {}) {
   const [open,setOpen]=useState(false), [running,setRunning]=useState(false)
@@ -31,7 +31,7 @@ export function LiveFitting({ label = "Probar polo de rayas", chart }: { label?:
   }, [])
   const [engine,setEngine]=useState<typeof import("./wearable-renderer")>()
   useEffect(()=>{
-    if(open)import("./wearable-renderer").then(setEngine).catch(()=>setMessage("No se pudo cargar el motor 3D."))
+    if(open)import("./wearable-renderer").then(setEngine).catch(()=>setMessage("No se pudo iniciar el probador."))
   },[open])
   return <Dialog open={open} onOpenChange={value=>{setOpen(value);setRunning(value);setMessage("Preparando la cámara…")}}>
     <DialogTrigger asChild><Button className="w-full"><Camera/> {label}</Button></DialogTrigger>
@@ -40,7 +40,7 @@ export function LiveFitting({ label = "Probar polo de rayas", chart }: { label?:
       {devices.length>1 && <label className="grid gap-1">Cámara<select className="rounded-md border bg-background p-2" value={device || activeDevice} onChange={event=>{setMessage("Cambiando de cámara…");setDevice(event.target.value)}}>
         {devices.map((d,index)=><option key={d.id} value={d.id}>{d.label || `Cámara ${index+1}`}</option>)}
       </select></label>}
-      <p className="text-sm text-muted-foreground">Modelo 3D aproximado con seguimiento corporal. El vídeo se procesa en tu dispositivo.</p>
+      <DialogDescription>Encuadra los hombros y la cintura. El ajuste es aproximado y el vídeo se procesa en tu dispositivo.</DialogDescription>
       {running && engine && <div ref={listen}><Script type="module" src="/probador/camera.mjs" onError={()=>setMessage("No se pudo cargar el probador. Comprueba tu conexión.")}/>
         {createElement("live-garment",{key:device,"data-device":device,ref:(node: HTMLElement & {createRenderer?: (canvas: HTMLCanvasElement)=>unknown} | null)=>{if(node)node.createRenderer=canvas=>new engine.WearableRenderer(canvas)}, "data-style":"polo","data-color":""})}</div>}
       {running && message==="Seguimiento activo" && <p className="text-sm">{width ? `Ancho estimado entre hombros: ${width} cm. ${sizes.length===1 ? "Talla orientativa según la tabla: "+sizes[0].size : "Sin equivalencia de talla confirmada para esta prenda."}` : "Mira de frente y mantén los hombros visibles para estimar su ancho."}</p>}

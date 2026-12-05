@@ -1,18 +1,16 @@
 "use client"
 
-import { studioCollection, catalogFits, availableCatalogFit, isSeedProduct, studioHref } from "@/lib/studio-collection"
+import { studioCollection, catalogPreviews, hasCameraFitting, isSeedProduct, studioHref } from "@/lib/studio-collection"
 import Image from "next/image"
 import Link from "next/link"
-import { useEffect, useMemo, useState, type ChangeEvent } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { ChevronDown, Loader2, Plus, Search, Sparkles, Star, TrendingUp, SlidersHorizontal, ArrowUpDown } from "lucide-react"
+import { Camera, ChevronDown, Loader2, SlidersHorizontal } from "lucide-react"
 
 import { apiFetch } from "@/lib/api-client"
 import { catalogImage } from "@/lib/catalog-image"
-import { garmentModelUrl } from "@/lib/garment-model"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
@@ -39,7 +37,6 @@ type Producto = {
   sku: string | null
   created_at?: string
   nuevo?: boolean
-  hasModel?: boolean
   colores?: string[]
   tallas?: string[]
 }
@@ -47,8 +44,8 @@ type Producto = {
 const studioProducts: Producto[] = studioCollection.map(item => ({
   id: item.id, sku: null, nombre: item.nombre, descripcion: null, categoria_id: null,
   categorias: { id: item.category, nombre: item.category }, valor_unitario: item.price,
-  metadata: { studio: true, image_url: item.image, wearable_id: item.id === "polo-rayas" ? "polo" : undefined },
-  destacado: false, estado: "catalogo", hasModel: true, colores: [item.color],
+  metadata: { studio: true, image_url: item.image, wearable_id: item.wearableId },
+  destacado: false, estado: "catalogo", colores: [item.color],
 }))
 
 export default function ProductosPage() {
@@ -56,7 +53,7 @@ export default function ProductosPage() {
   const [selectedCategories, setSelectedCategories] = useState<string[]>(["Todos"])
   const [selectedSizes, setSelectedSizes] = useState<string[]>([])
   const [selectedColors, setSelectedColors] = useState<string[]>([])
-  const [showModelsOnly, setShowModelsOnly] = useState(false)
+  const [cameraOnly, setCameraOnly] = useState(false)
   const [hoveredCard, setHoveredCard] = useState<string | null>(null)
   const [productos, setProductos] = useState<Producto[]>(studioProducts)
   const [categorias, setCategorias] = useState<Categoria[]>([])
@@ -118,7 +115,6 @@ export default function ProductosPage() {
         return {
           ...producto,
           nuevo: esNuevo(producto.created_at),
-          hasModel: Boolean(availableCatalogFit(producto) || garmentModelUrl(producto.metadata?.model_url)),
         }
       })
 
@@ -135,20 +131,6 @@ export default function ProductosPage() {
   useEffect(() => { void fetchData() }, [])
 
   const categoriasFiltro = useMemo(() => ["Todos", ...new Set([...categorias.map(c => c.nombre), ...studioCollection.map(item => item.category)])], [categorias])
-  const MAX_VISIBLE_CATEGORIES = 5
-  const categoriasVisibles = useMemo(
-    () => categoriasFiltro.slice(0, MAX_VISIBLE_CATEGORIES),
-    [categoriasFiltro]
-  )
-  const categoriasOcultas = useMemo(
-    () => categoriasFiltro.slice(MAX_VISIBLE_CATEGORIES),
-    [categoriasFiltro]
-  )
-  const categoriaOcultaSeleccionada = useMemo(
-    () => categoriasOcultas.some(c => selectedCategories.includes(c)),
-    [categoriasOcultas, selectedCategories]
-  )
-
   const availableSizes = useMemo(() => {
     const sizes = new Set<string>()
     productos.forEach(p => {
@@ -200,7 +182,7 @@ export default function ProductosPage() {
            return selectedColors.includes(code)
         }))
 
-      const matchAr = !showModelsOnly || producto.metadata?.studio || availableCatalogFit(producto) || producto.metadata?.wearable_id === "polo"
+      const matchAr = !cameraOnly || hasCameraFitting(producto.metadata?.wearable_id)
 
       const price = producto.valor_unitario || 0
       const matchPrice = price >= priceRange[0] && price <= priceRange[1]
@@ -212,7 +194,7 @@ export default function ProductosPage() {
         categoria.toLowerCase().includes(query)
       return matchCategoria && matchSearch && matchSize && matchColor && matchAr && matchPrice
     })
-  }, [productos, selectedCategories, searchParams, selectedSizes, selectedColors, showModelsOnly, priceRange])
+  }, [productos, selectedCategories, searchParams, selectedSizes, selectedColors, cameraOnly, priceRange])
 
   const productoDestacado = productosFiltrados.find((p) => p.destacado) ?? null
   const productosRegulares = productoDestacado
@@ -266,16 +248,16 @@ export default function ProductosPage() {
                       <div 
                         className={cn(
                           "flex items-center space-x-2 p-2 rounded-md transition-colors cursor-pointer group",
-                          showModelsOnly ? "bg-black" : "hover:bg-black"
+                          cameraOnly ? "bg-black" : "hover:bg-black"
                         )}
                       >
                         <Checkbox 
                           id="ar-filter" 
-                          checked={showModelsOnly}
-                          onCheckedChange={(checked) => setShowModelsOnly(checked as boolean)}
+                          checked={cameraOnly}
+                          onCheckedChange={(checked) => setCameraOnly(checked as boolean)}
                           className={cn(
                             "border-primary",
-                            showModelsOnly
+                            cameraOnly
                               ? "border-white data-[state=checked]:bg-white data-[state=checked]:text-black" 
                               : "group-hover:border-white"
                           )}
@@ -284,7 +266,7 @@ export default function ProductosPage() {
                           htmlFor="ar-filter" 
                           className={cn(
                             "text-sm font-medium leading-none cursor-pointer w-full",
-                            showModelsOnly ? "text-white" : "group-hover:text-white"
+                            cameraOnly ? "text-white" : "group-hover:text-white"
                           )}
                         >
                           Con probador virtual
@@ -474,16 +456,16 @@ export default function ProductosPage() {
                               <div 
                                 className={cn(
                                   "flex items-center space-x-2 p-2 rounded-md transition-colors cursor-pointer group",
-                                  showModelsOnly ? "bg-black" : "hover:bg-black"
+                                  cameraOnly ? "bg-black" : "hover:bg-black"
                                 )}
                               >
                                 <Checkbox 
                                   id="mobile-ar-filter" 
-                                  checked={showModelsOnly}
-                                  onCheckedChange={(checked) => setShowModelsOnly(checked as boolean)}
+                                  checked={cameraOnly}
+                                  onCheckedChange={(checked) => setCameraOnly(checked as boolean)}
                                   className={cn(
                                     "border-primary",
-                                    showModelsOnly
+                                    cameraOnly
                                       ? "border-white data-[state=checked]:bg-white data-[state=checked]:text-black" 
                                       : "group-hover:border-white"
                                   )}
@@ -492,7 +474,7 @@ export default function ProductosPage() {
                                   htmlFor="mobile-ar-filter" 
                                   className={cn(
                                     "text-sm font-medium leading-none cursor-pointer w-full",
-                                    showModelsOnly ? "text-white" : "group-hover:text-white"
+                                    cameraOnly ? "text-white" : "group-hover:text-white"
                                   )}
                                 >
                                   Con probador virtual
@@ -659,13 +641,13 @@ export default function ProductosPage() {
                     >
                       <div className="relative overflow-hidden bg-accent aspect-[4/5]">
                         <Image
-                          src={catalogImage(producto.nombre, producto.metadata?.image_url || catalogFits.get(producto.sku ?? "")?.preview)}
-                          alt={producto.metadata?.image_url || catalogFits.has(producto.sku ?? "") ? producto.nombre : "Ilustración orientativa de la categoría"}
+                          src={catalogImage(producto.nombre, producto.metadata?.image_url || catalogPreviews.get(producto.sku ?? ""))}
+                          alt={producto.metadata?.image_url || catalogPreviews.has(producto.sku ?? "") ? producto.nombre : "Ilustración orientativa de la categoría"}
                           fill
-                          className="object-cover transition-transform duration-700 group-hover:scale-110"
+                          className="object-contain p-3 transition-transform duration-300 motion-safe:group-hover:scale-[1.035]"
                         />
                         
-                        <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent opacity-60" />
+
 
                         <div className="absolute top-2 left-2 flex flex-col gap-1">
                           {isSeedProduct(producto.sku) && <Badge variant="secondary" className="text-xs">Demostración</Badge>}
@@ -680,9 +662,9 @@ export default function ProductosPage() {
                               Nuevo
                             </Badge>
                           )}
-                          {producto.hasModel && (
-                            <Badge className="border-emerald-500/30 bg-emerald-500/15 text-emerald-500 shadow-lg text-[10px] md:text-xs">
-                              <Sparkles className="mr-1 h-3 w-3" /> 3D
+                          {hasCameraFitting(producto.metadata?.wearable_id) && (
+                            <Badge className="border-transparent bg-foreground text-background text-[10px] md:text-xs">
+                              <Camera className="mr-1 h-3 w-3" /> Con cámara
                             </Badge>
                           )}
                         </div>
@@ -720,9 +702,9 @@ export default function ProductosPage() {
                           <span className="font-display text-lg font-bold text-foreground">
                             {formatCurrency(producto.valor_unitario)}
                           </span>
-                          <Button size="sm" className="h-8 rounded-full px-4 text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                          <span className="text-sm text-muted-foreground">
                             Ver
-                          </Button>
+                          </span>
                         </div>
                       </div>
                     </div>

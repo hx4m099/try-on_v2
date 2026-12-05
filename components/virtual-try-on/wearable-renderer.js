@@ -72,7 +72,7 @@ export class WearableRenderer {
   clear(){this.renderer.clear();this.filtered=null;this.distance=null}
   draw(points,world,style,color,width,height){
     this.select(style,color)
-    if(!this.root){this.clear();return this.error?'No se pudo cargar la prenda 3D.':'Cargando prenda 3D…'}
+    if(!this.root){this.clear();return this.error?'No se pudo cargar la prenda.':'Cargando prenda…'}
     if(this.renderer.domElement.width!==width || this.renderer.domElement.height!==height){
       this.renderer.setSize(width,height,false);this.camera.aspect=width/height;this.camera.updateProjectionMatrix()
     }

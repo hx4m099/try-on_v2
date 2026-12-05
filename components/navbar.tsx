@@ -225,11 +225,12 @@ export function Navbar() {
             : "bg-card border-b border-border"
         )}
       >
-      <div className="container mx-auto px-4 py-2">
+      <div className="mx-auto max-w-[1440px] px-5 py-2 sm:px-8">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link href={userRole === "admin" ? "/dashboard" : "/"} className="flex items-center" prefetch={true}>
+          <Link href={userRole === "admin" ? "/dashboard" : "/"} className="flex items-center gap-2" aria-label="TRYON WEB" prefetch={true}>
             <Image src="/logo.png" alt="TryOnWeb Logo" width={50} height={32} className="object-contain h-8 w-auto" priority />
+            <span className="text-sm font-bold tracking-tight">TRYON WEB</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -385,7 +386,7 @@ export function Navbar() {
 
             {!userRole && (
               <Link href="/login" prefetch={true}>
-                <Button className="bg-primary text-primary-foreground hover:bg-primary/90">Acceder</Button>
+                <Button className="rounded-full bg-primary px-5 text-primary-foreground hover:bg-primary/90">Acceder</Button>
               </Link>
             )}
 

@@ -26,7 +26,7 @@ export function LensCard({ form, onChange }: LensCardProps) {
           </div>
           <div>
             <CardTitle>Integración Lens Studio</CardTitle>
-            <CardDescription>Configura la conexión con tus lentes y modelos 3D</CardDescription>
+            <CardDescription>Administra las preferencias de los lentes</CardDescription>
           </div>
         </div>
       </CardHeader>

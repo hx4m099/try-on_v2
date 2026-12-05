@@ -232,7 +232,6 @@ export default function InventarioPage() {
       descripcion: producto.descripcion ?? "",
       estado: producto.estado ?? "disponible",
       destacado: Boolean(producto.destacado),
-      modelUrl: typeof producto.metadata?.model_url === "string" ? producto.metadata.model_url : "",
       imageUrl: typeof metadataImageUrl === "string" ? metadataImageUrl : "",
       lensId: productLensId,
       stockInicial: "0",

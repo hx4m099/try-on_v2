@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { garmentModelUrl } from "@/lib/garment-model"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
@@ -365,11 +364,6 @@ export function ProductDialog({
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="product-glb">Modelo de la prenda (.glb)</Label>
-            <Input id="product-glb" value={productForm.modelUrl} onChange={handleInputChange("modelUrl")} placeholder="https://…/prenda.glb" />
-            {productForm.modelUrl.trim() && !garmentModelUrl(productForm.modelUrl) && <p role="alert" className="text-sm text-destructive">Usa una URL HTTPS o una ruta local que termine en .glb.</p>}
-          </div>
           {!isEditing && (
             <div className="grid gap-4 bg-muted/30 p-4 rounded-lg border border-border/50">
               <div className="flex items-center justify-between">
@@ -450,7 +444,7 @@ export function ProductDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>
-          <Button onClick={onSubmit} disabled={saving || Boolean(productForm.modelUrl.trim() && !garmentModelUrl(productForm.modelUrl))}>
+          <Button onClick={onSubmit} disabled={saving}>
             {saving ? "Guardando..." : isEditing ? "Actualizar" : "Crear"}
           </Button>
         </DialogFooter>

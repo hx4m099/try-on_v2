@@ -1,10 +1,10 @@
 "use client"
 
-import { availableCatalogFit, catalogFits, isSeedProduct } from "@/lib/studio-collection"
+import { catalogPreviews, hasCameraFitting, isSeedProduct } from "@/lib/studio-collection"
 import { GarmentGallery } from "@/components/virtual-try-on/garment-gallery"
 import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { useParams, useRouter } from "next/navigation"
+import { useParams } from "next/navigation"
 import { ArrowLeft, Edit, Heart, Loader2, Share2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -14,10 +14,7 @@ import { apiFetch } from "@/lib/api-client"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
 import { LiveFitting } from "@/components/virtual-try-on/live-fitting"
-import { GarmentStage } from "@/components/virtual-try-on/garment-stage"
-import { garmentModelUrl } from "@/lib/garment-model"
 import { formatCurrency } from "@/components/virtual-try-on/types"
-import { GeminiTryOnDialog } from "@/components/virtual-try-on/gemini-try-on-dialog"
 
 type InventarioItem = {
   id: string
@@ -51,7 +48,6 @@ function Detalle({ label, value }: { label: string; value: string }) {
 
 export default function ProductoDetallePage() {
   const params = useParams<{ id: string }>()
-  const router = useRouter()
   const [userRole, setUserRole] = useState<string | null>(null)
   const [producto, setProducto] = useState<ProductoDetalle | null>(null)
   const [selectedColor, setSelectedColor] = useState<string | null>(null)
@@ -64,12 +60,6 @@ export default function ProductoDetallePage() {
   const [shareUrl, setShareUrl] = useState("")
   const viewLoggedRef = useRef(false)
   const { toast } = useToast()
-
-  // Try-On Session State
-  const sessionGeneration = useRef(0)
-  const sessionIdRef = useRef<string | null>(null)
-  const itemIdRef = useRef<string | null>(null)
-  const sessionStartTimeRef = useRef<number | null>(null)
 
   const productoId = params?.id
 
@@ -265,108 +255,6 @@ export default function ProductoDetallePage() {
     }
   }
 
-  const modelUrl = garmentModelUrl(producto?.metadata?.model_url)
-
-  const startSession = async () => {
-    if (!productoId) return
-
-    const generation = ++sessionGeneration.current
-    try {
-      const response = await apiFetch<{ sessionId: string; itemId: string }>("/api/tryon-sessions", {
-        method: "POST",
-        body: JSON.stringify({
-          productId: productoId,
-          device: typeof navigator !== "undefined" ? navigator.userAgent : "unknown",
-          platform: "web",
-          origin: "product-detail-3d",
-        }),
-      })
-
-      if (response.sessionId && response.itemId) {
-        if (generation !== sessionGeneration.current) {
-          await apiFetch(`/api/tryon-sessions/${response.sessionId}`, {
-            method: "PATCH",
-            body: JSON.stringify({
-              endedAt: new Date().toISOString(),
-              lastItem: { itemId: response.itemId, status: "parcial" },
-            }),
-          })
-          return
-        }
-        sessionIdRef.current = response.sessionId
-        itemIdRef.current = response.itemId
-        sessionStartTimeRef.current = Date.now()
-      }
-    } catch (error) {
-      console.error("Failed to start try-on session", error)
-      if (error instanceof Error && (error.message === "No autorizado" || error.message.includes("401"))) {
-        toast({
-          title: "Sesión expirada",
-          description: "Por favor inicia sesión nuevamente.",
-        })
-        // Clear invalid state
-        localStorage.removeItem("userRole")
-        router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`)
-      }
-    }
-  }
-
-  const endSession = async (status: "exito" | "parcial" = "exito") => {
-    sessionGeneration.current++
-    const sessionId = sessionIdRef.current
-    const itemId = itemIdRef.current
-    if (!sessionId) return
-
-    const duration = sessionStartTimeRef.current ? (Date.now() - sessionStartTimeRef.current) / 1000 : 0
-
-    sessionIdRef.current = null
-    itemIdRef.current = null
-    sessionStartTimeRef.current = null
-    try {
-      await apiFetch(`/api/tryon-sessions/${sessionId}`, {
-        method: "PATCH",
-        body: JSON.stringify({
-          endedAt: new Date().toISOString(),
-          lastItem: itemId
-            ? {
-                itemId,
-                status,
-                durationSeconds: duration,
-              }
-            : undefined,
-        }),
-      })
-    } catch (error) {
-      console.error("Failed to end try-on session", error)
-    }
-  }
-
-  // End session on unmount if active
-  useEffect(() => {
-    return () => {
-      sessionGeneration.current++
-      if (sessionIdRef.current) {
-        // We can't await in cleanup, but we can trigger the call
-        const sessionId = sessionIdRef.current
-        const itemId = itemIdRef.current
-        const startTime = sessionStartTimeRef.current
-        const duration = startTime ? (Date.now() - startTime) / 1000 : 0
-        
-        // Use beacon or fetch with keepalive if possible, but simple fetch is better than nothing
-        // Note: apiFetch might not work if component unmounts quickly, but let's try
-        fetch(`/api/tryon-sessions/${sessionId}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                endedAt: new Date().toISOString(),
-                lastItem: itemId ? { itemId, status: "parcial", durationSeconds: duration } : undefined
-            }),
-            keepalive: true
-        }).catch(e => console.error("Cleanup session end failed", e))
-      }
-    }
-  }, [])
-
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
@@ -408,14 +296,9 @@ export default function ProductoDetallePage() {
 
         <div className="product-studio grid items-start gap-6 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
           <div className="min-w-0 space-y-4">
-            {availableCatalogFit(producto) && <Link className="block rounded-full bg-primary px-5 py-3 text-center font-medium text-primary-foreground" href={`/?look=${producto.id}`}>Probar sobre la modelo 3D</Link>}
-            {producto.metadata?.wearable_id === "polo" && <LiveFitting key={producto.id} chart={producto.metadata?.shoulder_size_chart} label="Probar con la cámara" />}
-            {modelUrl && <GarmentStage key={producto.id + modelUrl} src={modelUrl} name={producto.nombre}
-              poster={producto.metadata?.image_url} onReady={userRole ? startSession : undefined} onClose={() => void endSession()} />}
-            {modelUrl ? <details className="rounded-xl border p-4"><summary className="cursor-pointer font-medium">Fotografías de la prenda</summary>
-              <GarmentGallery key={producto.id} name={producto.nombre} cover={producto.metadata?.image_url || catalogFits.get(producto.sku ?? "")?.preview} gallery={producto.metadata?.gallery} />
-            </details> : <GarmentGallery key={producto.id} name={producto.nombre} cover={producto.metadata?.image_url || catalogFits.get(producto.sku ?? "")?.preview} gallery={producto.metadata?.gallery} />}
-            {!availableCatalogFit(producto) && <p className="text-sm text-muted-foreground">Modelo 3D no disponible para vestir al avatar.</p>}
+            <GarmentGallery key={producto.id} name={producto.nombre}
+              cover={producto.metadata?.image_url || catalogPreviews.get(producto.sku ?? "")} gallery={producto.metadata?.gallery} />
+            {hasCameraFitting(producto.metadata?.wearable_id) && <LiveFitting chart={producto.metadata?.shoulder_size_chart} label="Probar con la cámara" />}
           </div>
 
           <div>
@@ -423,23 +306,12 @@ export default function ProductoDetallePage() {
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <p className="text-muted-foreground">{producto.categorias?.nombre ?? "Sin categoría"}</p>
                 {isSeedProduct(producto.sku) && <Badge variant="secondary">Producto de demostración</Badge>}
-                {modelUrl && <Badge variant="secondary">Prenda 3D</Badge>}
               </div>
-              <h1 className="font-serif text-5xl tracking-tight font-medium text-foreground mb-4">{producto.nombre}</h1>
+              <h1 className="font-display text-5xl tracking-tight font-semibold text-foreground mb-4">{producto.nombre}</h1>
               <p className="text-3xl font-bold text-foreground mb-6">{formatCurrency(producto.valor_unitario)}</p>
             </div>
 
             <div className="space-y-3 mb-8">
-              <div>
-                <div className="w-full">
-                  {producto.metadata?.image_url ? <GeminiTryOnDialog
-                    productImage={producto.metadata.image_url}
-                    productName={producto.nombre}
-                    className="w-full shadow-sm"
-                  /> : <Button disabled className="w-full">Sin foto para IA</Button>}
-                </div>
-              </div>
-
               <div className="flex items-center justify-between gap-1 p-1 bg-muted/40 rounded-lg border border-border/50">
                 <Button
                   type="button"
