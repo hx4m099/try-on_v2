@@ -7,9 +7,12 @@ import { useReducedMotion } from "./use-reduced-motion"
 type Props = { image: string; alt: string; frames: string[]; priority?: boolean; progress?: MotionValue<number> }
 
 const frameSizes = "(max-width: 700px) 94vw, 48vw"
+function compactFrame(src: string) {
+  return src.replace(/\/([^/]+)$/, "/compact/$1")
+}
+
 function frameSources(src: string) {
-  const compact = src.replace(/\/([^/]+)$/, "/compact/$1")
-  return compact + " 640w, " + src + " 1600w"
+  return compactFrame(src) + " 640w, " + src + " 1600w"
 }
 
 export function Product360({ image, alt, frames, priority = false, progress }: Props) {
@@ -37,7 +40,7 @@ export function Product360({ image, alt, frames, priority = false, progress }: P
       const next = (index + 1) % count
       const img = new Image()
       img.sizes = frameSizes
-      img.srcset = frameSources(frames[next])
+      img.srcset = window.matchMedia("(max-width: 700px)").matches ? compactFrame(frames[next]) : frameSources(frames[next])
       img.src = frames[next]
       try {
         await img.decode()
@@ -75,7 +78,8 @@ export function Product360({ image, alt, frames, priority = false, progress }: P
       }
     }}
     onLostPointerCapture={() => { drag.current = null; setHeld(false) }}>
-    <picture><img src={interactive ? frames[index] : image} alt={alt} width={1600} height={1920} sizes={frameSizes} srcSet={frameSources(interactive ? frames[index] : image)}
+    <picture><source media="(max-width: 700px)" srcSet={compactFrame(interactive ? frames[index] : image)}/>
+      <img src={interactive ? frames[index] : image} alt={alt} width={1600} height={1920} sizes={frameSizes} srcSet={frameSources(interactive ? frames[index] : image)}
       loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"}
       draggable={false} onError={() => setFailed(true)} /></picture>
   </div>
