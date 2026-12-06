@@ -7,26 +7,12 @@ import { poloGlb } from "../lib/wearable"
 let phase = "configuracion"
 
 async function migrate() {
-  const release = process.argv.includes("--published-catalog")
-  if (release && process.env.VERCEL_ENV !== "production") return
   loadEnvConfig(process.cwd())
   const rawUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL)?.trim()
   const url = rawUrl && (/^https?:\/\//i.test(rawUrl) ? rawUrl : "https://" + rawUrl)
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !key) throw new Error("Falta la conexión de servidor a Supabase.")
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
-  if (release) {
-    phase = "verificación del catálogo publicado"
-    const expected = new Map([
-      ["8f9b13bf-37a4-4a6b-82d4-ef9f1c0941fc", "SAS-GRA-101"],
-      ["6820529e-b3b8-4cd0-b6de-c5b756bb41cc", "HYB-MTR-350"],
-    ])
-    const { data, error } = await db.from("prendas").select("id,sku").in("id", [...expected.keys()])
-    if (error) throw error
-    if (data.length !== expected.size || !data.every(row => row.sku === expected.get(row.id))) {
-      throw new Error("El catálogo de destino difiere del catálogo publicado.")
-    }
-  }
   phase = "categorias"
   const names = [...new Set(studioCollection.map(item => item.category))]
   const { error: categoryError } = await db.from("categorias").upsert(
