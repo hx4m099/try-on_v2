@@ -298,7 +298,7 @@ export default function ProductoDetallePage() {
 
         <div className="product-studio grid items-start gap-6 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
           <div className="min-w-0 space-y-4">
-            <GarmentGallery model={wearableUrl(producto.metadata)} key={producto.id} name={producto.nombre}
+            <GarmentGallery sku={producto.sku} model={wearableUrl(producto.metadata)} key={producto.id} name={producto.nombre}
               gallery={catalogPhotos(producto.sku, producto.metadata)} />
             {wearableUrl(producto.metadata) && <LiveFitting src={wearableUrl(producto.metadata)!} name={producto.nombre} chart={producto.metadata?.shoulder_size_chart} label="Probar con la cámara" />}
           </div>

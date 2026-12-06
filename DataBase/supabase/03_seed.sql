@@ -21,8 +21,7 @@ ON CONFLICT (nombre) DO NOTHING;
 INSERT INTO public.categorias (id, nombre, descripcion)
 VALUES
     (gen_random_uuid(), 'Accesorios', 'Gafas, relojes y complementos'),
-    (gen_random_uuid(), 'Exterior', 'Chaquetas y prendas de abrigo'),
-    (gen_random_uuid(), 'Calzado', 'Zapatillas y botas para probador virtual')
+    (gen_random_uuid(), 'Exterior', 'Chaquetas y prendas de abrigo')
 ON CONFLICT (nombre) DO NOTHING;
 
 -- Prenda de ejemplo (Gafas AR)

@@ -28,7 +28,7 @@ async function testImageGen() {
   // Actually, let's try the specific one from the list
   const imageModel = genAI.getGenerativeModel({ model: "gemini-2.0-flash-exp" }); 
   
-  const prompt = "Generate an image of a futuristic fashion sneaker in neon blue and silver colors. Photorealistic.";
+  const prompt = "Generate an image of a linen shirt in natural ivory. Photorealistic.";
 
   try {
     console.log("Attempting to generate image with gemini-2.0-flash-exp...");

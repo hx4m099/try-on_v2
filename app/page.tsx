@@ -1,3 +1,4 @@
+import { FeaturedLook } from "@/components/storefront/featured-look"
 import Link from "next/link"
 import { Hero } from "@/components/storefront/hero"
 import { CameraGuide } from "@/components/storefront/camera-guide"
@@ -10,6 +11,7 @@ export default function HomePage() {
     <main className="store-home">
       <Hero />
       <HomeInventory><HomeCatalog /></HomeInventory>
+      <FeaturedLook />
       <CameraGuide />
 
       <footer className="store-footer">

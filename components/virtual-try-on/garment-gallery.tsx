@@ -1,5 +1,7 @@
 "use client"
 
+import media from "@/lib/product-media.json"
+import { Product360 } from "@/components/storefront/product-360"
 import dynamic from "next/dynamic"
 import Image from "next/image"
 import { useState } from "react"
@@ -9,7 +11,9 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 
 const OrbitGarment = dynamic(() => import("@/components/storefront/orbit-garment"), { ssr: false })
 
-export function GarmentGallery({ name, cover, gallery, model }: { name: string; cover?: string; gallery?: unknown; model?: string | null }) {
+export function GarmentGallery({ name, cover, gallery, model, sku }: { name: string; cover?: string; gallery?: unknown; model?: string | null; sku?: string | null }) {
+  const code = sku?.replace(/^STUDIO-/, "")
+  const turn = code === "polo-rayas" ? media.hero : code === "vestido-vino" ? media.featured : null
   const photos = [...new Set([cover, ...(Array.isArray(gallery) ? gallery : [])]
     .filter((url): url is string => typeof url === "string" && /^(https?:\/\/|\/[^/])/.test(url)))]
   const [selected, setSelected] = useState(0)
@@ -32,8 +36,9 @@ export function GarmentGallery({ name, cover, gallery, model }: { name: string; 
           </Dialog>
         </>
       </div>}
-      {!photo && !model && <p className="py-4 text-sm text-muted-foreground">Esta prenda aún no tiene fotografía de estudio.</p>}
-      {model && <Dialog><DialogTrigger asChild><Button variant="outline">Ver prenda en 360°</Button></DialogTrigger>
+      {turn && <figure><div className="detail-turn"><Product360 {...turn}/></div><figcaption className="mt-2 text-sm text-muted-foreground">Vista 360° · Arrastra para girar.</figcaption></figure>}
+      {!turn && !photo && !model && <p className="py-4 text-sm text-muted-foreground">Esta prenda aún no tiene fotografía de estudio.</p>}
+      {!turn && model && <Dialog><DialogTrigger asChild><Button variant="outline">Ver prenda en 360°</Button></DialogTrigger>
         <DialogContent><DialogTitle>{name} · Vista 360°</DialogTitle><OrbitGarment src={model}/></DialogContent></Dialog>}
       {available.length > 1 && <div aria-label="Vistas de la prenda" className="mt-3 flex flex-wrap gap-2">
         {available.map((url, index) => <button key={url} type="button" aria-label={`Ver fotografía ${index + 1}`} aria-pressed={url === photo} onClick={() => setSelected(index)}

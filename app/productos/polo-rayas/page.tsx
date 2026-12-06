@@ -14,7 +14,7 @@ export default async function PoloPage() {
     <Link href="/productos" className="underline underline-offset-4">← Volver al catálogo</Link>
     <div className="mt-8 grid gap-8 lg:grid-cols-2">
       <section aria-label="Imagen y probador de la prenda" className="space-y-4">
-        <GarmentGallery name="Polo de rayas" gallery={catalogPhotos("polo-rayas")} />
+        <GarmentGallery sku="polo-rayas" name="Polo de rayas" gallery={catalogPhotos("polo-rayas")} />
         <LiveFitting label="Probarme con la cámara"/>
       </section>
       <section><p className="text-muted-foreground">Polos · Colección digital del estudio</p>

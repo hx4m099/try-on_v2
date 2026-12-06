@@ -25,6 +25,7 @@ export default function OrbitGarment({ src }) {
     const key = new T.DirectionalLight(0xfff6e8, 2)
     key.position.set(2, 3, 4); scene.add(key)
     let disposed = false
+    let stop = () => {}
     function release(root) {
       root.traverse(mesh => {
         if (!mesh.isMesh) return
@@ -53,10 +54,24 @@ export default function OrbitGarment({ src }) {
         const delta = camera.position.clone().sub(controls.target).applyAxisAngle(new T.Vector3(0,1,0), Math.PI / 4)
         camera.position.copy(controls.target).add(delta); controls.update()
       }
+      controls.autoRotateSpeed = .7
+      const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
+      const animate = () => {
+        controls.autoRotate = !motion.matches && !document.hidden
+        renderer.setAnimationLoop(controls.autoRotate ? () => controls.update() : null)
+      }
+      animate()
+      motion.addEventListener("change", animate)
+      document.addEventListener("visibilitychange", animate)
+      stop = () => {
+        motion.removeEventListener("change", animate)
+        document.removeEventListener("visibilitychange", animate)
+        renderer.setAnimationLoop(null)
+      }
       controls.update(); draw(); setStatus("")
     }, undefined, () => { if (!disposed) setStatus("No se pudo cargar la vista 360°.") })
-    return () => { disposed = true; orbit.current = null; observer.disconnect(); controls.dispose(); release(scene); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove() }
+    return () => { disposed = true; stop(); orbit.current = null; observer.disconnect(); controls.dispose(); release(scene); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove() }
   }, [src])
-  return <><div ref={host} className="h-[55svh] overflow-hidden rounded-xl bg-muted" aria-label="Vista de la prenda. Arrastra para girar."/>
-    {status ? <p role="status">{status}</p> : <button className="rounded-full border p-2" onClick={() => orbit.current?.()}>Girar 45°</button>}</>
+  return <><div tabIndex={0} onKeyDown={e => { if(e.key === "ArrowRight") { e.preventDefault(); orbit.current?.() } }} ref={host} className="h-[55svh] overflow-hidden rounded-xl bg-muted" aria-label="Vista de la prenda. Arrastra para girar."/>
+    {status && <p role="status">{status}</p>}</>
 }

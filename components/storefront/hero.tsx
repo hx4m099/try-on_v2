@@ -26,8 +26,9 @@ export function Hero() {
       </motion.div>
     </motion.div>
     <motion.div className="hero-art" style={{ y: reduced ? 0 : y }}>
-      <div className="orbit-label"><span/> Estudio de calzado · 360°</div>
-      <Product360 {...media.hero}/>
+      <div className="garment-caption">Polo de rayas <span>Vista 360°</span></div>
+      <Product360 {...media.hero} priority/>
+      <Link className="look-link" href="/productos/polo-rayas">Ver prenda ↗</Link>
     </motion.div>
     <a className="hero-down" href="#coleccion" aria-label="Ir a la colección"><ArrowDown size={18}/></a>
   </section>

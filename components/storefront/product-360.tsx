@@ -1,62 +1,70 @@
 "use client"
 
-import { useReducedMotion } from "@/components/storefront/use-reduced-motion"
-
 import { useEffect, useRef, useState } from "react"
-import { Pause, Play, RotateCcw, RotateCw } from "lucide-react"
-import { useInView } from "framer-motion"
+import { useInView, type MotionValue } from "framer-motion"
+import { useReducedMotion } from "./use-reduced-motion"
 
-type Props = { image: string; alt: string; frames: string[]; mobile?: string }
-export function Product360({ image, mobile, alt, frames }: Props) {
+type Props = { image: string; alt: string; frames: string[]; priority?: boolean; progress?: MotionValue<number> }
+
+export function Product360({ image, alt, frames, priority = false, progress }: Props) {
   const ref = useRef<HTMLDivElement>(null)
-  const pointer = useRef<{ x: number; frame: number } | null>(null)
+  const drag = useRef<{ x: number; index: number } | null>(null)
   const [index, setIndex] = useState(0)
-  const [playing, setPlaying] = useState(true)
-  const [broken, setBroken] = useState(false)
-  const [missing, setMissing] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const [held, setHeld] = useState(false)
+  const [failed, setFailed] = useState(false)
   const visible = useInView(ref)
   const reduced = useReducedMotion()
-  const interactive = !broken && frames.length >= 2
-  const rotating = interactive && visible && playing && !reduced
-  const step = (n: number) => setIndex((n % frames.length + frames.length) % frames.length)
+  const count = frames.length
+  const interactive = !failed && count > 1
+  const wrap = (value: number) => (value % count + count) % count
+
   useEffect(() => {
-    if (!rotating) return
+    if (!visible || reduced || !interactive || focused || held) return
+    if (progress) return progress.on("change", value => setIndex(Math.round(value * (count - 1))))
     let cancelled = false
-    const next = (index + 1) % frames.length
-    const img = new Image()
-    img.src = frames[next]
-    const id = window.setTimeout(() => {
-      img.decode().then(() => { if (!cancelled && !document.hidden) setIndex(next) })
-        .catch(() => { if (!cancelled) setBroken(true) })
-    }, 145)
-    const resume = () => { if (!document.hidden && !cancelled) setIndex(next) }
+    const timer = window.setTimeout(async () => {
+      if (document.hidden) return
+      const next = (index + 1) % count
+      const img = new Image()
+      img.src = frames[next]
+      try {
+        await img.decode()
+        if (!cancelled) setIndex(next)
+      } catch { if (!cancelled) setFailed(true) }
+    }, 180)
+    const resume = () => { if (!document.hidden && !cancelled) setIndex(current => (current + 1) % count) }
     document.addEventListener("visibilitychange", resume)
-    return () => { cancelled = true; clearTimeout(id); document.removeEventListener("visibilitychange", resume) }
-  }, [rotating, frames, index])
-  return <div ref={ref} className="hero-photo" data-interactive={interactive} data-paused={!playing || !visible}
+    return () => { cancelled = true; clearTimeout(timer); document.removeEventListener("visibilitychange", resume) }
+  }, [visible, reduced, interactive, focused, held, progress, index, count, frames])
+
+  return <div ref={ref} className="hero-photo" data-interactive={interactive}
+    role={interactive ? "slider" : undefined} tabIndex={interactive ? 0 : undefined}
+    aria-label={interactive ? alt + ". Arrastra o usa las flechas para girar." : undefined}
+    aria-valuemin={interactive ? 0 : undefined} aria-valuemax={interactive ? 360 - 360 / count : undefined}
+    aria-valuenow={interactive ? index * 360 / count : undefined}
+    onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+    onKeyDown={e => {
+      if (!interactive || !["ArrowLeft","ArrowRight","Home"].includes(e.key)) return
+      e.preventDefault()
+      setIndex(e.key === "Home" ? 0 : wrap(index + (e.key === "ArrowRight" ? 1 : -1)))
+    }}
     onPointerDown={e => {
       if (!interactive) return
-      pointer.current = { x: e.clientX, frame: index }
-      setPlaying(false)
+      drag.current = { x: e.clientX, index }
+      setHeld(true)
       e.currentTarget.setPointerCapture(e.pointerId)
     }}
     onPointerMove={e => {
-      if (pointer.current && interactive) step(pointer.current.frame + Math.round((pointer.current.x - e.clientX) / 10))
+      if (drag.current) setIndex(wrap(drag.current.index + Math.round((drag.current.x - e.clientX) / 10)))
       else if (!reduced && e.pointerType === "mouse") {
-        const bounds = e.currentTarget.getBoundingClientRect()
-        e.currentTarget.style.setProperty("--tilt", ((e.clientX - bounds.left) / bounds.width * 4 - 2) + "deg")
+        const box = e.currentTarget.getBoundingClientRect()
+        e.currentTarget.style.setProperty("--tilt", ((e.clientX - box.left) / box.width * 4 - 2) + "deg")
       }
-    }} onPointerUp={() => { pointer.current = null }} onPointerCancel={() => { pointer.current = null }}>
-    {missing ? <div className="photo-pending">Imagen editorial no disponible</div> : <picture>
-      {!interactive && mobile && <source media="(max-width: 680px)" srcSet={mobile} />}
-      {/* A picture keeps the mobile crop and frame sequence independent of the Next image loader. */}
-      <img src={interactive ? frames[index] : image} width={1920} height={2400} alt={alt}
-        fetchPriority="high" draggable={false} onError={() => interactive ? setBroken(true) : setMissing(true)} />
-    </picture>}
-    {!missing && <div className="spin-controls" onPointerDown={e => e.stopPropagation()}>
-      {interactive && <button aria-label="Ángulo anterior" onClick={() => { setPlaying(false); step(index - 1) }}><RotateCcw size={16} /></button>}
-      {!reduced && <button onClick={() => setPlaying(v => !v)} aria-label={playing ? "Pausar movimiento" : "Reanudar movimiento"}>{playing ? <Pause size={15} /> : <Play size={15} />}</button>}
-      {interactive && <button aria-label="Ángulo siguiente" onClick={() => { setPlaying(false); step(index + 1) }}><RotateCw size={16} /></button>}
-    </div>}
+    }}
+    onLostPointerCapture={() => { drag.current = null; setHeld(false) }}>
+    <picture><img src={interactive ? frames[index] : image} alt={alt} width={800} height={960}
+      loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"}
+      draggable={false} onError={() => setFailed(true)} /></picture>
   </div>
 }
