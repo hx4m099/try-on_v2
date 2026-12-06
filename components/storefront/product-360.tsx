@@ -18,6 +18,7 @@ export function Product360({ image, alt, frames, priority = false, progress }: P
   const [index, setIndex] = useState(0)
   const [focused, setFocused] = useState(false)
   const [held, setHeld] = useState(false)
+  const [explored, setExplored] = useState(false)
   const [failed, setFailed] = useState(false)
   const visible = useInView(ref)
   const reduced = useReducedMotion()
@@ -28,6 +29,8 @@ export function Product360({ image, alt, frames, priority = false, progress }: P
   useEffect(() => {
     if (!visible || reduced || !interactive || focused || held) return
     if (progress) return progress.on("change", value => setIndex(Math.round(value * (count - 1))))
+    // Touch devices start with the poster and fetch additional angles when explored.
+    if (!explored && window.matchMedia("(hover: none)").matches) return
     let cancelled = false
     const timer = window.setTimeout(async () => {
       if (document.hidden) return
@@ -44,14 +47,14 @@ export function Product360({ image, alt, frames, priority = false, progress }: P
     const resume = () => { if (!document.hidden && !cancelled) setIndex(current => (current + 1) % count) }
     document.addEventListener("visibilitychange", resume)
     return () => { cancelled = true; clearTimeout(timer); document.removeEventListener("visibilitychange", resume) }
-  }, [visible, reduced, interactive, focused, held, progress, index, count, frames, priority])
+  }, [visible, reduced, interactive, focused, held, progress, index, count, frames, priority, explored])
 
   return <div ref={ref} className="hero-photo" data-interactive={interactive}
     role={interactive ? "slider" : undefined} tabIndex={interactive ? 0 : undefined}
     aria-label={interactive ? alt + ". Arrastra o usa las flechas para girar." : undefined}
     aria-valuemin={interactive ? 0 : undefined} aria-valuemax={interactive ? 360 - 360 / count : undefined}
     aria-valuenow={interactive ? index * 360 / count : undefined}
-    onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+    onFocus={e => setFocused(e.currentTarget.matches(":focus-visible"))} onBlur={() => setFocused(false)}
     onKeyDown={e => {
       if (!interactive || !["ArrowLeft","ArrowRight","Home"].includes(e.key)) return
       e.preventDefault()
@@ -59,6 +62,7 @@ export function Product360({ image, alt, frames, priority = false, progress }: P
     }}
     onPointerDown={e => {
       if (!interactive) return
+      setExplored(true)
       drag.current = { x: e.clientX, index }
       setHeld(true)
       e.currentTarget.setPointerCapture(e.pointerId)
