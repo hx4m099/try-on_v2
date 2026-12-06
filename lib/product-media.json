@@ -1,7 +1,7 @@
 {
   "hero": {
     "image": "/editorial/polo/00.webp",
-    "alt": "Polo de rayas azul y marfil sobre modelo",
+    "alt": "Polo de rayas azul y marfil en suspensión",
     "frames": [
       "/editorial/polo/00.webp",
       "/editorial/polo/01.webp",
@@ -48,15 +48,21 @@
     "ATH-NEB-001": [],
     "ATH-ION-002": [],
     "SKU-AR-001": [],
-    "polo-rayas": [],
-    "vestido-vino": [],
+    "polo-rayas": [
+      "/editorial/polo/compact/00.webp",
+      "/editorial/polo/compact/18.webp"
+    ],
+    "vestido-vino": [
+      "/editorial/vino/compact/00.webp",
+      "/editorial/vino/compact/18.webp"
+    ],
     "vestido-jade": [],
     "capa-corta": [],
     "falda-plisada": []
   },
   "featured": {
     "image": "/editorial/vino/00.webp",
-    "alt": "Vestido midi granate sobre modelo",
+    "alt": "Vestido midi granate en suspensión",
     "frames": [
       "/editorial/vino/00.webp",
       "/editorial/vino/01.webp",

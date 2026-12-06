@@ -6,6 +6,12 @@ import { useReducedMotion } from "./use-reduced-motion"
 
 type Props = { image: string; alt: string; frames: string[]; priority?: boolean; progress?: MotionValue<number> }
 
+const frameSizes = "(max-width: 700px) 94vw, 48vw"
+function frameSources(src: string) {
+  const compact = src.replace(/\/([^/]+)$/, "/compact/$1")
+  return compact + " 640w, " + src + " 1600w"
+}
+
 export function Product360({ image, alt, frames, priority = false, progress }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const drag = useRef<{ x: number; index: number } | null>(null)
@@ -27,16 +33,18 @@ export function Product360({ image, alt, frames, priority = false, progress }: P
       if (document.hidden) return
       const next = (index + 1) % count
       const img = new Image()
+      img.sizes = frameSizes
+      img.srcset = frameSources(frames[next])
       img.src = frames[next]
       try {
         await img.decode()
         if (!cancelled) setIndex(next)
       } catch { if (!cancelled) setFailed(true) }
-    }, 180)
+    }, index === 0 && priority ? 1400 : 190)
     const resume = () => { if (!document.hidden && !cancelled) setIndex(current => (current + 1) % count) }
     document.addEventListener("visibilitychange", resume)
     return () => { cancelled = true; clearTimeout(timer); document.removeEventListener("visibilitychange", resume) }
-  }, [visible, reduced, interactive, focused, held, progress, index, count, frames])
+  }, [visible, reduced, interactive, focused, held, progress, index, count, frames, priority])
 
   return <div ref={ref} className="hero-photo" data-interactive={interactive}
     role={interactive ? "slider" : undefined} tabIndex={interactive ? 0 : undefined}
@@ -63,7 +71,7 @@ export function Product360({ image, alt, frames, priority = false, progress }: P
       }
     }}
     onLostPointerCapture={() => { drag.current = null; setHeld(false) }}>
-    <picture><img src={interactive ? frames[index] : image} alt={alt} width={800} height={960}
+    <picture><img src={interactive ? frames[index] : image} alt={alt} width={1600} height={1920} sizes={frameSizes} srcSet={frameSources(interactive ? frames[index] : image)}
       loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"}
       draggable={false} onError={() => setFailed(true)} /></picture>
   </div>

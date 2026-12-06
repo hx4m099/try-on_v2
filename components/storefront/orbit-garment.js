@@ -50,8 +50,8 @@ export default function OrbitGarment({ src }) {
       controls.target.copy(sphere.center)
       camera.position.copy(sphere.center).z += sphere.radius * 4.5
       controls.minDistance = sphere.radius * 2; controls.maxDistance = sphere.radius * 8
-      orbit.current = () => {
-        const delta = camera.position.clone().sub(controls.target).applyAxisAngle(new T.Vector3(0,1,0), Math.PI / 4)
+      orbit.current = direction => {
+        const delta = camera.position.clone().sub(controls.target).applyAxisAngle(new T.Vector3(0,1,0), direction * Math.PI / 4)
         camera.position.copy(controls.target).add(delta); controls.update()
       }
       controls.autoRotateSpeed = .7
@@ -72,6 +72,6 @@ export default function OrbitGarment({ src }) {
     }, undefined, () => { if (!disposed) setStatus("No se pudo cargar la vista 360°.") })
     return () => { disposed = true; stop(); orbit.current = null; observer.disconnect(); controls.dispose(); release(scene); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove() }
   }, [src])
-  return <><div tabIndex={0} onKeyDown={e => { if(e.key === "ArrowRight") { e.preventDefault(); orbit.current?.() } }} ref={host} className="h-[55svh] overflow-hidden rounded-xl bg-muted" aria-label="Vista de la prenda. Arrastra para girar."/>
+  return <><div tabIndex={0} onKeyDown={e => { if (["ArrowLeft", "ArrowRight"].includes(e.key)) { e.preventDefault(); orbit.current?.(e.key === "ArrowRight" ? 1 : -1) } }} ref={host} className="h-[55svh] overflow-hidden rounded-xl bg-muted" aria-label="Vista de la prenda. Arrastra para girar."/>
     {status && <p role="status">{status}</p>}</>
 }

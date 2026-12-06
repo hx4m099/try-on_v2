@@ -16,8 +16,8 @@ export function FeaturedLook() {
   return <section className="featured-look" ref={ref} aria-labelledby="featured-title">
     <div className="look-stage">
       <div className="look-story"><p>Vestidos / Vista 360°</p>
-        <h2 id="featured-title">Vestido midi<br/><em>granate.</em></h2>
-        <p>{reduced ? "Arrastra para explorar el corte." : ["El corte, de frente.", "El perfil de la falda.", "La caída por detrás.", "El volumen, de lado.", "Vuelve al frente."][view]}</p>
+        <h2 id="featured-title">Vestido midi <br/><em>granate.</em></h2>
+        <p key={reduced ? "static" : view} className="look-angle">{reduced ? "Arrastra para explorar el corte." : ["El corte, de frente.", "El perfil de la falda.", "La caída por detrás.", "El volumen, de lado.", "Vuelve al frente."][view]}</p>
         <Link href="/productos/estudio/vestido-vino">Ver ficha del vestido ↗</Link>
       </div>
       <div className="look-photo"><Product360 {...media.featured} progress={scrollYProgress}/></div>
