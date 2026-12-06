@@ -6,7 +6,7 @@ import { studioCollection, missingStudioProducts, isSeedProduct, studioHref } fr
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { Camera, ChevronDown, Loader2, SlidersHorizontal } from "lucide-react"
+import { Camera, ChevronDown, SlidersHorizontal } from "lucide-react"
 
 import { apiFetch } from "@/lib/api-client"
 import { ProductPhoto } from "@/components/virtual-try-on/product-photo"
@@ -626,9 +626,8 @@ export default function ProductosPage() {
             </div>
 
             {loading ? (
-              <div className="flex flex-col items-center gap-4 py-24 text-muted-foreground">
-                <Loader2 className="h-8 w-8 animate-spin" />
-                Cargando productos...
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4" role="status" aria-label="Cargando productos">
+                {[0, 1, 2, 3].map(i => <div key={i} aria-hidden className="aspect-[4/5] rounded-xl bg-muted motion-safe:animate-pulse" />)}
               </div>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">

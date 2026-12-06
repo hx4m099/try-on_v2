@@ -1,24 +1,17 @@
 /** Run explicitly against the configured Supabase project with npm run migrate:studio. */
-import { writeFileSync } from "node:fs"
 import { loadEnvConfig } from "@next/env"
 import { createClient } from "@supabase/supabase-js"
 import { studioCollection } from "../lib/studio-collection"
 import { poloGlb } from "../lib/wearable"
 
-const release = process.argv.includes("--production-release")
 let phase = "configuracion"
 
 async function migrate() {
-  if (release && process.env.VERCEL_ENV !== "production") return
-  if (!release) loadEnvConfig(process.cwd())
+  loadEnvConfig(process.cwd())
   const rawUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL)?.trim()
   const url = rawUrl && (/^https?:\/\//i.test(rawUrl) ? rawUrl : "https://" + rawUrl)
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !key) throw new Error("Falta la conexión de servidor a Supabase.")
-  phase = "destino"
-  if (release && new URL(url).hostname !== "fryzwmuutfibesaobtbc.supabase.co") {
-    throw new Error("El destino no coincide con el proyecto de Supabase de TRYON.")
-  }
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
   phase = "categorias"
   const names = [...new Set(studioCollection.map(item => item.category))]
@@ -58,8 +51,5 @@ async function migrate() {
 
 migrate().catch(error => {
   console.error("Error de migración:", phase, error.message)
-  if (!release) { process.exitCode = 1; return }
-  // The catalog has a pre-import fallback. Keep it accessible if the import needs attention.
-  const code = /^[A-Z0-9]{3,10}$/.test(error.code ?? "") ? error.code : null
-  writeFileSync("public/estado-importacion.json", JSON.stringify({ phase, code }))
+  process.exitCode = 1
 })

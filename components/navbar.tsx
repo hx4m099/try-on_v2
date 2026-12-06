@@ -397,7 +397,7 @@ export function Navbar() {
             {/* Mobile Menu */}
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
               <SheetTrigger asChild className="lg:hidden">
-                <Button variant="outline" size="icon">
+                <Button variant="outline" size="icon" aria-label="Abrir navegación">
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>

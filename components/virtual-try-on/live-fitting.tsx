@@ -59,7 +59,7 @@ export function LiveFitting({ label = "Probarme con la cámara", src = poloGlb, 
     <DialogContent className="max-h-[95svh] overflow-auto">
       <DialogTitle>Probador · {current.name}</DialogTitle>
       {choices.length > 0 && <label className="grid gap-1">Prenda
-        <select value={choiceId} className="rounded-md border bg-background p-2"
+        <select aria-label="Prenda" value={choiceId} className="rounded-md border bg-background p-2"
           onChange={event => { setChoiceId(event.target.value); setWidth(null) }}>
           <option value="">{name}</option>
           {choices.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
