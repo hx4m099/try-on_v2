@@ -13,14 +13,14 @@ export function FeaturedLook() {
   const reduced = useReducedMotion()
   const [view, setView] = useState(0)
   useMotionValueEvent(scrollYProgress, "change", value => setView(Math.round(value * 4)))
-  return <section className="featured-look" ref={ref} aria-labelledby="featured-title">
+  return <section id="camiseta-marfil" className="featured-look" ref={ref} aria-labelledby="featured-title">
     <div className="look-stage">
-      <div className="look-story"><p>Vestidos / Vista 360°</p>
-        <h2 id="featured-title">Vestido midi <br/><em>granate.</em></h2>
-        <p key={reduced ? "static" : view} className="look-angle">{reduced ? "Arrastra para explorar el corte." : ["El corte, de frente.", "El perfil de la falda.", "La caída por detrás.", "El volumen, de lado.", "Vuelve al frente."][view]}</p>
-        <Link href="/productos/estudio/vestido-vino">Ver ficha del vestido ↗</Link>
+      <div className="look-story"><p>Camisetas / Manga corta</p>
+        <h2 id="featured-title">Camiseta <br/><em>marfil.</em></h2>
+        <p key={reduced ? "static" : view} className="look-angle">{reduced ? "Arrastra para explorar el corte." : ["El corte, de frente.", "La forma de la manga.", "La caída por detrás.", "El volumen, de lado.", "Vuelve al frente."][view]}</p>
+        <Link href="/productos">Explorar el catálogo ↗</Link>
       </div>
-      <div className="look-photo"><Product360 {...media.featured} progress={scrollYProgress}/></div>
+      <div className="look-photo"><Product360 {...media.ivoryTee} progress={scrollYProgress}/></div>
     </div>
   </section>
 }

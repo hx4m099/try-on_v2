@@ -8,7 +8,8 @@ const archivedPreviews = new Set(["polo-estudio", "vestido-vino", "vestido-jade"
 export function catalogPhotos(key?: string | null, metadata?: Record<string, unknown> | null) {
   const configured = productPhotos[key?.replace(/^STUDIO-/, "") ?? ""] ?? []
   const gallery = Array.isArray(metadata?.gallery) ? metadata.gallery : []
-  return [...new Set([metadata?.image_url, ...gallery, ...configured].filter(
+  const supplied = [metadata?.image_url, ...gallery].filter(
     (url): url is string => typeof url === "string" && !archivedPreviews.has(url) && /^(https:\/\/|\/[^/])/.test(url),
-  ))]
+  )
+  return [...new Set([...supplied, ...configured])]
 }

@@ -12,11 +12,12 @@ function compactFrame(src: string) {
 }
 
 function frameSources(src: string) {
-  return compactFrame(src) + " 640w, " + src + " 1600w"
+  return compactFrame(src) + " 640w, " + src + (src.startsWith("/editorial/salvia/") ? " 3200w" : " 1600w")
 }
 
 export function Product360({ image, alt, frames, priority = false, progress }: Props) {
   const ref = useRef<HTMLDivElement>(null)
+  const offset = useRef(0)
   const drag = useRef<{ x: number; index: number } | null>(null)
   const [index, setIndex] = useState(0)
   const [focused, setFocused] = useState(false)
@@ -31,7 +32,7 @@ export function Product360({ image, alt, frames, priority = false, progress }: P
 
   useEffect(() => {
     if (!visible || reduced || !interactive || focused || held) return
-    if (progress) return progress.on("change", value => setIndex(Math.round(value * (count - 1))))
+    if (progress) return progress.on("change", value => setIndex((Math.round(value * (count - 1)) + offset.current + count) % count))
     // Touch devices start with the poster and fetch additional angles when explored.
     if (!explored && window.matchMedia("(hover: none)").matches) return
     let cancelled = false
@@ -77,7 +78,11 @@ export function Product360({ image, alt, frames, priority = false, progress }: P
         e.currentTarget.style.setProperty("--tilt", ((e.clientX - box.left) / box.width * 4 - 2) + "deg")
       }
     }}
-    onLostPointerCapture={() => { drag.current = null; setHeld(false) }}>
+    onLostPointerCapture={() => {
+      if (progress) offset.current = index - Math.round(progress.get() * (count - 1))
+      drag.current = null
+      setHeld(false)
+    }}>
     <picture><source media="(max-width: 700px)" srcSet={compactFrame(interactive ? frames[index] : image)}/>
       <img src={interactive ? frames[index] : image} alt={alt} width={1600} height={1920} sizes={frameSizes} srcSet={frameSources(interactive ? frames[index] : image)}
       loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"}

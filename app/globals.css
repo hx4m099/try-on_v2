@@ -405,22 +405,21 @@ live-garment canvas { position: absolute; inset: 0; width: 100%; height: 100%; t
  .hero-photo[data-interactive=true] picture {animation:float-object 6s ease-in-out infinite alternate}
  .hero-photo[data-paused=true] picture {animation-play-state:paused}
  @keyframes float-object {from{translate:0 -1%}to{translate:0 2%}}
- .collection-card:hover .collection-image::before {content:"Ver ↗";position:absolute;z-index:3;left:calc(50% + var(--mx,0) * 70%);top:calc(50% + var(--my,0) * 70%);padding:.4rem .75rem;border-radius:2rem;background:#101419;color:white;font-size:.8rem;pointer-events:none}
+ .collection-card:hover .collection-image::before {content:"Ver ↗";position:absolute;z-index:3;right:.65rem;bottom:.65rem;padding:.4rem .75rem;border-radius:2rem;background:#101419;color:white;font-size:.8rem;pointer-events:none}
 }
 @media(max-width:680px){.hero-art{border-radius:1rem}}
-.collection-editorial {display:grid;grid-template-columns:minmax(14rem,.7fr) minmax(0,2fr);gap:1.3rem}
-.editorial-still {min-height:20rem;border-radius:1rem;background:#e3e3e3 url(/editorial/chaqueta.webp) center 51%/cover no-repeat}
-.collection-editorial .collection-window {align-self:center}
-.collection-editorial .collection-track li {flex-basis:calc((100% - 2rem)/2.6)}
-.collection-image:not(:has(.product-photo)) {display:none}
-.collection-card:not(:has(.product-photo)) {border-top:1px solid var(--border);padding:.9rem 0;min-height:9rem}
-.collection-card:not(:has(.product-photo)) h3 {font-size:clamp(1.4rem,2.35vw,2.8rem);letter-spacing:-.06em}
-.collection-card:not(:has(.product-photo)):hover h3 {text-decoration:underline;text-underline-offset:.16em}
-.sku-visual:not(:has(.product-photo)){aspect-ratio:auto;background:transparent}
-.sku-visual:not(:has(.product-photo))>div.absolute{position:static;flex-direction:row;flex-wrap:wrap;margin:.9rem .9rem 0}
-.catalog-masthead {background:linear-gradient(90deg,#101419 0%,#101419 48%,transparent 80%),url(/editorial/chaqueta-mobile.webp) right 47%/60% auto no-repeat #101419;color:white}
-.catalog-masthead p {color:#d5dbe2;max-width:48%}
-@media(max-width:680px){.collection-editorial{grid-template-columns:1fr}.editorial-still{min-height:10rem;background-image:url(/editorial/chaqueta-mobile.webp)}.collection-editorial .collection-track li{flex-basis:65%}}
+/* Keep each Embla stop aligned to a full row, including the last stop. */
+.collection-editorial {--gap:clamp(.75rem,1.6vw,1.65rem)}
+.collection-editorial .collection-track {gap:var(--gap);padding:0}
+.collection-editorial .collection-track li {flex:0 0 calc((100% - 3 * var(--gap)) / 4)}
+.collection-image,.sku-visual {aspect-ratio:4/5;background:#ece9e3;border-radius:.55rem}
+.photo-unavailable {position:absolute;inset:0;display:grid;place-content:center;color:#565951;font-size:.82rem}
+.store-categories {position:sticky;top:3.5rem;z-index:12;padding-block:.6rem;background:var(--background);scroll-margin-top:4.5rem}
+.store-categories button,.collection-card {scroll-margin-block:7.5rem}
+.catalog-masthead {background:#d9ddd6 url(/editorial/salvia/compact/02.webp) right 7% center/auto 160% no-repeat;color:#151914}
+.catalog-masthead p {max-width:52%;color:#363e35}
+@media(max-width:960px){.collection-editorial .collection-track li{flex-basis:calc((100% - 2 * var(--gap))/3)}}
+@media(max-width:680px){.collection-editorial .collection-track li{flex-basis:calc((100% - var(--gap))/2)}}
 @media(prefers-reduced-motion:no-preference){
  .product-photo[data-ready=false]{opacity:.25}.product-photo[data-ready=true]{transition:opacity .25s}
  .fitting-primary,.guide-step{position:relative;overflow:hidden}
@@ -442,10 +441,6 @@ live-garment canvas { position: absolute; inset: 0; width: 100%; height: 100%; t
  .product-studio button[aria-pressed=true] {transform:translateY(-2px)}
 }
 
-.garment-caption,.look-link {position:absolute;z-index:2;color:#30241f;background:#fff8efeb;border-radius:.4rem;padding:.6rem .8rem;font-size:.85rem}
-.garment-caption {top:1rem;left:1rem;pointer-events:none}
-.garment-caption span {margin-left:.65rem;color:#65544a}
-.look-link {right:1rem;bottom:1rem;text-decoration:underline;text-underline-offset:.22em}
 .hero-photo:focus-visible {outline:3px solid #765031;outline-offset:-4px}
 .featured-look {height:175svh;background:#331d29;color:#fff5ed}
 .look-stage {position:sticky;top:0;height:100svh;display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:3vw;padding:6vw;overflow:hidden}
@@ -462,3 +457,59 @@ live-garment canvas { position: absolute; inset: 0; width: 100%; height: 100%; t
   .look-angle {animation:look-angle-in .3s ease-out}
   @keyframes look-angle-in {from{opacity:.2;transform:translateY(.3rem)}to{opacity:1;transform:none}}
 }
+
+.gallery-entrance {height:165svh;position:relative;scroll-margin-top:3.5rem}
+.gallery-room {height:calc(100svh - 3.5rem);min-height:32rem;position:sticky;top:3.5rem;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:.84fr 1.16fr;align-items:center;color:#1b211e;background:radial-gradient(ellipse at 62% 34%,#fcfdfb 0%,#e9ece7 47%,#cbd0ca 100%);}
+.gallery-room::before {content:"";position:absolute;z-index:-1;inset:0 0 17%;background:url(/editorial/relieve.svg) center/100% 100% no-repeat;pointer-events:none}
+.gallery-floor {position:absolute;z-index:-1;bottom:0;width:100%;height:18%;border-top:1px solid #a7afa59c;background:linear-gradient(117deg,transparent 26%,#a8b0a650 26.2%,transparent 26.4%),linear-gradient(57deg,transparent 76%,#a8b0a660 76.2%,transparent 76.4%),linear-gradient(#d5d9d2,#e7e9e3)}
+.gallery-heading {padding:0 0 3.5rem clamp(1.5rem,7.5vw,10rem);z-index:1}
+.gallery-heading h1 {font-size:clamp(4rem,8.7vw,10.5rem);font-weight:570;letter-spacing:-.087em;line-height:.86;margin:0}
+.gallery-heading h1 em {font-family:Georgia,serif;font-weight:400;letter-spacing:-.095em}
+.gallery-heading p {font-size:clamp(1rem,1.45vw,1.4rem);line-height:1.45;max-width:29ch;margin:1.8rem 0;color:#3a413a}
+.gallery-actions,.gallery-actions a,.gallery-dock,.gallery-dock a {display:flex;align-items:center}
+.gallery-actions {gap:1rem;flex-wrap:wrap}.gallery-actions a {gap:.45rem;font-size:.92rem;min-height:44px}
+.gallery-primary {padding:.65rem 1.1rem;border-radius:2rem;background:#202820;color:#fff}
+.gallery-piece {height:clamp(26rem,87svh,64rem);min-width:0;padding-right:2vw}
+.gallery-piece .hero-photo,.look-photo .hero-photo {background:transparent}
+.gallery-piece .hero-photo::before {inset:77% 17% 15%;background:radial-gradient(ellipse,#58605162,transparent 65%)}
+.gallery-piece .hero-photo picture {inset:-4% -1% 0}
+.gallery-dock {position:absolute;bottom:max(1rem,3svh);left:50%;transform:translateX(-50%);border-radius:2rem;background:#fffffff0;box-shadow:0 6px 25px #3c42321c;padding:.25rem;white-space:nowrap}
+.gallery-dock a {gap:.3rem;padding:.52rem .85rem;border-radius:2rem;font-size:.82rem;min-height:40px}
+.gallery-dock a:first-child {background:#222822;color:white}
+.look-photo {border-radius:0}
+.featured-look {background:radial-gradient(ellipse at 71% 38%,#67344a,#3b1f2d 52%,#291923)}
+.look-photo .hero-photo::before {background:radial-gradient(ellipse,#16091388,transparent 70%)}
+#camiseta-marfil,#guia-camara {scroll-margin-top:3.5rem}
+@media(max-width:700px){
+ .gallery-room {min-height:36rem;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) 3.8rem;align-items:stretch}
+ .gallery-heading {padding:clamp(1.4rem,4svh,3rem) 1.4rem 0}
+ .gallery-heading h1 {font-size:clamp(3.6rem,14vw,5.2rem)}.gallery-heading h1 br{display:none}.gallery-heading h1 em{margin-left:.13em}
+ .gallery-heading p {margin:.75rem 0;max-width:34ch}
+ .gallery-piece {height:100%;padding:0;min-height:0}
+ .gallery-piece .hero-photo picture {inset:-7% 0}
+ .gallery-floor {height:24%}
+}
+@media(prefers-reduced-motion:reduce){.gallery-entrance{height:auto}.gallery-room{position:relative;top:auto}.gallery-piece .hero-photo picture{transform:none}}
+.rack-display {background:#eceee9;border-radius:.65rem;padding:1rem;color:#202620}
+.rack-display p {padding:1rem}
+.rack-canvas {height:clamp(19rem,42vw,35rem);touch-action:pan-y}
+.rack-display ul {display:flex;flex-wrap:wrap;gap:.7rem 1.6rem;margin:1rem .5rem .4rem}
+.rack-display a {display:inline-flex;gap:.4rem;align-items:baseline;font-size:.92rem;text-decoration:underline;text-underline-offset:.25rem}
+.rack-display a span {font-variant-numeric:tabular-nums;color:#52594f}
+@media(max-width:700px){.collection-heading{flex-wrap:wrap}.collection-heading h2{width:100%}.rack-canvas{height:16rem}}
+
+.photo-rack {scroll-margin-top:3.5rem;padding:clamp(3rem,6vw,7rem) var(--gutter);background:#f2f3ef;color:#222923}
+.photo-rack header {display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:clamp(1.5rem,4vw,3.5rem)}
+.photo-rack h2 {font-size:clamp(2.7rem,5.8vw,6.5rem);font-weight:550;letter-spacing:-.078em;line-height:1}
+.photo-rack header button {border:1px solid #a8ada4;border-radius:2rem;padding:.6rem 1rem;font-size:.86rem}
+.photo-rail {position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2%;border-top:.32rem solid #373c36;border-inline:.24rem solid #444a42;padding:0 2.5% 2.5rem;background:linear-gradient(transparent 92%,#e5e8e1);border-radius:4px}
+.rail-item {position:relative;display:flex;justify-content:center;padding-top:1.45rem;cursor:zoom-in}
+.rail-item::before {content:"";position:absolute;top:0;height:1.55rem;width:2px;background:#474d45}
+.rail-item::after {content:"";position:absolute;bottom:-1.4rem;width:67%;height:.7rem;background:radial-gradient(ellipse,#70756756,transparent 72%)}
+.rail-print {position:relative;display:block;width:100%;aspect-ratio:4/4.8;transform-origin:center top}
+.rail-print img {object-fit:contain;object-position:center top}
+.rack-display button {text-decoration:underline;text-underline-offset:.25rem;padding:.5rem}
+.rack-detail {position:relative;height:min(70svh,42rem);background:#eff0ec;border-radius:.5rem}
+.rack-detail img {object-fit:contain;padding:4%}
+@media(prefers-reduced-motion:no-preference){.rail-print {transition:transform .35s ease}.rail-item:hover .rail-print,.rail-item:focus-visible .rail-print {transform:rotate(-1.4deg) scale(1.015)}}
+@media(max-width:700px){.photo-rail{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.8rem 5%;padding-bottom:1.5rem}.rail-item:nth-child(n+3){border-top:3px solid #444a42}.photo-rack header button{white-space:nowrap;padding:.55rem .8rem}.rail-print{aspect-ratio:4/5}}

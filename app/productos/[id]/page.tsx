@@ -1,6 +1,7 @@
 "use client"
 
 import { wearableUrl } from "@/lib/wearable"
+import { department } from "@/lib/department"
 import { isSeedProduct } from "@/lib/studio-collection"
 import { catalogPhotos } from "@/lib/catalog-image"
 import { GarmentGallery } from "@/components/virtual-try-on/garment-gallery"
@@ -306,7 +307,7 @@ export default function ProductoDetallePage() {
           <div>
             <div className="mb-6">
               <div className="mb-2 flex flex-wrap items-center gap-2">
-                <p className="text-muted-foreground">{producto.categorias?.nombre ?? "Sin categoría"}</p>
+                <p className="text-muted-foreground">{department(producto.categorias?.nombre, producto.sku)}</p>
                 {isSeedProduct(producto.sku) && <Badge variant="secondary">Producto de demostración</Badge>}
               </div>
               <h1 className="font-display text-5xl tracking-tight font-semibold text-foreground mb-4">{producto.nombre}</h1>

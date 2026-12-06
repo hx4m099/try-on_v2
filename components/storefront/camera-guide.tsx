@@ -20,7 +20,7 @@ export function CameraGuide() {
   const [step, setStep] = useState(0)
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 78%", "end 82%"] })
   const progress = useTransform(scrollYProgress, [0,1], [0,1])
-  return <section ref={ref} className="camera-guide" aria-labelledby="guide-title">
+  return <section id="guia-camara" ref={ref} className="camera-guide" aria-labelledby="guide-title">
     <figure data-step={step}><Image src="/editorial/polo/compact/04.webp" alt="Vista de ejemplo del polo de rayas dentro del encuadre de cámara" fill sizes="(max-width:680px) 100vw, 45vw"/>
       <div className="guide-frame" aria-hidden/><figcaption><ScanFace size={16}/> {["Vista de ejemplo", "Encuadra los hombros", "Deja visible la cintura"][step]}</figcaption>
     </figure>

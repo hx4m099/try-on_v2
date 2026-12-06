@@ -92,7 +92,7 @@ El **Polo de rayas** del probador usa la geometría, las UV y la textura de “T
 
 ### Catálogo y portada
 
-La portada enlaza al catálogo completo y al filtro de prendas con cámara. Cada ficha muestra su propio precio, galería y, cuando corresponde, el probador. Las fotos editoriales de la portada ilustran el servicio. Los precios y prendas a la venta proceden del catálogo.
+La portada enlaza al catálogo completo y al filtro de prendas con cámara. Cada ficha muestra su propio precio, galería y, cuando corresponde, el probador. La camiseta editorial de la portada ilustra el estudio. Los precios y prendas a la venta proceden del catálogo.
 
 #### Migrar la colección al inventario
 
@@ -106,13 +106,17 @@ En **Inventario → Editar producto → Prenda para el probador con cámara**, g
 
 #### Cambiar imágenes y movimiento
 
-En `lib/product-media.json`, configura `products` por SKU. Usa fotos de la misma prenda en orden de portada, espalda y detalle. La ficha acepta también `metadata.image_url` y `metadata.gallery` en Supabase. Las miniaturas y el cambio al pasar el puntero aparecen cuando hay varias fotos. Para la portada usa `hero.image`, `hero.alt` y, si dispones de un giro fotografiado, una lista ordenada de 24–36 URLs en `hero.frames`. Con una sola foto se aplica un movimiento editorial suave.
+En `lib/product-media.json`, configura `products` por SKU. Usa fotos de la misma prenda en orden de portada, espalda y detalle. La ficha acepta también `metadata.image_url` y `metadata.gallery` en Supabase. Las miniaturas y el cambio al pasar el puntero aparecen cuando hay varias fotos. Para la portada usa `sageTee.image`, `sageTee.alt` y, si dispones de un giro fotografiado, una lista ordenada de 24–36 URLs en `sageTee.frames`. Con una sola foto se aplica un movimiento editorial suave.
 
 Los tiempos de entrada están en `components/storefront/variants.ts`, el desplazamiento en `components/storefront/site-motion.tsx` y el movimiento de la foto en `app/globals.css`. El ajuste «reducir movimiento» del dispositivo desactiva el giro, la flotación y el desplazamiento suavizado.
 
-Fotos editoriales: [chaqueta de cuero en Unsplash](https://images.unsplash.com/photo-1551028719-00167b16eac5) · [licencia Unsplash](https://unsplash.com/license) · [ejemplo de encuadre en Pexels](https://www.pexels.com/photo/6311613/) · [licencia Pexels](https://www.pexels.com/license/)
 
 ### Estudio de giro de la portada
 
-La portada presenta el polo de rayas y la sección de desplazamiento presenta el vestido midi granate. Sus 36 vistas WebP por prenda proceden de escenas del proyecto renderizadas en Blender con la geometría corporal oculta al renderizar. La licencia del cuerpo está en `public/estudio/Rocketbox-LICENSE.txt`. Sustituye las secuencias en `public/editorial/polo` y `public/editorial/vino`, o cambia las rutas en `lib/product-media.json` (hero y featured). Para cambiar la malla del probador edita el GLB vestible en Inventario. Las imágenes editoriales y la malla de cámara son recursos independientes.
-Cada giro conserva 36 vistas transparentes de 1600 × 1920 px, con una variante de 640 × 768 en la subcarpeta `compact`. Para repetir el encuadre en Blender, conserva la pose, deja visibles únicamente las mallas de tejido y gira la cámara ortográfica alrededor del centro de la prenda en pasos de diez grados.
+La portada muestra la camiseta salvia de corte amplio y la segunda sección presenta la camiseta marfil. Ambas son piezas editoriales. Los botones de cámara pertenecen a productos con malla vestible. El perchero editorial muestra cuatro fotografías recortadas. «Explorar la sala» carga Three.js bajo demanda y usa las mismas fotografías como texturas. Al seleccionar una camiseta se abre su imagen en alta resolución.
+
+Las secuencias de 36 ángulos están en `public/editorial/salvia` (3200 × 3840) y `public/editorial/marfil` (1600 × 1920). Cada directorio incluye una versión móvil en `compact`. Las rutas se configuran en `lib/product-media.json` bajo `sageTee` e `ivoryTee`. El vestido del catálogo tiene la malla reparada en `design/vestido-midi-granate.blend`. Las mangas se unen al corpiño en una superficie continua.
+
+Los modelos de camiseta se usan bajo CC BY 4.0. Adaptaciones: encuadre, iluminación, render orbital en Blender, transparencia y compresión WebP. [Mens Baggy T-shirt, Arkify 3D](https://sketchfab.com/3d-models/ef5004219aad4e8f933b6cb39ad48745) · [Tshirt, ajith98adithya](https://sketchfab.com/3d-models/8c838d3ea1e8494396438b5f5dc78ad8) · [Licencia](https://creativecommons.org/licenses/by/4.0/)
+
+Las fotografías del perchero están en `public/editorial/perchero`. Para cambiar una, sustituye el WebP transparente y su miniatura `-mini`. Se recortaron los fondos de cuatro fotografías de Pexels. [Blanca](https://www.pexels.com/photo/12025472/) · [Terracota](https://www.pexels.com/photo/8148577/) · [Negra](https://www.pexels.com/photo/8532616/) · [Rosa](https://www.pexels.com/photo/9558761/) · [Licencia de las fotografías](https://www.pexels.com/license/)

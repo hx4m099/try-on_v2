@@ -42,8 +42,12 @@
     ]
   },
   "products": {
-    "RES-LIM-210": [],
-    "HYB-MTR-350": [],
+    "RES-LIM-210": [
+      "/prendas/look-lima.webp"
+    ],
+    "HYB-MTR-350": [
+      "/prendas/look-metro.webp"
+    ],
     "SAS-GRA-101": [],
     "ATH-NEB-001": [],
     "ATH-ION-002": [],
@@ -56,9 +60,15 @@
       "/editorial/vino/compact/00.webp",
       "/editorial/vino/compact/18.webp"
     ],
-    "vestido-jade": [],
-    "capa-corta": [],
-    "falda-plisada": []
+    "vestido-jade": [
+      "/prendas/vestido-jade.webp"
+    ],
+    "capa-corta": [
+      "/prendas/capa-corta.webp"
+    ],
+    "falda-plisada": [
+      "/prendas/falda-plisada.webp"
+    ]
   },
   "featured": {
     "image": "/editorial/vino/00.webp",
@@ -100,6 +110,90 @@
       "/editorial/vino/33.webp",
       "/editorial/vino/34.webp",
       "/editorial/vino/35.webp"
+    ]
+  },
+  "sageTee": {
+    "image": "/editorial/salvia/00.webp",
+    "alt": "Camiseta verde salvia de corte amplio con cuello redondo",
+    "frames": [
+      "/editorial/salvia/00.webp",
+      "/editorial/salvia/01.webp",
+      "/editorial/salvia/02.webp",
+      "/editorial/salvia/03.webp",
+      "/editorial/salvia/04.webp",
+      "/editorial/salvia/05.webp",
+      "/editorial/salvia/06.webp",
+      "/editorial/salvia/07.webp",
+      "/editorial/salvia/08.webp",
+      "/editorial/salvia/09.webp",
+      "/editorial/salvia/10.webp",
+      "/editorial/salvia/11.webp",
+      "/editorial/salvia/12.webp",
+      "/editorial/salvia/13.webp",
+      "/editorial/salvia/14.webp",
+      "/editorial/salvia/15.webp",
+      "/editorial/salvia/16.webp",
+      "/editorial/salvia/17.webp",
+      "/editorial/salvia/18.webp",
+      "/editorial/salvia/19.webp",
+      "/editorial/salvia/20.webp",
+      "/editorial/salvia/21.webp",
+      "/editorial/salvia/22.webp",
+      "/editorial/salvia/23.webp",
+      "/editorial/salvia/24.webp",
+      "/editorial/salvia/25.webp",
+      "/editorial/salvia/26.webp",
+      "/editorial/salvia/27.webp",
+      "/editorial/salvia/28.webp",
+      "/editorial/salvia/29.webp",
+      "/editorial/salvia/30.webp",
+      "/editorial/salvia/31.webp",
+      "/editorial/salvia/32.webp",
+      "/editorial/salvia/33.webp",
+      "/editorial/salvia/34.webp",
+      "/editorial/salvia/35.webp"
+    ]
+  },
+  "ivoryTee": {
+    "image": "/editorial/marfil/00.webp",
+    "alt": "Camiseta marfil de manga corta, vista de estudio",
+    "frames": [
+      "/editorial/marfil/00.webp",
+      "/editorial/marfil/01.webp",
+      "/editorial/marfil/02.webp",
+      "/editorial/marfil/03.webp",
+      "/editorial/marfil/04.webp",
+      "/editorial/marfil/05.webp",
+      "/editorial/marfil/06.webp",
+      "/editorial/marfil/07.webp",
+      "/editorial/marfil/08.webp",
+      "/editorial/marfil/09.webp",
+      "/editorial/marfil/10.webp",
+      "/editorial/marfil/11.webp",
+      "/editorial/marfil/12.webp",
+      "/editorial/marfil/13.webp",
+      "/editorial/marfil/14.webp",
+      "/editorial/marfil/15.webp",
+      "/editorial/marfil/16.webp",
+      "/editorial/marfil/17.webp",
+      "/editorial/marfil/18.webp",
+      "/editorial/marfil/19.webp",
+      "/editorial/marfil/20.webp",
+      "/editorial/marfil/21.webp",
+      "/editorial/marfil/22.webp",
+      "/editorial/marfil/23.webp",
+      "/editorial/marfil/24.webp",
+      "/editorial/marfil/25.webp",
+      "/editorial/marfil/26.webp",
+      "/editorial/marfil/27.webp",
+      "/editorial/marfil/28.webp",
+      "/editorial/marfil/29.webp",
+      "/editorial/marfil/30.webp",
+      "/editorial/marfil/31.webp",
+      "/editorial/marfil/32.webp",
+      "/editorial/marfil/33.webp",
+      "/editorial/marfil/34.webp",
+      "/editorial/marfil/35.webp"
     ]
   }
 }

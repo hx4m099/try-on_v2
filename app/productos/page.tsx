@@ -1,5 +1,6 @@
 "use client"
 
+import { department } from "@/lib/department"
 import { wearableUrl } from "@/lib/wearable"
 import { studioCollection, missingStudioProducts, isSeedProduct, studioHref } from "@/lib/studio-collection"
 
@@ -57,7 +58,7 @@ export default function ProductosPage() {
   const [selectedColors, setSelectedColors] = useState<string[]>([])
   const [hoveredCard, setHoveredCard] = useState<string | null>(null)
   const [productos, setProductos] = useState<Producto[]>(studioProducts)
-  const [categorias, setCategorias] = useState<Categoria[]>([])
+  const categorias = useMemo(() => [...new Set(productos.map(p => department(p.categorias?.nombre, p.sku)))].sort().map(nombre => ({ id: nombre, nombre })), [productos])
   const [loading, setLoading] = useState(true)
   const searchParams = useSearchParams()
   const cameraOnly = searchParams.get("camara") === "1"
@@ -114,10 +115,7 @@ export default function ProductosPage() {
     setLoading(true)
     setLoadError(false)
     try {
-      const [productosResponse, categoriasResponse] = await Promise.all([
-        apiFetch<{ data: Producto[] }>("/api/products"),
-        apiFetch<{ data: Categoria[] }>("/api/categories"),
-      ])
+      const productosResponse = await apiFetch<{ data: Producto[] }>("/api/products")
 
       const productos = (productosResponse.data ?? []).map((producto: Producto) => {
         return {
@@ -127,7 +125,6 @@ export default function ProductosPage() {
       })
 
       setProductos([...missingStudioProducts(studioProducts, productos), ...productos])
-      setCategorias(categoriasResponse.data ?? [])
     } catch (error) {
       console.error(error)
       setLoadError(true)
@@ -138,7 +135,6 @@ export default function ProductosPage() {
 
   useEffect(() => { void fetchData() }, [])
 
-  const categoriasFiltro = useMemo(() => ["Todos", ...new Set([...categorias.map(c => c.nombre), ...studioCollection.map(item => item.category)])], [categorias])
   const availableSizes = useMemo(() => {
     const sizes = new Set<string>()
     productos.forEach(p => {
@@ -177,7 +173,7 @@ export default function ProductosPage() {
   const productosFiltrados = useMemo(() => {
     const query = (searchParams.get("search") ?? "").trim().toLowerCase()
     return productos.filter((producto) => {
-      const categoria = producto.categorias?.nombre ?? "Sin categoría"
+      const categoria = department(producto.categorias?.nombre, producto.sku)
       const matchCategoria = selectedCategories.includes("Todos") || selectedCategories.includes(categoria)
       
       const matchSize = selectedSizes.length === 0 || 
@@ -433,7 +429,7 @@ export default function ProductosPage() {
           {/* Main Content */}
           <div className="flex-1">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 sticky top-[70px] z-30 bg-background/95 backdrop-blur py-2">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 sticky top-14 z-30 bg-background/95 backdrop-blur py-2">
               <div className="flex items-center gap-2">
                 <h2 className="font-display text-2xl font-bold">
                   {selectedCategories.includes("Todos") 
@@ -675,7 +671,7 @@ export default function ProductosPage() {
                       <div className="p-4 flex flex-col flex-1">
                         <div className="mb-2">
                           <Badge variant="secondary" className="text-[10px] px-2 py-0.5 h-5">
-                            {producto.categorias?.nombre ?? "General"}
+                            {department(producto.categorias?.nombre, producto.sku)}
                           </Badge>
                         </div>
                         

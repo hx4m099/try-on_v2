@@ -2,12 +2,13 @@
 
 import { useReducedMotion } from "@/components/storefront/use-reduced-motion"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import useEmblaCarousel from "embla-carousel-react"
 import { LiveFitting } from "./live-fitting"
 import { TransitionLink as Link } from "@/components/storefront/transition-link"
 import { ArrowLeft, ArrowRight, Camera } from "lucide-react"
+import { department } from "@/lib/department"
 import { catalogPhotos } from "@/lib/catalog-image"
 import { missingStudioProducts, studioCollection, studioHref } from "@/lib/studio-collection"
 import { wearableUrl } from "@/lib/wearable"
@@ -15,22 +16,25 @@ import { useHomeInventory } from "./home-inventory"
 import { formatCurrency } from "./types"
 import { ProductPhoto } from "./product-photo"
 
+
 const studio = studioCollection.map(item => ({
   id: item.id, name: item.nombre, href: studioHref(item.id), photos: catalogPhotos(item.id),
   price: item.price, category: item.category, camera: item.wearableGlb,
 }))
 export function HomeCatalog() {
   const { products, failed, retry } = useHomeInventory()
-  const [viewport, carousel] = useEmblaCarousel({ align: "start", containScroll: "trimSnaps" })
+  const [viewport, carousel] = useEmblaCarousel({ align: "start", containScroll: "trimSnaps", slidesToScroll: "auto" })
   const [edge, setEdge] = useState({ start: true, end: false })
   const [category, setCategory] = useState("")
   const reduced = useReducedMotion()
-  const inventory = (products ?? []).map(p => ({
-    id: p.id, name: p.nombre, href: "/productos/" + p.id, photos: catalogPhotos(p.sku, p.metadata),
-    price: p.valor_unitario, category: p.categorias?.nombre ?? "Sin categoría", camera: wearableUrl(p.metadata),
-  }))
-  const cards = [...inventory, ...missingStudioProducts(studio, products ?? [])].sort((a,b) => Number(Boolean(b.photos.length)) - Number(Boolean(a.photos.length)))
-  const visible = cards.filter(item => !category || item.category === category)
+  const cards = useMemo(() => {
+    const inventory = (products ?? []).map(p => ({
+      id: p.id, name: p.nombre, href: "/productos/" + p.id, photos: catalogPhotos(p.sku, p.metadata),
+      price: p.valor_unitario, category: department(p.categorias?.nombre, p.sku), camera: wearableUrl(p.metadata),
+    }))
+    return [...inventory, ...missingStudioProducts(studio, products ?? [])].sort((a,b) => Number(Boolean(b.photos.length)) - Number(Boolean(a.photos.length)))
+  }, [products])
+  const visible = useMemo(() => cards.filter(item => !category || item.category === category), [cards, category])
   const categories = [...new Set(cards.map(item => item.category))]
   useEffect(() => {
     if (!carousel) return
@@ -49,7 +53,7 @@ export function HomeCatalog() {
     <div className="store-categories" role="group" aria-label="Filtrar por categoría">
       {["", ...categories].map(value => <button key={value} onClick={() => setCategory(value)} aria-pressed={category === value}>{value || "Todas"}</button>)}
     </div>
-    <div className="collection-editorial"><div className="editorial-still" role="img" aria-label="Fotografía editorial de una chaqueta negra de cuero"/>
+    <div className="collection-editorial">
     <div ref={viewport} className="collection-window"><ul className="collection-track" aria-label="Prendas del catálogo">
       <AnimatePresence initial={false}>
         {visible.map(item => <motion.li key={item.id} layout={!reduced} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, width: 0 }} transition={{ duration: reduced ? 0 : 0.18 }}>

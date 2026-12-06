@@ -9,7 +9,7 @@ export function ProductPhoto({ photos, name, sizes }: { photos: string[]; name: 
   const available = photos.filter(src => !failed.includes(src))
   const [front, alternate] = available
   const fail = (src: string) => setFailed(previous => [...previous, src])
-  if (!front) return null
+  if (!front) return <div className="photo-unavailable">Imagen pendiente</div>
   return <div className="product-photo" data-ready={ready}>
     <Image src={front} alt={name} fill sizes={sizes} onLoad={() => setReady(true)} onError={() => fail(front)} />
     {alternate && <Image className="photo-alternate" src={alternate} alt="" fill sizes={sizes} onError={() => fail(alternate)} />}
