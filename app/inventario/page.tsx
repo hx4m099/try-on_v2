@@ -46,9 +46,8 @@ import {
   getInitialProductForm,
   getInitialStockForm,
   buildProductMetadata,
-  getProductLensId,
 } from "@/components/inventory/utils"
-import { extractLensIdFromUrl } from "@/components/virtual-try-on/types"
+import { isWearableUrl, wearableUrl } from "@/lib/wearable"
 import { AdminGuard } from "@/components/auth/admin-guard"
 
 const ALL_LOCATIONS_VALUE = "all"
@@ -190,7 +189,6 @@ export default function InventarioPage() {
   const abrirModalEditarProducto = (producto: InventoryProduct) => {
     setProductoEnEdicion(producto)
     const metadataImageUrl = producto.metadata?.image_url
-    const productLensId = getProductLensId(producto)
     const primerItem = producto.inventario_items?.[0]
     const fallbackLocationId =
       primerItem?.bodega_id ?? primerItem?.bodega?.id ?? locations[0]?.id ?? ""
@@ -213,15 +211,6 @@ export default function InventarioPage() {
       quantity: item.cantidad || 0
     }))
 
-    // Map existing lens assets to form state
-    const lenses = (producto.lens_assets || []).map(asset => {
-      const metadata = asset.metadata as any || {}
-      return {
-        id: asset.id,
-        lensId: metadata.lens_id || metadata.lensId || extractLensIdFromUrl(asset.url) || "",
-        colorCode: metadata.color_code || metadata.colorCode || ""
-      }
-    })
 
     setProductForm({
       id: producto.id,
@@ -233,13 +222,12 @@ export default function InventarioPage() {
       estado: producto.estado ?? "disponible",
       destacado: Boolean(producto.destacado),
       imageUrl: typeof metadataImageUrl === "string" ? metadataImageUrl : "",
-      lensId: productLensId,
+      wearableGlb: wearableUrl(producto.metadata) ?? "",
       stockInicial: "0",
       bodegaId: fallbackLocationId,
       tallas,
       colores,
       inventory,
-      lenses,
     })
     setProductDialogOpen(true)
   }
@@ -265,6 +253,11 @@ export default function InventarioPage() {
   const handleGuardarProducto = async () => {
     if (!productForm.nombre.trim()) {
       toast({ title: "El nombre es obligatorio", variant: "destructive" })
+      return
+    }
+
+    if (productForm.wearableGlb.trim() && !isWearableUrl(productForm.wearableGlb.trim())) {
+      toast({ title: "Usa una ruta local o una URL HTTPS a un archivo .glb", variant: "destructive" })
       return
     }
 
@@ -406,8 +399,8 @@ export default function InventarioPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <MetricCard label="Total Productos" value={productosFiltrados.length.toString()} />
-            <MetricCard label="Unidades en Stock" value={totalStock.toString()} />
+            <MetricCard label="Total Productos" value={productosFiltrados.length} />
+            <MetricCard label="Unidades en Stock" value={totalStock} />
             <MetricCard label="Valor Total" value={`$${totalValor.toLocaleString()}`} />
           </div>
         </div>
@@ -531,7 +524,7 @@ export default function InventarioPage() {
                     const precio = producto.valor_unitario ?? 0
                     const rawImage = producto.metadata?.image_url
                     const imagen = typeof rawImage === "string" && rawImage.length > 0 ? rawImage : "/placeholder.svg"
-                    const hasLens = getProductLensId(producto).length > 0
+                    const cameraReady = wearableUrl(producto.metadata)
 
                     return (
                       <TableRow key={producto.id} className="hover:bg-muted/30">
@@ -589,8 +582,8 @@ export default function InventarioPage() {
                         <TableCell>
                           <div className="flex items-center gap-2">
                             <Badge className="bg-success/10 text-success border-success/20 capitalize">{producto.estado}</Badge>
-                            {hasLens ? (
-                              <Badge className="border-emerald-500/30 bg-emerald-500/15 text-emerald-500">Lens</Badge>
+                            {cameraReady ? (
+                              <Badge className="border-emerald-500/30 bg-emerald-500/15 text-emerald-500">Con cámara</Badge>
                             ) : null}
                           </div>
                         </TableCell>

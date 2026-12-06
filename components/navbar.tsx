@@ -1,5 +1,7 @@
 "use client"
 
+import { motion } from "framer-motion"
+
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
@@ -240,11 +242,13 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 prefetch={true}
-                className={`text-sm transition-colors ${
+                aria-current={pathname === link.href ? "page" : undefined}
+                className={`relative text-sm transition-colors ${
                   pathname === link.href ? "text-foreground font-medium" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {link.label}
+                {pathname === link.href && <motion.span layoutId="nav-indicator" className="nav-indicator" />}
               </Link>
             ))}
           </div>

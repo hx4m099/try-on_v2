@@ -1,0 +1,20 @@
+{
+  "hero": {
+    "image": "/editorial/chaqueta.webp",
+    "alt": "Chaqueta negra de cuero con cremallera y solapas sobre tejido blanco",
+    "frames": []
+  },
+  "products": {
+    "RES-LIM-210": ["/prendas/look-lima.webp"],
+    "HYB-MTR-350": ["/prendas/look-metro.webp"],
+    "SAS-GRA-101": [],
+    "ATH-NEB-001": [],
+    "ATH-ION-002": [],
+    "SKU-AR-001": [],
+    "polo-rayas": ["/prendas/polo-estudio.webp"],
+    "vestido-vino": ["/prendas/vestido-vino.webp"],
+    "vestido-jade": ["/prendas/vestido-jade.webp"],
+    "capa-corta": ["/prendas/capa-corta.webp"],
+    "falda-plisada": ["/prendas/falda-plisada.webp"]
+  }
+}

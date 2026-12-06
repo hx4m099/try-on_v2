@@ -32,17 +32,6 @@ export const settingsPayloadSchema = z.object({
     theme: z.enum(["light", "dark", "system"]),
     animations: z.boolean(),
   }),
-  lens: z.object({
-    apiKey: z
-      .string()
-      .trim()
-      .max(255, "La API key es demasiado larga")
-      .optional()
-      .or(z.literal(""))
-      .transform((value) => (value ? value : null)),
-    renderQuality: z.enum(["standard", "high"]),
-    advancedFaceTracking: z.boolean(),
-  }),
   security: z.object({
     twoFactor: z.boolean(),
   }),

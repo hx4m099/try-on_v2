@@ -69,7 +69,7 @@ export function ProfileCard({ form, email, onChange }: ProfileCardProps) {
           </div>
         </div>
         <p className="text-sm text-muted-foreground">
-          Los ajustes de notificaciones, apariencia y Lens Studio se guardarán junto con tus datos de perfil.
+          Los ajustes de notificaciones y apariencia se guardarán junto con tus datos de perfil.
         </p>
       </CardContent>
     </Card>

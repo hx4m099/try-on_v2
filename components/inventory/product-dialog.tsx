@@ -364,6 +364,13 @@ export function ProductDialog({
             </div>
           </div>
 
+          <div className="grid gap-2">
+            <Label htmlFor="wearable-glb">Prenda para el probador con cámara</Label>
+            <Input id="wearable-glb" aria-describedby="wearable-help" placeholder="/probador/ropa/mi-prenda.glb"
+              value={productForm.wearableGlb} onChange={handleInputChange("wearableGlb")} />
+            <p id="wearable-help" className="text-sm text-muted-foreground">Usa un GLB con el rig de torso de TRYON. Deja el campo vacío para vender la prenda solo con fotos.</p>
+          </div>
+
           {!isEditing && (
             <div className="grid gap-4 bg-muted/30 p-4 rounded-lg border border-border/50">
               <div className="flex items-center justify-between">

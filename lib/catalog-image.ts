@@ -1,9 +1,11 @@
-// Catalog photography takes precedence over the category illustration.
-export function catalogImage(name: string, photo?: string) {
-  if (photo) return photo
-  const styles: [RegExp, string][] = [
-    [/gafas/i, "gafas"], [/jogger/i, "jogger"], [/blazer|chaqueta/i, "chaqueta"],
-  ]
-  const style = styles.find(([pattern]) => pattern.test(name))?.[1] ?? "camisa"
-  return `/catalogo/${style}.webp`
+import media from "./product-media.json"
+
+const productPhotos: Record<string, string[]> = media.products
+
+export function catalogPhotos(key?: string | null, metadata?: Record<string, unknown> | null) {
+  const configured = productPhotos[key?.replace(/^STUDIO-/, "") ?? ""] ?? []
+  const gallery = Array.isArray(metadata?.gallery) ? metadata.gallery : []
+  return [...new Set([metadata?.image_url, ...gallery, ...configured].filter(
+    (url): url is string => typeof url === "string" && /^(https:\/\/|\/[^/])/.test(url),
+  ))]
 }

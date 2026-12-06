@@ -17,7 +17,7 @@ export function GarmentGallery({ name, cover, gallery }: { name: string; cover?:
     <>
       <div className="relative aspect-[4/5] max-h-[68svh] w-full overflow-hidden rounded-2xl border bg-muted">
         {photo ? <>
-          <Image src={photo} alt={name} fill sizes="(min-width: 1024px) 56vw, 100vw" className="object-contain" onError={() => setFailed(previous => [...previous, photo])} />
+          <Image src={photo} alt={name} fill sizes="(min-width: 1024px) 56vw, 100vw" className="object-contain motion-safe:transition-transform motion-safe:duration-500 motion-safe:hover:scale-110" onError={() => setFailed(previous => [...previous, photo])} />
           <Dialog>
             <DialogTrigger asChild><Button variant="secondary" className="absolute bottom-4 right-4"><ZoomIn /> Ampliar foto</Button></DialogTrigger>
             <DialogContent className="sm:max-w-4xl">

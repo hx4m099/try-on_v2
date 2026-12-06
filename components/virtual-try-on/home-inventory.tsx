@@ -11,7 +11,7 @@ type Product = {
   destacado?: boolean
   valor_unitario: number | null
   categorias?: { id: string; nombre: string }
-  metadata?: { material?: string; image_url?: string; wearable_id?: string }
+  metadata?: { material?: string; image_url?: string; wearable_id?: string; wearable_glb?: string; gallery?: string[] }
 }
 
 const Inventory = createContext<{ products: Product[] | null; failed: boolean; retry: () => void }>({

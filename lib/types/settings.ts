@@ -9,12 +9,6 @@ export type SettingsAppearance = {
   animations: boolean
 }
 
-export type SettingsLensPreferences = {
-  apiKey: string | null
-  renderQuality: "standard" | "high"
-  advancedFaceTracking: boolean
-}
-
 export type SettingsSecurity = {
   twoFactor: boolean
 }
@@ -22,7 +16,6 @@ export type SettingsSecurity = {
 export type SettingsPreferences = {
   notifications: SettingsNotifications
   appearance: SettingsAppearance
-  lens: SettingsLensPreferences
   security: SettingsSecurity
 }
 
@@ -57,6 +50,5 @@ export type SettingsUpdatePayload = {
   company: string | null
   notifications: SettingsNotifications
   appearance: SettingsAppearance
-  lens: SettingsLensPreferences
   security: SettingsSecurity
 }

@@ -13,7 +13,7 @@ import type { SettingsMetrics, SettingsResponseData } from "@/lib/types/settings
 import { ProfileCard } from "@/components/settings/profile-card"
 import { NotificationsCard } from "@/components/settings/notifications-card"
 import { AppearanceCard } from "@/components/settings/appearance-card"
-import { LensCard } from "@/components/settings/lens-card"
+import Link from "next/link"
 import { SecurityCard } from "@/components/settings/security-card"
 import { MetricsCard } from "@/components/settings/metrics-card"
 import { type SettingsFormState, type PasswordFormState } from "@/components/settings/types"
@@ -37,11 +37,6 @@ export default function ConfiguracionPage() {
       company: data.profile.company ?? "",
       notifications: data.preferences.notifications,
       appearance: data.preferences.appearance,
-      lens: {
-        apiKey: data.preferences.lens.apiKey ?? "",
-        renderQuality: data.preferences.lens.renderQuality,
-        advancedFaceTracking: data.preferences.lens.advancedFaceTracking,
-      },
       security: data.preferences.security,
     })
     setEmail(data.profile.email)
@@ -72,7 +67,6 @@ export default function ConfiguracionPage() {
     try {
       const trimmedPhone = form.phone.trim()
       const trimmedCompany = form.company.trim()
-      const trimmedLensKey = form.lens.apiKey.trim()
 
       const payload = {
         displayName: form.displayName.trim(),
@@ -80,10 +74,6 @@ export default function ConfiguracionPage() {
         company: trimmedCompany,
         notifications: form.notifications,
         appearance: form.appearance,
-        lens: {
-          ...form.lens,
-          apiKey: trimmedLensKey,
-        },
         security: form.security,
       }
 
@@ -159,7 +149,7 @@ export default function ConfiguracionPage() {
                 <ProfileCard form={form} email={email} onChange={setForm} />
                 <NotificationsCard form={form} onChange={setForm} />
                 <AppearanceCard form={form} onChange={setForm} />
-                <LensCard form={form} onChange={setForm} />
+                <Card><CardContent className="space-y-2 py-6"><h2 className="font-semibold">Probador con cámara</h2><p className="text-sm text-muted-foreground">Asocia el archivo GLB de cada prenda desde su ficha de inventario.</p><Link className="underline" href="/inventario">Abrir inventario</Link></CardContent></Card>
                 <SecurityCard form={form} onChange={setForm} onPasswordSubmit={handlePasswordSubmit} />
                 {metrics && <MetricsCard metrics={metrics} />}
 

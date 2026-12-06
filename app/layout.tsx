@@ -1,5 +1,6 @@
 import type React from "react"
 import type { Metadata } from "next"
+import { SiteMotion } from "@/components/storefront/site-motion"
 import { Toaster } from "@/components/ui/toaster"
 import { Navbar } from "@/components/navbar"
 import "./globals.css"
@@ -26,11 +27,11 @@ export default function RootLayout({
     <html lang="es" suppressHydrationWarning>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <Suspense>
+          <SiteMotion><Suspense>
             <Navbar />
           </Suspense>
           {children}
-          <Toaster />
+          <Toaster /></SiteMotion>
         </ThemeProvider>
       </body>
     </html>

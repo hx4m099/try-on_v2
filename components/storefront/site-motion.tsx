@@ -1,0 +1,25 @@
+"use client"
+
+import { useReducedMotion } from "@/components/storefront/use-reduced-motion"
+
+import { useEffect } from "react"
+import { MotionConfig, motion, useScroll } from "framer-motion"
+import Lenis from "lenis"
+import "lenis/dist/lenis.css"
+
+export function SiteMotion({ children }: { children: React.ReactNode }) {
+  const reduced = useReducedMotion()
+  const { scrollYProgress } = useScroll()
+  useEffect(() => {
+    if (reduced || !matchMedia("(hover: hover) and (pointer: fine)").matches) return
+    const lenis = new Lenis({
+      autoRaf: true, duration: 0.68, allowNestedScroll: true,
+      prevent: node => Boolean(node.closest('[role="dialog"], [role="listbox"], [data-lenis-prevent]')) || document.body.hasAttribute("data-scroll-locked"),
+    })
+    return () => lenis.destroy()
+  }, [reduced])
+  return <MotionConfig reducedMotion="user">
+    <motion.div className="reading-progress" style={{ scaleX: scrollYProgress }} aria-hidden />
+    {children}
+  </MotionConfig>
+}

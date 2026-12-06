@@ -23,7 +23,7 @@ function fitShoulderSeams(geometry) {
   geometry.computeBoundingSphere()
 }
 const loader = new GLTFLoader()
-const profiles = new Set(["polo"])
+const requiredBones = ["hip", "chest", "Larm", "Rarm"]
 
 export class WearableRenderer {
   constructor(canvas) {
@@ -45,34 +45,40 @@ export class WearableRenderer {
       mesh.renderOrder=-1;this.scene.add(mesh);return mesh
     })
   }
-  select(style,color){
-    const key=style+color
+  select(key){
     if(this.key===key)return
     this.key=key
     this.clearGarment()
     this.error=false
-    if(!profiles.has(style)){this.error=true;return}
-    loader.load('/probador/ropa/'+style+'.glb',({scene})=>{
+    loader.load(key,({scene})=>{
       if(this.key!==key || this.disposed){this.disposeMesh(scene);return}
+      const joints = new Set()
+      scene.traverse(node => {
+        if (node.isSkinnedMesh) node.skeleton.bones.forEach(bone => joints.add(bone.name))
+      })
+      if (!requiredBones.every(name => joints.has(name))) {
+        this.disposeMesh(scene)
+        this.error = "La prenda necesita el rig de torso de TRYON."
+        return
+      }
       this.root=scene;this.scene.add(scene);this.bones={}
       scene.traverse(node=>{
         if(node.isBone)this.bones[node.name]=node
         if(node.isSkinnedMesh){
-          if(style==='polo')fitShoulderSeams(node.geometry)
+          if(key==='/probador/ropa/polo.glb')fitShoulderSeams(node.geometry)
           node.frustumCulled=false;node.castShadow=true;node.receiveShadow=true
           node.material.side=T.DoubleSide
-          if(style!=="polo")node.material.color.set(color || (style==='falda-plisada'?'#822940':'#3b6357'))
           if(node.material.name.startsWith('Trim'))node.material.color.multiplyScalar(.62)
         }
       })
-    },undefined,()=>{if(this.key===key)this.error=true})
+    },undefined,()=>{if(this.key===key)this.error="No se pudo cargar la prenda. Comprueba el archivo y su acceso."})
   }
   disposeMesh(root){root.traverse(n=>{if(n.isMesh){n.material.map?.dispose();n.geometry.dispose();n.material.dispose();n.skeleton?.dispose()}})}
   clearGarment(){if(this.root){this.scene.remove(this.root);this.disposeMesh(this.root);this.root=null}}
   clear(){this.renderer.clear();this.filtered=null;this.distance=null}
-  draw(points,world,style,color,width,height){
-    this.select(style,color)
-    if(!this.root){this.clear();return this.error?'No se pudo cargar la prenda.':'Cargando prenda…'}
+  draw(points,world,src,width,height){
+    this.select(src)
+    if(!this.root){this.clear();return this.error || 'Cargando prenda…'}
     if(this.renderer.domElement.width!==width || this.renderer.domElement.height!==height){
       this.renderer.setSize(width,height,false);this.camera.aspect=width/height;this.camera.updateProjectionMatrix()
     }
@@ -124,9 +130,9 @@ export class WearableRenderer {
       matrix.decompose(bone.position,bone.quaternion,bone.scale)
     }
     const shoulderWidth=shoulderAxis.length()
-    const size=vec(shoulderWidth/(style==='polo'?.365:.4),up.length()/.48,shoulderWidth/.4)
+    const size=vec(shoulderWidth/.365,up.length()/.48,shoulderWidth/.4)
     const hipSize=size.clone()
-    if(style==='polo')hipSize.x=T.MathUtils.clamp(hipAxis.length()/.255,size.x*.85,size.x*1.22)
+    hipSize.x=T.MathUtils.clamp(hipAxis.length()/.255,size.x*.85,size.x*1.22)
     apply('hip',waist,vec(0,0,0),basis(hipAxis,up),hipSize)
     apply('chest',shoulder,vec(0,.48,0),rotation,size)
     apply('head',mid(p[2],p[5]),vec(0,0,0),basis(p[2].clone().sub(p[5]),up),vec(1,1,1).multiplyScalar(p[2].distanceTo(p[5])/.068))
@@ -159,7 +165,7 @@ export class WearableRenderer {
     // Depth-only neck and upper sternum: show the camera through the opening
     // while retaining cloth that is closer than the skin.
     const neck=this.masks[6], sternum=this.masks[7]
-    neck.visible=sternum.visible=style==='polo'
+    neck.visible=sternum.visible=true
     if(neck.visible){
       const vertical=up.clone().normalize(), forward=vec(0,0,1).transformDirection(rotation)
       const ears=mid(p[7],p[8])

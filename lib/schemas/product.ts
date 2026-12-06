@@ -1,3 +1,4 @@
+import { isWearableUrl } from "@/lib/wearable"
 import { z } from "zod"
 
 const lensAssetPayloadSchema = z
@@ -15,19 +16,19 @@ const lensAssetPayloadSchema = z
 
 export const productPayloadSchema = z.object({
   nombre: z.string().min(2, "El nombre es obligatorio"),
-  sku: z.string().max(64).optional().or(z.literal("")),
-  categoria_id: z.string().uuid().optional().or(z.literal("")),
+  sku: z.string().max(64).nullish().or(z.literal("")),
+  categoria_id: z.string().uuid().nullish().or(z.literal("")),
   valor_unitario: z
     .number({ invalid_type_error: "El precio debe ser numérico" })
     .min(0, "El precio debe ser positivo")
     .nullable()
     .optional(),
-  descripcion: z.string().optional().or(z.literal("")),
+  descripcion: z.string().nullish().or(z.literal("")),
   estado: z.enum(["disponible", "reservada", "inactiva"]),
   destacado: z.boolean().default(false),
   tallas: z.array(z.string()).optional().nullable(),
   colores: z.array(z.string()).optional().nullable(),
-  metadata: z.record(z.string(), z.any()).optional().nullable(),
+  metadata: z.record(z.string(), z.any()).refine(m => !("wearable_glb" in m) || isWearableUrl(m.wearable_glb), "URL de prenda GLB inválida").optional().nullable(),
   stockInicial: z.number().int().min(0).default(0),
   stockLocationId: z.string().uuid().optional().or(z.literal("")).nullable(),
   ubicacion: z.string().min(2).optional().or(z.literal("")).nullable(),

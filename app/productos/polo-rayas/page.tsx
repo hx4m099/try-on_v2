@@ -1,17 +1,20 @@
+import { redirectMigratedProduct } from "@/lib/studio-redirect"
 import { studioCollection } from "@/lib/studio-collection"
 import { formatCurrency } from "@/components/virtual-try-on/types"
-import Image from "next/image"
+import { catalogPhotos } from "@/lib/catalog-image"
+import { GarmentGallery } from "@/components/virtual-try-on/garment-gallery"
 import Link from "next/link"
 import { LiveFitting } from "@/components/virtual-try-on/live-fitting"
 
-export default function PoloPage() {
+export const dynamic = "force-dynamic"
+
+export default async function PoloPage() {
+  await redirectMigratedProduct("polo-rayas")
   return <main className="container mx-auto px-4 py-8">
     <Link href="/productos" className="underline underline-offset-4">← Volver al catálogo</Link>
     <div className="mt-8 grid gap-8 lg:grid-cols-2">
       <section aria-label="Imagen y probador de la prenda" className="space-y-4">
-        <div className="relative aspect-[4/5] rounded-xl bg-muted">
-          <Image fill priority src="/prendas/polo-estudio.webp" alt="Polo de rayas azul marino y blanco" className="object-contain" sizes="(max-width:1024px) 100vw, 50vw"/>
-        </div>
+        <GarmentGallery name="Polo de rayas" gallery={catalogPhotos("polo-rayas")} />
         <LiveFitting label="Probarme con la cámara"/>
       </section>
       <section><p className="text-muted-foreground">Polos · Colección digital del estudio</p>

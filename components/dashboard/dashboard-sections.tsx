@@ -29,7 +29,7 @@ export function ResumenSection({ context }: SectionProps) {
         return (
           <Card
             key={card.id}
-            className={`${panelClass} overflow-hidden rounded-3xl border border-white/60 dark:border-slate-700/60 bg-gradient-to-b from-white/95 via-white/90 to-slate-50/80 p-6 shadow-[0_12px_25px_rgba(15,23,42,0.08)] backdrop-blur-xl`}
+            className={`${panelClass} overflow-hidden rounded-3xl border border-white/60 dark:border-slate-700/60 bg-gradient-to-b from-white/95 via-white/90 to-slate-50/80 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 p-6 shadow-[0_12px_25px_rgba(15,23,42,0.08)] backdrop-blur-xl`}
           >
             <div className="flex items-start justify-between gap-4">
               <div 
@@ -102,7 +102,6 @@ export function InventarioSection({ context }: SectionProps) {
     <section className="grid gap-6 xl:grid-cols-12">
       <Card
         className={`${panelClass} xl:col-span-7`}
-        style={{ background: "linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%)" }}
       >
         <CardHeader className="flex flex-col gap-2 border-b border-slate-100 dark:border-slate-800/80 p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -132,7 +131,6 @@ export function InventarioSection({ context }: SectionProps) {
 
       <Card
         className={`${panelClass} xl:col-span-5`}
-        style={{ background: "linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%)" }}
       >
         <CardHeader className="p-6 pb-4">
           <CardTitle className="text-lg font-semibold text-slate-900 dark:text-slate-50">Estado del inventario</CardTitle>
@@ -190,7 +188,6 @@ export function DemandaSection({ context }: SectionProps) {
     <section className="grid gap-6 xl:grid-cols-12">
       <Card
         className={`${panelClass} xl:col-span-12`}
-        style={{ background: "linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%)" }}
       >
         <CardHeader className="flex flex-col gap-3 border-b border-slate-100 dark:border-slate-800 pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -226,7 +223,6 @@ export function CatalogoSection({ context }: SectionProps) {
     <section className="grid gap-6 xl:grid-cols-12">
       <Card
         className={`${panelClass} xl:col-span-12`}
-        style={{ background: "linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%)" }}
       >
         <CardHeader className="p-6 pb-4">
           <CardTitle className="text-lg font-semibold text-slate-900 dark:text-slate-50">Tráfico del catálogo</CardTitle>
@@ -255,7 +251,6 @@ export function CatalogoSection({ context }: SectionProps) {
 
       <Card
         className={`${panelClass} xl:col-span-7`}
-        style={{ background: "linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%)" }}
       >
         <CardHeader className="flex flex-col gap-3 p-6 pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -304,7 +299,6 @@ export function CatalogoSection({ context }: SectionProps) {
 
       <Card
         className={`${panelClass} xl:col-span-5`}
-        style={{ background: "linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%)" }}
       >
         <CardHeader className="p-6 pb-4">
           <CardTitle className="text-lg font-semibold text-slate-900 dark:text-slate-50">Categorías activas</CardTitle>
@@ -343,7 +337,6 @@ export function ProbadorSection({ context }: SectionProps) {
     <section className="grid gap-6 xl:grid-cols-12">
       <Card
         className={`${panelClass} xl:col-span-7 p-6`}
-        style={{ background: "linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%)" }}
       >
         <CardHeader className="flex flex-col gap-3 border-b border-slate-100 dark:border-slate-800/80 pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -370,7 +363,6 @@ export function ProbadorSection({ context }: SectionProps) {
 
       <Card
         className={`${panelClass} xl:col-span-5`}
-        style={{ background: "linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%)" }}
       >
         <CardHeader className="flex flex-wrap items-center justify-between gap-4 border-none p-6 pb-3">
           <div>
@@ -398,7 +390,6 @@ export function AlertasSection({ context }: SectionProps) {
     <section className="grid gap-6 xl:grid-cols-12">
       <Card
         className={`${panelClass} xl:col-span-8`}
-        style={{ background: "linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%)" }}
       >
         <CardHeader className="flex flex-col gap-3 p-6 pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -457,7 +448,6 @@ export function AlertasSection({ context }: SectionProps) {
 
       <Card
         className={`${panelClass} xl:col-span-4`}
-        style={{ background: "linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%)" }}
       >
         <CardHeader className="p-6 pb-4">
           <CardTitle className="text-lg font-semibold text-slate-900 dark:text-slate-50">Resumen de alertas</CardTitle>
@@ -507,7 +497,6 @@ export function OperacionesSection({ context }: SectionProps) {
     <section className="grid gap-6 xl:grid-cols-12">
       <Card
         className={`${panelClass} xl:col-span-7`}
-        style={{ background: "linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%)" }}
       >
         <CardHeader className="p-6 pb-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -562,7 +551,6 @@ export function OperacionesSection({ context }: SectionProps) {
 
       <Card
         className={`${panelClass} xl:col-span-5`}
-        style={{ background: "linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%)" }}
       >
         <CardHeader className="flex flex-col gap-3 p-6 pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -598,7 +586,6 @@ export function OperacionesSection({ context }: SectionProps) {
 
       <Card
         className={`${panelClass} xl:col-span-8 xl:col-start-3`}
-        style={{ background: "linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%)" }}
       >
         <CardHeader className="p-6 pb-4">
           <CardTitle className="text-lg font-semibold text-slate-900 dark:text-slate-50">Movimientos recientes</CardTitle>

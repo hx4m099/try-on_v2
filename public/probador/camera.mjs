@@ -74,7 +74,7 @@ class LiveGarment extends HTMLElement {
           const result=model.detectForVideo(captured,performance.now())
           const pts=result.landmarks[0],world=result.worldLandmarks[0]
           if(pts && world && Math.max(pts[11].visibility,pts[12].visibility)>.45 && Math.max(pts[23].visibility,pts[24].visibility)>.4){
-            const status=view.draw(pts,world,this.dataset.style,this.dataset.color,video.videoWidth,video.videoHeight)
+            const status=view.draw(pts,world,this.dataset.src,video.videoWidth,video.videoHeight)
             captured.style.visibility=canvas.style.visibility=status==='Seguimiento activo'?'visible':'hidden'
             const [left,right]=[world[11],world[12]]
             const width=Math.hypot(left.x-right.x,left.y-right.y,left.z-right.z)*100

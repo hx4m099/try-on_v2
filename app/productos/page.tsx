@@ -1,14 +1,16 @@
 "use client"
 
-import { studioCollection, catalogPreviews, hasCameraFitting, isSeedProduct, studioHref } from "@/lib/studio-collection"
-import Image from "next/image"
+import { wearableUrl } from "@/lib/wearable"
+import { studioCollection, missingStudioProducts, isSeedProduct, studioHref } from "@/lib/studio-collection"
+
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { Camera, ChevronDown, Loader2, SlidersHorizontal } from "lucide-react"
 
 import { apiFetch } from "@/lib/api-client"
-import { catalogImage } from "@/lib/catalog-image"
+import { ProductPhoto } from "@/components/virtual-try-on/product-photo"
+import { catalogPhotos } from "@/lib/catalog-image"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -44,7 +46,7 @@ type Producto = {
 const studioProducts: Producto[] = studioCollection.map(item => ({
   id: item.id, sku: null, nombre: item.nombre, descripcion: null, categoria_id: null,
   categorias: { id: item.category, nombre: item.category }, valor_unitario: item.price,
-  metadata: { studio: true, image_url: item.image, wearable_id: item.wearableId },
+  metadata: { studio: true, image_url: item.image, wearable_glb: item.wearableGlb },
   destacado: false, estado: "catalogo", colores: [item.color],
 }))
 
@@ -124,7 +126,7 @@ export default function ProductosPage() {
         }
       })
 
-      setProductos([...studioProducts, ...productos])
+      setProductos([...missingStudioProducts(studioProducts, productos), ...productos])
       setCategorias(categoriasResponse.data ?? [])
     } catch (error) {
       console.error(error)
@@ -188,7 +190,7 @@ export default function ProductosPage() {
            return selectedColors.includes(code)
         }))
 
-      const matchAr = !cameraOnly || hasCameraFitting(producto.metadata?.wearable_id)
+      const matchAr = !cameraOnly || wearableUrl(producto.metadata)
 
       const price = producto.valor_unitario || 0
       const matchPrice = price >= priceRange[0] && price <= priceRange[1]
@@ -646,12 +648,7 @@ export default function ProductosPage() {
                       }`}
                     >
                       <div className="relative overflow-hidden bg-accent aspect-[4/5]">
-                        <Image
-                          src={catalogImage(producto.nombre, producto.metadata?.image_url || catalogPreviews.get(producto.sku ?? ""))}
-                          alt={producto.metadata?.image_url || catalogPreviews.has(producto.sku ?? "") ? producto.nombre : "Ilustración orientativa de la categoría"}
-                          fill
-                          className="object-contain p-3 transition-transform duration-300 motion-safe:group-hover:scale-[1.035]"
-                        />
+                        <ProductPhoto photos={catalogPhotos(producto.sku ?? producto.id, producto.metadata)} name={producto.nombre} sizes="(min-width: 1024px) 24vw, 48vw" />
                         
 
 
@@ -668,7 +665,7 @@ export default function ProductosPage() {
                               Nuevo
                             </Badge>
                           )}
-                          {hasCameraFitting(producto.metadata?.wearable_id) && (
+                          {wearableUrl(producto.metadata) && (
                             <Badge className="border-transparent bg-foreground text-background text-[10px] md:text-xs">
                               <Camera className="mr-1 h-3 w-3" /> Con cámara
                             </Badge>

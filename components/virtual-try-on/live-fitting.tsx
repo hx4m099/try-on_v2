@@ -1,17 +1,38 @@
 "use client"
 
 import { createElement, useEffect, useCallback, useState } from "react"
+import { apiFetch } from "@/lib/api-client"
+import { wearableUrl, poloGlb } from "@/lib/wearable"
 import Script from "next/script"
 import { Camera } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 
-export function LiveFitting({ label = "Probar polo de rayas", chart }: { label?: string; chart?: {size:string; min_cm:number; max_cm:number}[] } = {}) {
+export function LiveFitting({ label = "Probarme con la cámara", src = poloGlb, name = "Polo de rayas", chart }: { label?: string; src?: string; name?: string; chart?: {size:string; min_cm:number; max_cm:number}[] } = {}) {
   const [open,setOpen]=useState(false), [running,setRunning]=useState(false)
   const [message,setMessage]=useState("Preparando la cámara…")
   const [devices,setDevices]=useState<{id:string;label:string}[]>([])
   const [width,setWidth]=useState<number|null>(null)
-  const sizes=width && Array.isArray(chart) ? chart.filter(row=>row && typeof row.size==="string" && width>=row.min_cm && width<=row.max_cm) : []
+  type CameraChoice = { id: string; name: string; src: string; chart?: typeof chart }
+  const [choices, setChoices] = useState<CameraChoice[]>([])
+  const [choiceId, setChoiceId] = useState("")
+  const current = choices.find(item => item.id === choiceId) ?? { id: "", name, src, chart }
+  useEffect(() => {
+    if (!open) return
+    const controller = new AbortController()
+    type Product = { id: string; nombre: string; metadata?: Record<string, unknown> & { shoulder_size_chart?: typeof chart } }
+    apiFetch<{ data: Product[] }>("/api/products", { signal: controller.signal })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return
+        setChoices(data.flatMap(product => {
+          const url = wearableUrl(product.metadata)
+          if (!url || (product.nombre === name && url === src)) return []
+          return [{ id: product.id, name: product.nombre, src: url, chart: product.metadata?.shoulder_size_chart }]
+        }))
+      }).catch(() => {})
+    return () => controller.abort()
+  }, [open, name, src])
+  const sizes=width && Array.isArray(current.chart) ? current.chart.filter(row=>row && typeof row.size==="string" && width>=row.min_cm && width<=row.max_cm) : []
   const [device,setDevice]=useState("")
   const [activeDevice,setActiveDevice]=useState("")
   const listen = useCallback((node: HTMLDivElement | null) => {
@@ -33,16 +54,23 @@ export function LiveFitting({ label = "Probar polo de rayas", chart }: { label?:
   useEffect(()=>{
     if(open)import("./wearable-renderer").then(setEngine).catch(()=>setMessage("No se pudo iniciar el probador."))
   },[open])
-  return <Dialog open={open} onOpenChange={value=>{setOpen(value);setRunning(value);setMessage("Preparando la cámara…")}}>
+  return <Dialog open={open} onOpenChange={value=>{setOpen(value);setRunning(value);setChoiceId("");setMessage("Preparando la cámara…")}}>
     <DialogTrigger asChild><Button className="w-full"><Camera/> {label}</Button></DialogTrigger>
     <DialogContent className="max-h-[95svh] overflow-auto">
-      <DialogTitle>Probador · Polo de rayas</DialogTitle>
+      <DialogTitle>Probador · {current.name}</DialogTitle>
+      {choices.length > 0 && <label className="grid gap-1">Prenda
+        <select value={choiceId} className="rounded-md border bg-background p-2"
+          onChange={event => { setChoiceId(event.target.value); setWidth(null) }}>
+          <option value="">{name}</option>
+          {choices.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>
+      </label>}
       {devices.length>1 && <label className="grid gap-1">Cámara<select className="rounded-md border bg-background p-2" value={device || activeDevice} onChange={event=>{setMessage("Cambiando de cámara…");setDevice(event.target.value)}}>
         {devices.map((d,index)=><option key={d.id} value={d.id}>{d.label || `Cámara ${index+1}`}</option>)}
       </select></label>}
       <DialogDescription>Encuadra los hombros y la cintura. El ajuste es aproximado y el vídeo se procesa en tu dispositivo.</DialogDescription>
       {running && engine && <div ref={listen}><Script type="module" src="/probador/camera.mjs" onError={()=>setMessage("No se pudo cargar el probador. Comprueba tu conexión.")}/>
-        {createElement("live-garment",{key:device,"data-device":device,ref:(node: HTMLElement & {createRenderer?: (canvas: HTMLCanvasElement)=>unknown} | null)=>{if(node)node.createRenderer=canvas=>new engine.WearableRenderer(canvas)}, "data-style":"polo","data-color":""})}</div>}
+        {createElement("live-garment",{key:device,"data-device":device,ref:(node: HTMLElement & {createRenderer?: (canvas: HTMLCanvasElement)=>unknown} | null)=>{if(node)node.createRenderer=canvas=>new engine.WearableRenderer(canvas)}, "data-src":current.src})}</div>}
       {running && message==="Seguimiento activo" && <p className="text-sm">{width ? `Ancho estimado entre hombros: ${width} cm. ${sizes.length===1 ? "Talla orientativa según la tabla: "+sizes[0].size : "Sin equivalencia de talla confirmada para esta prenda."}` : "Mira de frente y mantén los hombros visibles para estimar su ancho."}</p>}
       <p role="status">{running?message:"Cámara detenida."}</p>
       <Button onClick={()=>{setMessage("Preparando la cámara…");setRunning(!running)}}>{running?"Detener cámara":"Iniciar cámara"}</Button>

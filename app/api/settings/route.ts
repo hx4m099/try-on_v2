@@ -18,11 +18,6 @@ const DEFAULT_PREFERENCES: SettingsPreferences = {
     theme: "system",
     animations: true,
   },
-  lens: {
-    apiKey: null,
-    renderQuality: "high",
-    advancedFaceTracking: true,
-  },
   security: {
     twoFactor: false,
   },
@@ -39,9 +34,6 @@ const normalizePreferences = (raw: unknown): { company: string | null; preferenc
   const storedAppearance = (stored.appearance && typeof stored.appearance === "object"
     ? stored.appearance
     : {}) as Partial<SettingsPreferences["appearance"]>
-  const storedLens = (stored.lens && typeof stored.lens === "object"
-    ? stored.lens
-    : {}) as Partial<SettingsPreferences["lens"]>
   const storedSecurity = (stored.security && typeof stored.security === "object"
     ? stored.security
     : {}) as Partial<SettingsPreferences["security"]>
@@ -71,17 +63,6 @@ const normalizePreferences = (raw: unknown): { company: string | null; preferenc
           ? storedAppearance.animations
           : DEFAULT_PREFERENCES.appearance.animations,
     },
-    lens: {
-      apiKey: typeof storedLens.apiKey === "string" && storedLens.apiKey.trim() ? storedLens.apiKey.trim() : null,
-      renderQuality:
-        storedLens.renderQuality === "standard" || storedLens.renderQuality === "high"
-          ? storedLens.renderQuality
-          : DEFAULT_PREFERENCES.lens.renderQuality,
-      advancedFaceTracking:
-        typeof storedLens.advancedFaceTracking === "boolean"
-          ? storedLens.advancedFaceTracking
-          : DEFAULT_PREFERENCES.lens.advancedFaceTracking,
-    },
     security: {
       twoFactor:
         typeof storedSecurity.twoFactor === "boolean"
@@ -103,8 +84,6 @@ const mergePreferences = (existing: unknown, incoming: { company: string | null 
     base["appearance"] && typeof base["appearance"] === "object"
       ? (base["appearance"] as Record<string, unknown>)
       : {}
-  const baseLens =
-    base["lens"] && typeof base["lens"] === "object" ? (base["lens"] as Record<string, unknown>) : {}
   const baseSecurity =
     base["security"] && typeof base["security"] === "object"
       ? (base["security"] as Record<string, unknown>)
@@ -120,10 +99,6 @@ const mergePreferences = (existing: unknown, incoming: { company: string | null 
     appearance: {
       ...baseAppearance,
       ...incoming.appearance,
-    },
-    lens: {
-      ...baseLens,
-      ...incoming.lens,
     },
     security: {
       ...baseSecurity,
@@ -253,7 +228,6 @@ export async function PUT(request: Request) {
       company: incoming.company,
       notifications: incoming.notifications,
       appearance: incoming.appearance,
-      lens: incoming.lens,
       security: incoming.security,
     }
 

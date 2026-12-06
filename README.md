@@ -9,8 +9,8 @@ Sistema de gestión de inventario con probador virtual
 
 Previsualizacion del Frontend
 ```bash
-git clone https://github.com/pagalvan/TryOnWeb.git
-cd TryOnWeb
+git clone https://github.com/hx4m099/try-on_v2.git
+cd try-on_v2
 npm install
 npm run dev
 ```
@@ -90,6 +90,22 @@ El **Polo de rayas** del probador usa la geometría, las UV y la textura de “T
 
 ### Catálogo y portada
 
-La portada abre directamente el probador con cámara. El visitante también puede recorrer las imágenes del catálogo, consultar precios y abrir una ficha. El filtro **Con probador virtual** utiliza la misma compatibilidad que la ficha. Actualmente corresponde al polo de rayas.
+La portada enlaza al catálogo completo y al filtro de prendas con cámara. Cada ficha muestra su propio precio, galería y, cuando corresponde, el probador. Las fotos editoriales de la portada ilustran el servicio. Los precios y prendas a la venta proceden del catálogo.
 
-Los productos de la colección digital se mantienen en `lib/studio-collection.ts`. Las prendas de inventario conservan sus datos en Supabase. La imagen editorial de la portada se generó para TRYON WEB. Las tarjetas usan las imágenes de cada prenda o una ilustración de categoría cuando falta la fotografía.
+#### Migrar la colección al inventario
+
+Con la conexión de servidor del proyecto, ejecuta `pnpm migrate:studio`, o ejecuta `DataBase/supabase/06_catalogo_probador.sql` en SQL Editor. Ambos métodos importan los cinco productos existentes con SKU estable y precio en COP. Se pueden repetir sin sobrescribir precios o fotos editados. El stock se registra por bodega en Inventario. Las rutas históricas de las fichas apuntan a sus productos importados.
+
+#### Preparar más prendas en Blender
+
+Usa el GLB de referencia en `public/probador/ropa/polo.glb`. El perfil actual está calibrado para prendas de torso con manga corta. Trabaja en metros, exporta Y arriba con el frente hacia +Z y conserva los ejes, el origen en la cadera y las matrices de reposo del archivo de referencia. El pecho queda a 0,48 m de altura. Transfiere los pesos al rig de referencia y revisa el cuello, la sisa y el perfil del cuerpo al levantar los brazos. Exporta un GLB con piel, normales, UV y texturas embebidas.
+
+En **Inventario → Editar producto → Prenda para el probador con cámara**, guarda la ruta local o URL HTTPS pública del GLB (con CORS si es otro dominio). El formulario guarda `metadata.wearable_glb`. El motor comprueba los huesos `hip`, `chest`, `Larm` y `Rarm`. Verifica el ajuste con una persona antes de publicar la prenda. Una falda o prenda larga necesita su propia calibración y pesos. Los IDs históricos de Lens no contienen geometría que se pueda convertir.
+
+#### Cambiar imágenes y movimiento
+
+En `lib/product-media.json`, configura `products` por SKU. Usa fotos de la misma prenda en orden de portada, espalda y detalle. La ficha acepta también `metadata.image_url` y `metadata.gallery` en Supabase. Las miniaturas y el cambio al pasar el puntero aparecen cuando hay varias fotos. Para la portada usa `hero.image`, `hero.alt` y, si dispones de un giro fotografiado, una lista ordenada de 24–36 URLs en `hero.frames`. Con una sola foto se aplica un movimiento editorial suave.
+
+Los tiempos de entrada están en `components/storefront/variants.ts`, el desplazamiento en `components/storefront/site-motion.tsx` y el movimiento de la foto en `app/globals.css`. El ajuste «reducir movimiento» del dispositivo desactiva el giro, la flotación y el desplazamiento suavizado.
+
+Fotos editoriales: [chaqueta de cuero en Unsplash](https://images.unsplash.com/photo-1551028719-00167b16eac5) · [licencia Unsplash](https://unsplash.com/license) · [ejemplo de encuadre en Pexels](https://www.pexels.com/photo/6311613/) · [licencia Pexels](https://www.pexels.com/license/)

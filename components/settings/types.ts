@@ -11,11 +11,6 @@ export type SettingsFormState = {
     theme: "light" | "dark" | "system"
     animations: boolean
   }
-  lens: {
-    apiKey: string
-    renderQuality: "standard" | "high"
-    advancedFaceTracking: boolean
-  }
   security: {
     twoFactor: boolean
   }

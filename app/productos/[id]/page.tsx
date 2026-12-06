@@ -1,6 +1,8 @@
 "use client"
 
-import { catalogPreviews, hasCameraFitting, isSeedProduct } from "@/lib/studio-collection"
+import { wearableUrl } from "@/lib/wearable"
+import { isSeedProduct } from "@/lib/studio-collection"
+import { catalogPhotos } from "@/lib/catalog-image"
 import { GarmentGallery } from "@/components/virtual-try-on/garment-gallery"
 import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
@@ -297,8 +299,8 @@ export default function ProductoDetallePage() {
         <div className="product-studio grid items-start gap-6 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
           <div className="min-w-0 space-y-4">
             <GarmentGallery key={producto.id} name={producto.nombre}
-              cover={producto.metadata?.image_url || catalogPreviews.get(producto.sku ?? "")} gallery={producto.metadata?.gallery} />
-            {hasCameraFitting(producto.metadata?.wearable_id) && <LiveFitting chart={producto.metadata?.shoulder_size_chart} label="Probar con la cámara" />}
+              gallery={catalogPhotos(producto.sku, producto.metadata)} />
+            {wearableUrl(producto.metadata) && <LiveFitting src={wearableUrl(producto.metadata)!} name={producto.nombre} chart={producto.metadata?.shoulder_size_chart} label="Probar con la cámara" />}
           </div>
 
           <div>

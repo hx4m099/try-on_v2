@@ -2,6 +2,7 @@
 
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Tooltip as RechartsTooltip, XAxis, YAxis } from "recharts"
 
+import { StatValue } from "@/components/storefront/stat-value"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart"
@@ -44,10 +45,10 @@ export function DashboardVisuals({
   })
 
   const heroMetrics = [
-    { id: "users", label: "Usuarios", value: totalViews, accent: "from-[#a855f7] to-[#7c3aed]" },
-    { id: "events", label: "Eventos", value: totalTryOns, accent: "from-[#fb923c] to-[#f97316]" },
+    { id: "users", label: "Vistas", value: totalViews, accent: "from-[#a855f7] to-[#7c3aed]" },
+    { id: "events", label: "Pruebas", value: totalTryOns, accent: "from-[#fb923c] to-[#f97316]" },
     { id: "sessions", label: "Sesiones", value: tryOnSummary.sessions, accent: "from-[#34d399] to-[#10b981]" },
-    { id: "new", label: "Nuevos", value: totalShares + totalFavorites, accent: "from-[#38bdf8] to-[#0ea5e9]" },
+    { id: "new", label: "Guardados y compartidos", value: totalShares + totalFavorites, accent: "from-[#38bdf8] to-[#0ea5e9]" },
   ]
 
   const userPulseData = [
@@ -62,7 +63,6 @@ export function DashboardVisuals({
       <section className="grid gap-6 xl:grid-cols-12">
         <Card
           className={`${panelClass} xl:col-span-8`}
-          style={{ background: "linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%)" }}
         >
           <CardHeader className="flex flex-wrap items-center justify-between gap-4 border-none p-6 pb-3">
             <div>
@@ -108,7 +108,7 @@ export function DashboardVisuals({
                 <div key={metric.id} className="flex items-center justify-between rounded-2xl border border-white/60 dark:border-slate-700/60 bg-white dark:bg-slate-900/80 px-4 py-3 shadow-sm">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-400 dark:text-slate-400">{metric.label}</p>
-                    <p className="mt-1 text-2xl font-semibold text-slate-900 dark:text-slate-50">{formatNumber(metric.value)}</p>
+                    <p className="mt-1 text-2xl font-semibold text-slate-900 dark:text-slate-50"><StatValue value={metric.value} /></p>
                   </div>
                   <span className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${metric.accent} text-white text-sm font-semibold`}>
                     {metric.id === "users" ? "UA" : metric.id === "events" ? "EV" : metric.id === "sessions" ? "SE" : "NU"}
@@ -119,7 +119,7 @@ export function DashboardVisuals({
           </CardContent>
         </Card>
 
-        <Card className={`${panelClass} xl:col-span-4`} style={{ background: "linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%)" }}>
+        <Card className={`${panelClass} xl:col-span-4`} >
           <CardHeader className="flex flex-wrap items-center justify-between gap-2 border-none p-6 pb-3">
             <div>
               <CardTitle className="text-lg font-semibold text-slate-900 dark:text-slate-50">Usuarios activos</CardTitle>

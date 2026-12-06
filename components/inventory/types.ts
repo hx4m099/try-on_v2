@@ -8,13 +8,12 @@ export type ProductFormState = {
   estado: string
   destacado: boolean
   imageUrl: string
-  lensId: string
+  wearableGlb: string
   stockInicial: string
   bodegaId: string
   tallas: string
   colores: string
   inventory: { locationId: string; quantity: number }[]
-  lenses: { id?: string; lensId: string; colorCode?: string }[]
 }
 
 export type StockFormState = {
