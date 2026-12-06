@@ -3,7 +3,7 @@
 import { motion } from "framer-motion"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
+import { TransitionLink as Link } from "@/components/storefront/transition-link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -230,9 +230,9 @@ export function Navbar() {
       <div className="mx-auto max-w-[1440px] px-5 py-2 sm:px-8">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link href={userRole === "admin" ? "/dashboard" : "/"} className="flex items-center gap-2" aria-label="TRYON WEB" prefetch={true}>
-            <Image src="/logo.png" alt="TryOnWeb Logo" width={50} height={32} className="object-contain h-8 w-auto" priority />
-            <span className="text-sm font-bold tracking-tight">TRYON WEB</span>
+          <Link href={userRole === "admin" ? "/dashboard" : "/"} className="flex items-center gap-2" aria-label="TryOn" prefetch={true}>
+            <Image src="/logo.png" alt="Logo de TryOn" width={50} height={32} className="object-contain h-8 w-auto" priority />
+            <span className="text-sm font-bold tracking-tight">TryOn</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -406,9 +406,9 @@ export function Navbar() {
                   {/* Header */}
                   <div className="p-6 border-b border-border/40 flex flex-col items-center justify-center bg-muted/20">
                     <div className="relative h-16 w-16 mb-4 rounded-2xl bg-white shadow-sm flex items-center justify-center p-2">
-                      <Image src="/logo.png" alt="TryOnWeb" width={60} height={60} className="object-contain" />
+                      <Image src="/logo.png" alt="TryOn" width={60} height={60} className="object-contain" />
                     </div>
-                    <h2 className="font-display text-lg font-bold text-foreground">TryOnWeb</h2>
+                    <h2 className="font-display text-lg font-bold text-foreground">TryOn</h2>
                     <p className="text-xs text-muted-foreground">Gestión Inteligente</p>
                   </div>
 

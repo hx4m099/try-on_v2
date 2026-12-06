@@ -126,7 +126,7 @@ function LoginForm() {
       <Card className="w-full max-w-md p-8">
         {/* Logo */}
         <div className="flex justify-center mb-8">
-          <Image src="/logo.png" alt="TryOnWeb Logo" width={160} height={64} className="object-contain" />
+          <Image src="/logo.png" alt="Logo de TryOn" width={160} height={64} className="object-contain" />
         </div>
 
         {/* Título */}

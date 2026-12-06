@@ -339,3 +339,101 @@ live-garment canvas { position: absolute; inset: 0; width: 100%; height: 100%; t
   .store-categories button {white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){.hero-photo picture {transform:none;transition:none}}
+
+/* TryOn storefront */
+.store-home {max-width:none}
+.fitting-hero {margin:0;min-height:calc(100svh - 3.4rem);border-radius:0;background:#101419;color:#fafafa;grid-template-columns:minmax(0,1fr) minmax(0,1fr);box-shadow:none}
+.fitting-copy {padding:4rem 0 5rem clamp(1.5rem,6vw,9rem)}
+.fitting-copy h1 {font-size:clamp(4.5rem,7.8vw,10rem);font-weight:640;line-height:.94;position:relative}
+.fitting-copy h1 .hero-line,.dark .fitting-copy h1 .hero-line {color:#adceff}
+.hero-line i {display:inline-block;font-style:normal}
+.fitting-label,.dark .fitting-label {color:#c3d1db;letter-spacing:.19em;font-size:.7rem}
+.fitting-label svg,.dark .fitting-label svg {color:#adceff}
+.fitting-intro,.dark .fitting-intro {color:#c4cad2;max-width:32ch}
+.fitting-actions a,.dark .fitting-actions a {color:white}
+.fitting-actions a.fitting-primary,.dark .fitting-actions a.fitting-primary {background:#d6e8ff;color:#102439}
+.fitting-actions a.fitting-primary:hover {background:white}
+.hero-art {margin:clamp(1rem,3vw,4rem) clamp(1rem,3vw,4rem) clamp(1rem,3vw,4rem) 0;min-height:0;border-radius:42% 42% 1rem 1rem;isolation:isolate}
+.hero-photo img {object-position:center 52%}
+.hero-down,.dark .hero-down {color:#d6e8ff;border-color:#78838d}
+.fixed-navbar a[aria-label="TryOn"] img {transition:transform .3s}
+.fixed-navbar a[aria-label="TryOn"]:hover img {transform:rotate(-8deg)}
+.collection-window {overflow:hidden;padding:.45rem 0;touch-action:pan-y pinch-zoom}
+.collection-window .collection-track {overflow:visible;scroll-snap-type:none;margin:0;touch-action:pan-y pinch-zoom}
+.collection-track li {position:relative}
+.collection-track li>button {margin-top:.75rem;width:auto;border-radius:2rem}
+.collection-image {border-radius:.8rem;aspect-ratio:4/5;background:linear-gradient(145deg,#f0f2f4,#dde2e5);transition:transform .15s ease-out}
+.store-collection,.camera-guide {max-width:104rem;margin-inline:auto}
+.store-collection {padding-block-start:clamp(4rem,7vw,8rem)}
+.collection-heading h2,.camera-guide h2 {font-size:clamp(2.7rem,5.8vw,6.5rem);letter-spacing:-.074em}
+.camera-guide {padding:clamp(1.5rem,4vw,5rem);margin:clamp(3rem,6vw,7rem) var(--gutter) 0;border-radius:2rem;background:#111820;color:#edf3f8;position:relative;align-items:start}
+.camera-guide figure {position:sticky;top:5rem;aspect-ratio:4/5}
+.camera-guide figcaption {left:50%;transform:translateX(-50%);white-space:nowrap}
+.camera-guide li {padding:1.45rem 0;border-color:#39434c}
+.camera-guide li p {color:#c0ccd7}
+.camera-guide ol {position:relative}
+.guide-progress {position:absolute;bottom:0;width:100%;height:2px;background:#99d2ba;transform-origin:0}
+.guide-step {flex:none;border:1px solid #84919c;border-radius:50%;height:2.2rem;width:2.2rem}
+.guide-step[aria-pressed=true] {background:#c4f3df;color:#18291f;border-color:transparent}
+.camera-guide figure[data-step="1"] .guide-frame {transform:translateY(-14%) scale(.8)}
+.camera-guide figure[data-step="2"] .guide-frame {transform:translateY(10%) scale(1.08)}
+.store-footer .store-signature {font-size:clamp(2.1rem,6vw,6rem);letter-spacing:-.08em}
+@media (prefers-reduced-motion:no-preference) {
+ .guide-frame {transition:transform .45s ease}
+ .collection-image:hover {transform:perspective(800px) rotateY(calc(var(--mx,0)*8deg)) rotateX(calc(var(--my,0)*-7deg))}
+ .collection-image::after {content:"";position:absolute;inset:-25%;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#ffffff38,transparent 60%);opacity:0;transform:translateX(calc(var(--mx,0)*50%));transition:opacity .2s}
+ .collection-image:hover::after {opacity:1}
+ .fitting-actions a:hover {transform:translate(calc(var(--mx,0)*9px),calc(var(--my,0)*8px))}
+ .hero-art {animation:studio-open .75s cubic-bezier(.2,.7,.2,1) both}
+ @keyframes studio-open {from{opacity:.55;scale:.95}to{opacity:1;scale:1}}
+}
+@media(max-width:680px){
+ .fitting-hero {min-height:0}
+ .fitting-copy {padding:2.5rem 1.5rem 1.8rem}
+ .fitting-copy h1 {font-size:clamp(3.7rem,13.8vw,5.5rem)}
+ .hero-art {width:auto;margin:0 1rem 1rem;height:clamp(16rem,76vw,26rem);border-radius:48% 48% .8rem .8rem}
+ .camera-guide {margin-inline:1rem}
+ .camera-guide figure {position:relative;top:auto;aspect-ratio:1.25}
+}
+@media(prefers-reduced-motion:reduce){.fixed-navbar a[aria-label="TryOn"]:hover img{transform:none}}
+.hero-art {border-radius:1.7rem;background:#afc5d6}
+.hero-photo {background:radial-gradient(ellipse at 60% 32%,#e1eefa,#adc7db 65%,#829eb7)}
+.hero-photo picture {inset:6% -3% 0;z-index:1}
+.hero-photo[data-interactive=true] img {object-fit:contain}
+.hero-photo::before {content:"";position:absolute;inset:66% 14% 20%;border-radius:50%;background:radial-gradient(ellipse,#23374c46,transparent 68%)}
+.orbit-label {position:absolute;top:1.4rem;left:1.5rem;display:flex;align-items:center;gap:.5rem;z-index:2;color:#162b3a;font-size:.75rem;font-weight:600;letter-spacing:.04em;pointer-events:none}
+.orbit-label span {width:.5rem;height:.5rem;background:#26765b;border-radius:50%}
+.spin-controls {z-index:3}
+.guide-timeline {position:relative}
+@media(prefers-reduced-motion:no-preference){
+ .hero-photo[data-interactive=true] picture {animation:float-object 6s ease-in-out infinite alternate}
+ .hero-photo[data-paused=true] picture {animation-play-state:paused}
+ @keyframes float-object {from{translate:0 -1%}to{translate:0 2%}}
+ .collection-card:hover .collection-image::before {content:"Ver ↗";position:absolute;z-index:3;left:calc(50% + var(--mx,0) * 70%);top:calc(50% + var(--my,0) * 70%);padding:.4rem .75rem;border-radius:2rem;background:#101419;color:white;font-size:.8rem;pointer-events:none}
+}
+@media(max-width:680px){.hero-art{border-radius:1rem}.orbit-label{top:.85rem;left:1rem}}
+.collection-editorial {display:grid;grid-template-columns:minmax(14rem,.7fr) minmax(0,2fr);gap:1.3rem}
+.editorial-still {min-height:20rem;border-radius:1rem;background:#e3e3e3 url(/editorial/chaqueta.webp) center 51%/cover no-repeat}
+.collection-editorial .collection-window {align-self:center}
+.collection-editorial .collection-track li {flex-basis:calc((100% - 2rem)/2.6)}
+.collection-image:not(:has(.product-photo)) {display:none}
+.collection-card:not(:has(.product-photo)) {border-top:1px solid var(--border);padding:.9rem 0;min-height:9rem}
+.collection-card:not(:has(.product-photo)) h3 {font-size:clamp(1.4rem,2.35vw,2.8rem);letter-spacing:-.06em}
+.collection-card:not(:has(.product-photo)):hover h3 {text-decoration:underline;text-underline-offset:.16em}
+.sku-visual:not(:has(.product-photo)){aspect-ratio:auto;background:transparent}
+.sku-visual:not(:has(.product-photo))>div.absolute{position:static;flex-direction:row;flex-wrap:wrap;margin:.9rem .9rem 0}
+.catalog-masthead {background:linear-gradient(90deg,#101419 0%,#101419 48%,transparent 80%),url(/editorial/chaqueta-mobile.webp) right 47%/60% auto no-repeat #101419;color:white}
+.catalog-masthead p {color:#d5dbe2;max-width:48%}
+@media(max-width:680px){.collection-editorial{grid-template-columns:1fr}.editorial-still{min-height:10rem;background-image:url(/editorial/chaqueta-mobile.webp)}.collection-editorial .collection-track li{flex-basis:65%}}
+@media(prefers-reduced-motion:no-preference){
+ .product-photo[data-ready=false]{opacity:.25}.product-photo[data-ready=true]{transition:opacity .25s}
+ .fitting-primary,.guide-step{position:relative;overflow:hidden}
+ .fitting-primary:after,.guide-step:after{content:"";position:absolute;inset:-40%;border-radius:50%;background:currentColor;opacity:0;transform:scale(.1);pointer-events:none}
+ .fitting-primary:active:after,.guide-step:active:after{opacity:.15;transform:scale(1);transition:transform .22s}
+}
+.fitting-copy h1 .hero-line:last-child,.dark .fitting-copy h1 .hero-line:last-child {color:#b4d5ff}
+.fitting-hero .hero-down {color:#d4e1ee;border-color:#8292a3}
+@media(prefers-reduced-motion:no-preference){
+ ::view-transition-old(root){animation-duration:140ms}
+ ::view-transition-new(root){animation-duration:210ms}
+}

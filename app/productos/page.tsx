@@ -646,7 +646,7 @@ export default function ProductosPage() {
                           : "shadow-sm hover:shadow-md"
                       }`}
                     >
-                      <div className="relative overflow-hidden bg-accent aspect-[4/5]">
+                      <div className="sku-visual relative overflow-hidden bg-accent aspect-[4/5]">
                         <ProductPhoto photos={catalogPhotos(producto.sku ?? producto.id, producto.metadata)} name={producto.nombre} sizes="(min-width: 1024px) 24vw, 48vw" />
                         
 

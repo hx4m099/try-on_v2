@@ -84,7 +84,7 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px] bg-background/95 backdrop-blur-xl border-border/50">
         <DialogHeader className="flex items-center justify-center pb-2">
-          <Image src="/logo.png" alt="TryOnWeb" width={120} height={40} className="object-contain" />
+          <Image src="/logo.png" alt="TryOn" width={120} height={40} className="object-contain" />
           <DialogTitle className="sr-only">Agregar cuenta</DialogTitle>
           <DialogDescription className="sr-only">
             Inicia sesión para agregar otra cuenta a tu lista.

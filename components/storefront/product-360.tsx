@@ -21,9 +21,18 @@ export function Product360({ image, mobile, alt, frames }: Props) {
   const step = (n: number) => setIndex((n % frames.length + frames.length) % frames.length)
   useEffect(() => {
     if (!rotating) return
-    const id = window.setInterval(() => setIndex(i => (i + 1) % frames.length), 150)
-    return () => clearInterval(id)
-  }, [rotating, frames.length])
+    let cancelled = false
+    const next = (index + 1) % frames.length
+    const img = new Image()
+    img.src = frames[next]
+    const id = window.setTimeout(() => {
+      img.decode().then(() => { if (!cancelled && !document.hidden) setIndex(next) })
+        .catch(() => { if (!cancelled) setBroken(true) })
+    }, 145)
+    const resume = () => { if (!document.hidden && !cancelled) setIndex(next) }
+    document.addEventListener("visibilitychange", resume)
+    return () => { cancelled = true; clearTimeout(id); document.removeEventListener("visibilitychange", resume) }
+  }, [rotating, frames, index])
   return <div ref={ref} className="hero-photo" data-interactive={interactive} data-paused={!playing || !visible}
     onPointerDown={e => {
       if (!interactive) return

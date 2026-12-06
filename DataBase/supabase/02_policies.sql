@@ -1,5 +1,5 @@
 -- =============================================================
--- TryOnWeb - Políticas de Seguridad (RLS)
+-- TryOn - Políticas de Seguridad (RLS)
 -- Contiene: Activación de RLS y definición de Policies
 -- =============================================================
 

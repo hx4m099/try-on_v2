@@ -7,8 +7,10 @@ import "./globals.css"
 import { Suspense } from "react"
 
 export const metadata: Metadata = {
-  title: "TRYON WEB",
+  title: "TryOn",
   description: "Catálogo de moda y probador virtual con la cámara de tu dispositivo.",
+  metadataBase: new URL("https://try-on-v2.vercel.app"),
+  openGraph: { title: "TryOn", siteName: "TryOn", description: "Moda y probador virtual con cámara.", images: ["/editorial/chaqueta.webp"], type: "website" },
   icons: {
     icon: "/logo.png",
     shortcut: "/logo.png",

@@ -161,7 +161,7 @@ def imprimir_reporte(datos):
         return
 
     print("\n" + "=" * 95)
-    print("  MÉTRICAS CK — TryOnWeb (Next.js / TypeScript)")
+    print("  MÉTRICAS CK — TryOn (Next.js / TypeScript)")
     print("=" * 95)
     print(f"{'Clase/Componente':<30} {'No Métodos':>10} {'WMC':>6} {'DIT':>5} {'CBO':>6} {'LCOM':>6}  Archivo")
     print("-" * 95)

@@ -1,5 +1,7 @@
+# TryOn
+
 <p align="center">
-  <img src="https://github.com/pagalvan/TryOnWeb/blob/main/public/logo.png" width="150" alt="Logo"/>
+  <img src="public/logo.png" width="150" alt="Logo"/>
 </p>
 
 ---
@@ -109,3 +111,7 @@ En `lib/product-media.json`, configura `products` por SKU. Usa fotos de la misma
 Los tiempos de entrada están en `components/storefront/variants.ts`, el desplazamiento en `components/storefront/site-motion.tsx` y el movimiento de la foto en `app/globals.css`. El ajuste «reducir movimiento» del dispositivo desactiva el giro, la flotación y el desplazamiento suavizado.
 
 Fotos editoriales: [chaqueta de cuero en Unsplash](https://images.unsplash.com/photo-1551028719-00167b16eac5) · [licencia Unsplash](https://unsplash.com/license) · [ejemplo de encuadre en Pexels](https://www.pexels.com/photo/6311613/) · [licencia Pexels](https://www.pexels.com/license/)
+
+### Estudio de giro de la portada
+
+La zapatilla editorial se muestra con 32 vistas WebP renderizadas en Blender a partir de [Materials Variants Shoe, Shopify © 2021](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe), bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cambios: encuadre, iluminación y secuencia orbital. Las fichas con GLB compatible cargan Three.js al abrir el visor. Embla gestiona el arrastre del carrusel y Motion y Lenis se ocupan de las transiciones y el desplazamiento.

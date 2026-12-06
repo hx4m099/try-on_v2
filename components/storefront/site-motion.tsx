@@ -4,6 +4,8 @@ import { useReducedMotion } from "@/components/storefront/use-reduced-motion"
 
 import { useEffect } from "react"
 import { MotionConfig, motion, useScroll } from "framer-motion"
+import { RouteCommit } from "./transition-link"
+import { PointerEffects } from "./pointer-effects"
 import Lenis from "lenis"
 import "lenis/dist/lenis.css"
 
@@ -20,6 +22,7 @@ export function SiteMotion({ children }: { children: React.ReactNode }) {
   }, [reduced])
   return <MotionConfig reducedMotion="user">
     <motion.div className="reading-progress" style={{ scaleX: scrollYProgress }} aria-hidden />
+    <RouteCommit/><PointerEffects/>
     {children}
   </MotionConfig>
 }

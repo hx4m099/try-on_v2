@@ -13,7 +13,7 @@ export default function HomePage() {
       <CameraGuide />
 
       <footer className="store-footer">
-        <Link className="store-signature" href="/">TRYON WEB</Link>
+        <Link className="store-signature" href="/">TryOn</Link>
         <nav aria-label="Enlaces de pie de página">
           <a href="#probador">Probador virtual</a>
           <Link href="/productos">Catálogo</Link>

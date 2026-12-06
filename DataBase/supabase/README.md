@@ -1,4 +1,4 @@
-# TryOnWeb - Supabase Database Scripts
+# TryOn - Supabase Database Scripts
 
 Scripts alineados con los módulos del proyecto (inventario, probador virtual, gestión de usuarios, recomendaciones y reportes). Todos los archivos están diseñados para ejecutarse en Supabase/PostgreSQL.
 

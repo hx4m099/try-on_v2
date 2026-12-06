@@ -1,20 +1,53 @@
 {
   "hero": {
-    "image": "/editorial/chaqueta.webp",
-    "alt": "Chaqueta negra de cuero con cremallera y solapas sobre tejido blanco",
-    "frames": []
+    "image": "/editorial/giro/00.webp",
+    "alt": "Zapatilla de punto azul y suela blanca en el estudio de giro",
+    "frames": [
+      "/editorial/giro/00.webp",
+      "/editorial/giro/01.webp",
+      "/editorial/giro/02.webp",
+      "/editorial/giro/03.webp",
+      "/editorial/giro/04.webp",
+      "/editorial/giro/05.webp",
+      "/editorial/giro/06.webp",
+      "/editorial/giro/07.webp",
+      "/editorial/giro/08.webp",
+      "/editorial/giro/09.webp",
+      "/editorial/giro/10.webp",
+      "/editorial/giro/11.webp",
+      "/editorial/giro/12.webp",
+      "/editorial/giro/13.webp",
+      "/editorial/giro/14.webp",
+      "/editorial/giro/15.webp",
+      "/editorial/giro/16.webp",
+      "/editorial/giro/17.webp",
+      "/editorial/giro/18.webp",
+      "/editorial/giro/19.webp",
+      "/editorial/giro/20.webp",
+      "/editorial/giro/21.webp",
+      "/editorial/giro/22.webp",
+      "/editorial/giro/23.webp",
+      "/editorial/giro/24.webp",
+      "/editorial/giro/25.webp",
+      "/editorial/giro/26.webp",
+      "/editorial/giro/27.webp",
+      "/editorial/giro/28.webp",
+      "/editorial/giro/29.webp",
+      "/editorial/giro/30.webp",
+      "/editorial/giro/31.webp"
+    ]
   },
   "products": {
-    "RES-LIM-210": ["/prendas/look-lima.webp"],
-    "HYB-MTR-350": ["/prendas/look-metro.webp"],
+    "RES-LIM-210": [],
+    "HYB-MTR-350": [],
     "SAS-GRA-101": [],
     "ATH-NEB-001": [],
     "ATH-ION-002": [],
     "SKU-AR-001": [],
-    "polo-rayas": ["/prendas/polo-estudio.webp"],
-    "vestido-vino": ["/prendas/vestido-vino.webp"],
-    "vestido-jade": ["/prendas/vestido-jade.webp"],
-    "capa-corta": ["/prendas/capa-corta.webp"],
-    "falda-plisada": ["/prendas/falda-plisada.webp"]
+    "polo-rayas": [],
+    "vestido-vino": [],
+    "vestido-jade": [],
+    "capa-corta": [],
+    "falda-plisada": []
   }
 }

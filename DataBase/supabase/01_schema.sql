@@ -1,5 +1,5 @@
 -- =============================================================
--- TryOnWeb - Esquema de Base de Datos Unificado
+-- TryOn - Esquema de Base de Datos Unificado
 -- Contiene: Tablas, Índices, Triggers y Funciones
 -- =============================================================
 

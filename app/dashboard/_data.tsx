@@ -415,7 +415,7 @@ export const loadDashboardContext = async (
   const cardSourceMap: Record<string, string> = {
     "inventory-value": "Inventario",
     "available-units": "Almacén",
-    tryon: "TryOnWeb",
+    tryon: "TryOn",
   }
 
   const cardProgressMap: Record<string, number> = {
@@ -508,7 +508,7 @@ export const loadDashboardContext = async (
 
   const exportData: DashboardExportData = {
     title: "Operaciones de inventario",
-    subtitle: "Panel ejecutivo TryOnWeb",
+    subtitle: "Panel ejecutivo TryOn",
     generatedLabel: formatDateTime(overview.context.generatedAt),
     periodLabel: formatDateRange(overview.context.filters.from, overview.context.filters.to),
     badges: exportBadges,

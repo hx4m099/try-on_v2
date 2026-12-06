@@ -1,5 +1,5 @@
 -- =============================================================
--- TryOnWeb - Configuración de Storage
+-- TryOn - Configuración de Storage
 -- Contiene: Creación de buckets y políticas de seguridad
 -- =============================================================
 

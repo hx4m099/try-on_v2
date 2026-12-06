@@ -30,7 +30,7 @@ const formatCurrency = (value: number) => currencyFormatter.format(Math.round(va
 const formatDateTime = (value: string | Date) => dateTimeFormatter.format(new Date(value))
 const formatPlainDate = (value: string | Date) => plainDateFormatter.format(new Date(value))
 
-const DEFAULT_FILE_BASENAME = "dashboard-tryonweb"
+const DEFAULT_FILE_BASENAME = "dashboard-tryon"
 
 const parseFiltersFromParams = (params: URLSearchParams): DashboardFiltersInput => ({
   from: params.get("from") ?? undefined,
@@ -352,7 +352,7 @@ export const createPdfBuffer = async ({ dashboard, reports, filters }: ExportPay
       color: palette.accent,
       opacity: 0.25,
     })
-    page.drawText("TryOnWeb", {
+    page.drawText("TryOn", {
       x: margin,
       y: headerY + headerHeight - 32,
       size: 20,
@@ -498,7 +498,7 @@ export const createExcelBuffer = async ({ dashboard, reports: _reports, filters 
   const filterInfo = getFilterDisplayInfo(dashboard, filters)
 
   const resumenData = [
-    ["Sistema de inventario TryOnWeb"],
+    ["Sistema de inventario TryOn"],
     ["Periodo", periodLabel, "", "", "Generado", generatedAt],
     ["Categoría", filterInfo.categoryName, "", "", "Ubicación", filterInfo.locationName],
     ["Stock", filterInfo.stockLabel, "", "", "", ""],

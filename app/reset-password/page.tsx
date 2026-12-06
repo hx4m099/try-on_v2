@@ -99,7 +99,7 @@ export default function ResetPasswordPage() {
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="w-full max-w-md p-8 space-y-6">
         <div className="flex flex-col items-center text-center space-y-2">
-          <Image src="/logo.png" alt="TryOnWeb Logo" width={120} height={48} />
+          <Image src="/logo.png" alt="Logo de TryOn" width={120} height={48} />
           <h1 className="font-display text-2xl font-semibold">Restablecer contraseña</h1>
           <p className="text-sm text-muted-foreground">
             Ingresa una nueva contraseña para tu cuenta.

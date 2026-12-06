@@ -1,5 +1,5 @@
 -- =============================================================
--- TryOnWeb - Datos Semilla (Seed) y Demo
+-- TryOn - Datos Semilla (Seed) y Demo
 -- Contiene: Datos iniciales obligatorios y datos de demostración
 -- =============================================================
 
@@ -52,7 +52,7 @@ SELECT
     gen_random_uuid(),
     prenda.id,
     'lens',
-    'https://cdn.tryonweb/lens/gafas-modernas',
+    'https://cdn.tryon.example/lens/gafas-modernas',
     'snap',
     'v1.0'
 FROM prenda
@@ -115,7 +115,7 @@ WITH nuevas AS (
 )
 INSERT INTO public.lens_assets (id, prenda_id, tipo, url, provider, version)
 SELECT gen_random_uuid(), n.id, 'lens',
-       CONCAT('https://cdn.tryonweb.dev/lens/', lower(n.sku)),
+       CONCAT('https://cdn.tryon.example/lens/', lower(n.sku)),
        'snap',
        'v1.1'
 FROM nuevas n

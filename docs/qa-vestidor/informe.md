@@ -1,4 +1,4 @@
-# Verificación independiente de TRYON WEB
+# Verificación independiente de TryOn
 
 Revisé la aplicación Next.js compilada en Chromium 156 para Linux, con escritorio de 1280 × 900 y un móvil táctil emulado de 390 × 844. Seleccioné las siete prendas en la página de inicio, abrí cada ficha y capturé frente, perfil y espalda. El selector, la miniatura activa, la ficha y el archivo vestido coincidieron en los siete casos. El movimiento de entrada comprobado es un giro breve del encuadre. El cuerpo mantiene una pose fija.
 

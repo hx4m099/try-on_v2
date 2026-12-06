@@ -201,13 +201,13 @@ doc.add_paragraph('• La integración del Probador Virtual con IA (Gemini) func
 
 # ===== Concepto Final =====
 doc.add_heading('Concepto Final', level=3)
-doc.add_paragraph('El aplicativo TryOnWeb cumple satisfactoriamente con los requisitos funcionales evaluados. Los 12 casos de prueba de aceptación fueron ejecutados con resultado exitoso (12/12 PASSED). El sistema es estable, funcional y está listo para uso en producción.')
+doc.add_paragraph('El aplicativo TryOn cumple satisfactoriamente con los requisitos funcionales evaluados. Los 12 casos de prueba de aceptación fueron ejecutados con resultado exitoso (12/12 PASSED). El sistema es estable, funcional y está listo para uso en producción.')
 
 # ===== CONCLUSIONES =====
 doc.add_heading('CONCLUSIONES', level=1)
 
 doc.add_heading('Pruebas de Autenticación (CA001-CA004)', level=3)
-doc.add_paragraph('El módulo de autenticación del sistema TryOnWeb demostró un comportamiento robusto y confiable. El inicio de sesión exitoso redirige correctamente al dashboard, el manejo de credenciales incorrectas muestra mensajes de error apropiados, el registro de nuevos usuarios funciona con validación de campos, y la recuperación de contraseña opera correctamente con manejo de rate limit de Supabase. Se concluye que el flujo de autenticación cumple con los requisitos funcionales establecidos.')
+doc.add_paragraph('El módulo de autenticación del sistema TryOn demostró un comportamiento robusto y confiable. El inicio de sesión exitoso redirige correctamente al dashboard, el manejo de credenciales incorrectas muestra mensajes de error apropiados, el registro de nuevos usuarios funciona con validación de campos, y la recuperación de contraseña opera correctamente con manejo de rate limit de Supabase. Se concluye que el flujo de autenticación cumple con los requisitos funcionales establecidos.')
 
 doc.add_heading('Pruebas de Catálogo (CA005-CA007)', level=3)
 doc.add_paragraph('El catálogo de productos presenta una experiencia de usuario fluida y funcional. Los filtros por categoría operan correctamente actualizando la vista en tiempo real, la página de detalle de producto muestra toda la información relevante incluyendo botones de acción para AR y Probador IA, y la búsqueda por nombre filtra los resultados de forma precisa. Se concluye que la experiencia del cliente en el catálogo es satisfactoria.')
@@ -237,6 +237,6 @@ doc.add_paragraph('')
 doc.add_paragraph('[Insertar aquí las capturas de pantalla del reporte de Katalon Studio y de la ejecución paso a paso de cada caso de prueba]')
 
 # Guardar
-output_path = r'C:\Users\Pablo\Documents\Pruebas_Aceptacion_TryOnWeb_Completo.docx'
+output_path = r'C:\Users\Pablo\Documents\Pruebas_Aceptacion_TryOn_Completo.docx'
 doc.save(output_path)
 print(f"Documento guardado en: {output_path}")

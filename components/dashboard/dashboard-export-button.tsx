@@ -14,7 +14,7 @@ type DashboardExportButtonProps = {
   fileName?: string
 }
 
-export function DashboardExportButton({ targetSelector, exportData, fileName = "dashboard-tryonweb" }: DashboardExportButtonProps) {
+export function DashboardExportButton({ targetSelector, exportData, fileName = "dashboard-tryon" }: DashboardExportButtonProps) {
   const { toast } = useToast()
   const [isExporting, setIsExporting] = useState(false)
   const [isSheetVisible, setSheetVisible] = useState(false)
