@@ -1,3 +1,4 @@
+import { byKey, hiddenProductIds, visibleCategories, productRow } from "@/lib/assortment"
 import { NextRequest, NextResponse } from "next/server"
 
 import { ensureAdmin } from "@/lib/auth/session"
@@ -28,18 +29,20 @@ type ProductParams = Promise<{ id: string }>
 
 export async function GET(_request: NextRequest, { params }: { params: ProductParams }) {
   const { id } = await params
+  const entry = byKey(id)
+  if ((!entry && !/^[a-f0-9-]{36}$/i.test(id)) || hiddenProductIds.has(id)) return NextResponse.json({ message: "Producto no disponible" }, {status:404})
   const supabase = getSupabaseAdminClient()
   const { data, error } = await supabase
     .from("prendas")
     .select(PRODUCT_SELECT)
-    .eq("id", id)
+    .eq("id", entry?.id ?? id)
     .maybeSingle()
 
   if (error) {
-    return NextResponse.json({ message: error.message }, { status: 500 })
+    return entry ? NextResponse.json({ data: productRow(entry) }) : NextResponse.json({message:"Inventario no disponible"},{status:503})
   }
 
-  if (!data) {
+  if (!data || !visibleCategories.some(category => category.name === mapProduct(data).categorias?.nombre)) {
     return NextResponse.json({ message: "Producto no encontrado" }, { status: 404 })
   }
 

@@ -39,7 +39,7 @@ export function TargetGauge({ value }: TargetGaugeProps) {
         <path
           d={pathD}
           fill="none"
-          stroke="#e4e8f5"
+          stroke="var(--stone)"
           strokeWidth={12}
           strokeLinecap="round"
         />
@@ -54,8 +54,8 @@ export function TargetGauge({ value }: TargetGaugeProps) {
         />
         <defs>
           <linearGradient id="target-gauge-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#6479ff" />
-            <stop offset="100%" stopColor="#a855f7" />
+            <stop offset="0%" stopColor="var(--copper)" />
+            <stop offset="100%" stopColor="var(--chart-3)" />
           </linearGradient>
         </defs>
       </svg>

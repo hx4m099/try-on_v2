@@ -1,3 +1,4 @@
+import { visibleCategories } from "@/lib/assortment"
 import { NextRequest, NextResponse } from "next/server"
 
 import { ensureAdmin } from "@/lib/auth/session"
@@ -42,6 +43,7 @@ export async function GET(_request: NextRequest, { params }: { params: ParamsPro
     .from("categorias")
     .select(CATEGORY_SELECT)
     .eq("id", id)
+    .in("nombre", visibleCategories.map(category => category.name))
     .maybeSingle()
 
   if (error) {

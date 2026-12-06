@@ -583,7 +583,7 @@ export default function InventarioPage() {
                           <div className="flex items-center gap-2">
                             <Badge className="bg-success/10 text-success border-success/20 capitalize">{producto.estado}</Badge>
                             {cameraReady ? (
-                              <Badge className="border-emerald-500/30 bg-emerald-500/15 text-emerald-500">Con cámara</Badge>
+                              <Badge className="border-primary bg-secondary text-secondary-foreground">Con cámara</Badge>
                             ) : null}
                           </div>
                         </TableCell>

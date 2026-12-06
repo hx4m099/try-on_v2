@@ -3,6 +3,7 @@
 import { motion } from "framer-motion"
 
 import { useEffect, useState } from "react"
+import { visibleCategories } from "@/lib/assortment"
 import { TransitionLink as Link } from "@/components/storefront/transition-link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -195,6 +196,8 @@ export function Navbar() {
     { href: "/productos", label: "Catálogo", icon: ShoppingBag },
   ]
 
+  publicLinks.push(...visibleCategories.map(c => ({ href: "/productos?categoria="+encodeURIComponent(c.name), label:c.name, icon:ShoppingBag })))
+
   const adminLinks = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/inventario", label: "Inventario", icon: Package },
@@ -378,7 +381,7 @@ export function Navbar() {
                     </DropdownMenuItem>
 
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => setShowLogoutConfirm(true)} className="text-cyan-600 focus:text-cyan-600 cursor-pointer">
+                    <DropdownMenuItem onClick={() => setShowLogoutConfirm(true)} className="text-foreground focus:text-foreground cursor-pointer">
                       <LogOut className="mr-2 h-4 w-4" />
                       <span>Cerrar sesión</span>
                     </DropdownMenuItem>
@@ -458,7 +461,7 @@ export function Navbar() {
                             setIsOpen(false)
                             setShowLogoutConfirm(true)
                           }}
-                          className="w-full justify-center gap-2 rounded-xl shadow-sm border-cyan-200 text-cyan-700 hover:bg-cyan-50 hover:text-cyan-800"
+                          className="w-full justify-center gap-2 rounded-xl shadow-sm border-border text-foreground hover:bg-secondary"
                         >
                           <LogOut className="h-4 w-4" />
                           Cerrar sesión
@@ -488,7 +491,7 @@ export function Navbar() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleLogout} className="bg-cyan-600 hover:bg-cyan-700 text-white">
+            <AlertDialogAction onClick={handleLogout} className="bg-primary hover:bg-primary/90 text-primary-foreground">
               Cerrar sesión
             </AlertDialogAction>
           </AlertDialogFooter>

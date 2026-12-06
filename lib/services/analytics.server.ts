@@ -1,3 +1,4 @@
+import { visibleCategories, hiddenProductIds } from "@/lib/assortment"
 import { addDays, endOfDay, formatISO, startOfDay } from "date-fns"
 
 import { getSupabaseAdminClient } from "@/lib/supabase/server"
@@ -514,11 +515,12 @@ const mapRecentReports = (records: ReportRecord[]) =>
 const fetchRawAnalyticsData = async (): Promise<RawAnalyticsData> => {
   const supabase = getSupabaseAdminClient()
 
-  const [productsRes, inventoryRes, categoriesRes, tryOnSessionsRes, tryOnItemsRes, eventsRes, movementsRes, reportsRes] =
+  const categories = await supabase.from("categorias").select("id,nombre,estado,prendas:prendas(id)").in("nombre", visibleCategories.map(c => c.name))
+  const products = await supabase.from("prendas").select("id,nombre,sku,estado,valor_unitario,categoria_id").in("categoria_id", (categories.data ?? []).map(c => c.id))
+  const ids = (products.data ?? []).map(p => p.id).filter(id => !hiddenProductIds.has(id))
+  const [inventoryRes, tryOnSessionsRes, tryOnItemsRes, eventsRes, movementsRes, reportsRes] =
     await Promise.all([
-      supabase.from("prendas").select("id, nombre, sku, estado, valor_unitario, categoria_id"),
-      supabase.from("inventario_items").select(INVENTORY_SELECT),
-      supabase.from("categorias").select("id, nombre, estado, prendas:prendas ( id )"),
+      supabase.from("inventario_items").select(INVENTORY_SELECT).in("prenda_id", ids),
       supabase
         .from("tryon_sessions")
         .select("id, started_at")
@@ -526,10 +528,10 @@ const fetchRawAnalyticsData = async (): Promise<RawAnalyticsData> => {
         .limit(500),
       supabase
         .from("tryon_items")
-        .select("id, prenda_id, duracion_seg, created_at")
+        .select("id, prenda_id, duracion_seg, created_at").in("prenda_id", ids)
         .order("created_at", { ascending: false })
         .limit(1000),
-      supabase.from("product_events").select(PRODUCT_EVENTS_SELECT).order("created_at", { ascending: false }).limit(500),
+      supabase.from("product_events").select(PRODUCT_EVENTS_SELECT).in("prenda_id", ids).order("created_at", { ascending: false }).limit(500),
       supabase
         .from("inventario_movimientos")
         .select(MOVEMENTS_SELECT)
@@ -539,13 +541,13 @@ const fetchRawAnalyticsData = async (): Promise<RawAnalyticsData> => {
     ])
 
   return {
-    products: Array.isArray(productsRes.data) ? (productsRes.data as ProductRecord[]) : [],
+    products: (products.data ?? []).filter(p => !hiddenProductIds.has(p.id)),
     inventory: Array.isArray(inventoryRes.data) ? (inventoryRes.data as InventoryRecord[]) : [],
-    categories: Array.isArray(categoriesRes.data) ? (categoriesRes.data as CategoryRecord[]) : [],
+    categories: Array.isArray(categories.data) ? (categories.data as CategoryRecord[]) : [],
     tryOnSessions: Array.isArray(tryOnSessionsRes.data) ? (tryOnSessionsRes.data as TryOnSessionRecord[]) : [],
     tryOnItems: Array.isArray(tryOnItemsRes.data) ? (tryOnItemsRes.data as TryOnItemRecord[]) : [],
     productEvents: Array.isArray(eventsRes.data) ? (eventsRes.data as ProductEventRecord[]) : [],
-    inventoryMovements: Array.isArray(movementsRes.data) ? (movementsRes.data as InventoryMovementRecord[]) : [],
+    inventoryMovements: Array.isArray(movementsRes.data) ? (movementsRes.data as InventoryMovementRecord[]).filter(m => ids.includes(firstItem(firstItem(m.inventario_items)?.prendas ?? null)?.id ?? "")) : [],
     reports: Array.isArray(reportsRes.data) ? (reportsRes.data as ReportRecord[]) : [],
   }
 }

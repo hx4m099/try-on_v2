@@ -479,7 +479,7 @@ live-garment canvas { position: absolute; inset: 0; width: 100%; height: 100%; t
 .look-photo {border-radius:0}
 .featured-look {background:radial-gradient(ellipse at 71% 38%,#67344a,#3b1f2d 52%,#291923)}
 .look-photo .hero-photo::before {background:radial-gradient(ellipse,#16091388,transparent 70%)}
-#camiseta-marfil,#guia-camara {scroll-margin-top:3.5rem}
+#buzo-piedra,#guia-camara {scroll-margin-top:3.5rem}
 @media(max-width:700px){
  .gallery-room {min-height:36rem;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) 3.8rem;align-items:stretch}
  .gallery-heading {padding:clamp(1.4rem,4svh,3rem) 1.4rem 0}

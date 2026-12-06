@@ -1,3 +1,4 @@
+import { visibleCategories } from "@/lib/assortment"
 import { NextResponse } from "next/server"
 
 import { ensureAdmin } from "@/lib/auth/session"
@@ -35,7 +36,7 @@ export const runtime = "nodejs"
 
 export async function GET() {
   const supabase = getSupabaseAdminClient()
-  const { data, error } = await supabase.from("categorias").select(CATEGORY_SELECT).order("nombre")
+  const { data, error } = await supabase.from("categorias").select(CATEGORY_SELECT).in("nombre", visibleCategories.map(c => c.name)).order("nombre")
 
   if (error) {
     return NextResponse.json({ message: error.message }, { status: 500 })

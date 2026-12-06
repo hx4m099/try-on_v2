@@ -4,13 +4,14 @@ import { SiteMotion } from "@/components/storefront/site-motion"
 import { Toaster } from "@/components/ui/toaster"
 import { Navbar } from "@/components/navbar"
 import "./globals.css"
+import "./season.css"
 import { Suspense } from "react"
 
 export const metadata: Metadata = {
   title: "TryOn",
   description: "Catálogo de moda y probador virtual con la cámara de tu dispositivo.",
   metadataBase: new URL("https://try-on-v2.vercel.app"),
-  openGraph: { title: "TryOn", siteName: "TryOn", description: "Moda y probador virtual con cámara.", images: ["/editorial/salvia/compact/02.webp"], type: "website" },
+  openGraph: { title: "TryOn", siteName: "TryOn", description: "Moda y probador virtual con cámara.", images: ["/editorial/blazer/compact/00.webp"], type: "website" },
   icons: {
     icon: "/logo.png",
     shortcut: "/logo.png",

@@ -1,5 +1,6 @@
 "use client"
 
+import { turntable } from "@/lib/assortment"
 import media from "@/lib/product-media.json"
 import { Product360 } from "@/components/storefront/product-360"
 import dynamic from "next/dynamic"
@@ -13,7 +14,7 @@ const OrbitGarment = dynamic(() => import("@/components/storefront/orbit-garment
 
 export function GarmentGallery({ name, cover, gallery, model, sku }: { name: string; cover?: string; gallery?: unknown; model?: string | null; sku?: string | null }) {
   const code = sku?.replace(/^STUDIO-/, "")
-  const turn = code === "polo-rayas" ? media.hero : code === "vestido-vino" ? media.featured : null
+  const turn = turntable(sku ?? "") ?? (code === "polo-rayas" ? media.hero : code === "vestido-vino" ? media.featured : null)
   const photos = [...new Set([cover, ...(Array.isArray(gallery) ? gallery : [])]
     .filter((url): url is string => typeof url === "string" && /^(https?:\/\/|\/[^/])/.test(url)))]
   const [selected, setSelected] = useState(0)

@@ -40,9 +40,9 @@ export function TryOnAudienceChart({ data }: TryOnAudienceChartProps) {
     <ChartContainer
       className="h-[260px]"
       config={{
-        views: { label: "Vistas", color: "#22c55e" },
-        tryons: { label: "Try-ons", color: "#2563eb" },
-        returns: { label: "Devoluciones", color: "#f97316" },
+        views: { label: "Vistas", color: "var(--chart-2)" },
+        tryons: { label: "Try-ons", color: "var(--chart-1)" },
+        returns: { label: "Devoluciones", color: "var(--chart-3)" },
       }}
     >
       <LineChart data={chartData}>

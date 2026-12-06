@@ -45,10 +45,10 @@ export function DashboardVisuals({
   })
 
   const heroMetrics = [
-    { id: "users", label: "Vistas", value: totalViews, accent: "from-[#a855f7] to-[#7c3aed]" },
-    { id: "events", label: "Pruebas", value: totalTryOns, accent: "from-[#fb923c] to-[#f97316]" },
-    { id: "sessions", label: "Sesiones", value: tryOnSummary.sessions, accent: "from-[#34d399] to-[#10b981]" },
-    { id: "new", label: "Guardados y compartidos", value: totalShares + totalFavorites, accent: "from-[#38bdf8] to-[#0ea5e9]" },
+    { id: "users", label: "Vistas", value: totalViews, accent: "from-[var(--chart-3)] to-[var(--chart-1)]" },
+    { id: "events", label: "Pruebas", value: totalTryOns, accent: "from-primary to-primary" },
+    { id: "sessions", label: "Sesiones", value: tryOnSummary.sessions, accent: "from-primary to-primary" },
+    { id: "new", label: "Guardados y compartidos", value: totalShares + totalFavorites, accent: "from-[var(--chart-2)] to-[var(--chart-2)]" },
   ]
 
   const userPulseData = [
@@ -79,27 +79,27 @@ export function DashboardVisuals({
             <ChartContainer
               className="h-[220px]"
               config={{
-                views: { label: "Vistas", color: "#7c3aed" },
-                tryons: { label: "Try-ons", color: "#38bdf8" },
+                views: { label: "Vistas", color: "var(--chart-1)" },
+                tryons: { label: "Try-ons", color: "var(--chart-2)" },
               }}
             >
               <AreaChart data={heroAreaData}>
                 <defs>
                   <linearGradient id="areaViews" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#7c3aed" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#7c3aed" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="areaTryons" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#38bdf8" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--chart-2)" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="var(--chart-2)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} className="stroke-slate-200" />
                 <XAxis dataKey="month" axisLine={false} tickLine={false} />
                 <YAxis axisLine={false} tickLine={false} width={32} />
-                <RechartsTooltip content={(props: any) => <ChartTooltipContent {...props} />} cursor={{ stroke: "#c4b5fd", strokeWidth: 1 }} />
-                <Area type="monotone" dataKey="views" stroke="#7c3aed" strokeWidth={2.5} fill="url(#areaViews)" />
-                <Area type="monotone" dataKey="tryons" stroke="#38bdf8" strokeWidth={2.5} fill="url(#areaTryons)" />
+                <RechartsTooltip content={(props: any) => <ChartTooltipContent {...props} />} cursor={{ stroke: "var(--stone)", strokeWidth: 1 }} />
+                <Area type="monotone" dataKey="views" stroke="var(--chart-1)" strokeWidth={2.5} fill="url(#areaViews)" />
+                <Area type="monotone" dataKey="tryons" stroke="var(--chart-2)" strokeWidth={2.5} fill="url(#areaTryons)" />
               </AreaChart>
             </ChartContainer>
 
@@ -128,7 +128,7 @@ export function DashboardVisuals({
             <span className="text-3xl font-semibold text-slate-900 dark:text-slate-50">{formatNumber(totalViews || tryOnSummary.sessions)}</span>
           </CardHeader>
           <CardContent className="space-y-5 px-6 pb-6">
-            <ChartContainer className="h-[140px]" config={{ pulse: { label: "Actividad", color: "#a855f7" } }}>
+            <ChartContainer className="h-[140px]" config={{ pulse: { label: "Actividad", color: "var(--chart-3)" } }}>
               <BarChart data={userPulseData}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} className="stroke-slate-200" />
                 <XAxis dataKey="label" axisLine={false} tickLine={false} />

@@ -1,5 +1,6 @@
 "use client"
 
+import { byKey } from "@/lib/assortment"
 import { wearableUrl } from "@/lib/wearable"
 import { department } from "@/lib/department"
 import { isSeedProduct } from "@/lib/studio-collection"
@@ -64,7 +65,7 @@ export default function ProductoDetallePage() {
   const viewLoggedRef = useRef(false)
   const { toast } = useToast()
 
-  const productoId = params?.id
+  const productoId = byKey(params?.id)?.id ?? params?.id
 
   useEffect(() => {
     const request = new AbortController()
@@ -307,7 +308,7 @@ export default function ProductoDetallePage() {
           <div>
             <div className="mb-6">
               <div className="mb-2 flex flex-wrap items-center gap-2">
-                <p className="text-muted-foreground">{department(producto.categorias?.nombre, producto.sku)}</p>
+                <p className="text-muted-foreground">{department(producto.categorias?.nombre)}</p>
                 {isSeedProduct(producto.sku) && <Badge variant="secondary">Producto de demostración</Badge>}
               </div>
               <h1 className="font-display text-5xl tracking-tight font-semibold text-foreground mb-4">{producto.nombre}</h1>

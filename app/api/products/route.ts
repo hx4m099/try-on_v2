@@ -1,3 +1,4 @@
+import { hiddenProductIds, visibleCategories, initialProducts } from "@/lib/assortment"
 import { NextRequest, NextResponse } from "next/server"
 
 import { ensureAdmin, getAuthenticatedUser } from "@/lib/auth/session"
@@ -29,7 +30,7 @@ export async function GET(request: NextRequest) {
   const categoryId = request.nextUrl.searchParams.get("categoryId")?.trim()
   const supabase = getSupabaseAdminClient()
 
-  let query = supabase.from("prendas").select(PRODUCT_SELECT).order("nombre")
+  let query = supabase.from("prendas").select(PRODUCT_SELECT.replace("categorias:categoria_id (", "categorias:categoria_id!inner (")).in("categorias.nombre", visibleCategories.map(c => c.name)).order("nombre")
   if (search) {
     query = query.or(`nombre.ilike.%${search}%,sku.ilike.%${search}%`)
   }
@@ -40,10 +41,10 @@ export async function GET(request: NextRequest) {
 
   const { data, error } = await query
   if (error) {
-    return NextResponse.json({ message: error.message }, { status: 500 })
+    return NextResponse.json({ data: initialProducts.filter(p => (!categoryId || p.categoria_id === categoryId) && (!search || p.nombre.toLowerCase().includes(search.toLowerCase()))) })
   }
 
-  let products = (data ?? []).map(mapProduct)
+  const products = (data ?? []).map(mapProduct).filter(row => !hiddenProductIds.has(row.id))
 
   // Personalization Logic: Boost products based on user favorites
   const user = await getAuthenticatedUser()

@@ -48,9 +48,9 @@ export function InventoryFeedbackCard({ panelClass, data, total }: InventoryFeed
         <ChartContainer
           className="h-[240px]"
           config={{
-            positive: { label: "Disponible", color: "#7c3aed" },
-            neutral: { label: "Atención", color: "#0ea5e9" },
-            negative: { label: "Crítico", color: "#ec4899" },
+            positive: { label: "Disponible", color: "var(--chart-1)" },
+            neutral: { label: "Atención", color: "var(--chart-2)" },
+            negative: { label: "Crítico", color: "var(--chart-3)" },
           }}
         >
             <PieChart>

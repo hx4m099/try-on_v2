@@ -1,0 +1,473 @@
+{
+  "categories": [
+    {
+      "name": "Suéteres",
+      "visible": true,
+      "id": "cef72821-f2d2-515f-ab68-3ec967e382b3"
+    },
+    {
+      "name": "Chaquetas",
+      "visible": true,
+      "id": "5d37ab95-e7dc-5f21-b342-cf83c3691f27"
+    },
+    {
+      "name": "Buzos",
+      "visible": true,
+      "id": "532c2e71-8238-5b71-9e0b-ecc5c07c7022"
+    },
+    {
+      "name": "Faldas",
+      "visible": false,
+      "id": "680fb4eb-79fc-537a-aceb-1b7b5bf1faa2"
+    },
+    {
+      "name": "Capas",
+      "visible": false,
+      "id": "1a0c0e18-860b-5f2c-b9ed-011b76d3b3d7"
+    },
+    {
+      "name": "Vestidos",
+      "visible": false,
+      "id": "9e69bc1d-b4d5-51f7-8a61-3c91d741b380"
+    },
+    {
+      "name": "Polos",
+      "visible": false,
+      "id": "e76c5210-ae0d-5522-93d4-0e425aca39e9"
+    },
+    {
+      "name": "Camisetas",
+      "visible": false,
+      "id": "9431b86d-1ac4-588b-9409-7ab55ea17445"
+    },
+    {
+      "name": "Sastrería",
+      "visible": false,
+      "id": "bcceed33-25f9-5091-812a-1466242a07fc"
+    },
+    {
+      "name": "Hybrid Tech",
+      "visible": false,
+      "id": "8947363c-9631-573b-945e-c7781885d8a1"
+    },
+    {
+      "name": "Accesorios",
+      "visible": false,
+      "id": "a31937a8-1179-5e77-9e13-4ae4dcbfdcea"
+    },
+    {
+      "name": "Resort",
+      "visible": false,
+      "id": "2e8060a9-6bdf-5ee1-b3dd-2c33415ee5b8"
+    },
+    {
+      "name": "Athleisure",
+      "visible": false,
+      "id": "69c9bf18-cbc6-51e3-bd22-bcc83bd39d44"
+    },
+    {
+      "name": "Exterior",
+      "visible": false,
+      "id": "2071abfb-5d07-5d19-bab9-deaf63291b5b"
+    }
+  ],
+  "products": [
+    {
+      "id": "4a778c0f-46a6-54df-9adf-72ee0de97c77",
+      "slug": "sueter-trenzado",
+      "sku": "TRY-SUETER-TRENZADO",
+      "name": "Suéter trenzado",
+      "category": "Suéteres",
+      "visible": true,
+      "price": 159900,
+      "images": [
+        "/catalogo/sueter-trenzado/frente.webp",
+        "/catalogo/sueter-trenzado/detalle.webp"
+      ],
+      "placeholder": false,
+      "spin": "",
+      "rack": true,
+      "rackImage": "/catalogo/sueter-trenzado/perchero.webp",
+      "thumbnails": [
+        "/catalogo/sueter-trenzado/compact/frente.webp",
+        "/catalogo/sueter-trenzado/compact/detalle.webp"
+      ]
+    },
+    {
+      "id": "8afd7911-d0c6-58b8-8000-c19e0e6e8928",
+      "slug": "sueter-canale",
+      "sku": "TRY-SUETER-CANALE",
+      "name": "Suéter canalé",
+      "category": "Suéteres",
+      "visible": true,
+      "price": 169900,
+      "images": [
+        "/catalogo/sueter-canale/frente.webp",
+        "/catalogo/sueter-canale/detalle.webp"
+      ],
+      "placeholder": false,
+      "spin": "",
+      "rack": false,
+      "thumbnails": [
+        "/catalogo/sueter-canale/compact/frente.webp",
+        "/catalogo/sueter-canale/compact/detalle.webp"
+      ]
+    },
+    {
+      "id": "25b7aa91-8219-50b5-92b0-a52a0a10d0dc",
+      "slug": "sueter-de-cuello-alto",
+      "sku": "TRY-SUETER-DE-CUELLO-ALTO",
+      "name": "Suéter de cuello alto",
+      "category": "Suéteres",
+      "visible": true,
+      "price": 179900,
+      "images": [
+        "/catalogo/sueter-de-cuello-alto/frente.webp",
+        "/catalogo/sueter-de-cuello-alto/detalle.webp"
+      ],
+      "placeholder": false,
+      "spin": "",
+      "rack": false,
+      "thumbnails": [
+        "/catalogo/sueter-de-cuello-alto/compact/frente.webp",
+        "/catalogo/sueter-de-cuello-alto/compact/detalle.webp"
+      ]
+    },
+    {
+      "id": "a5a469dc-26c5-5718-8d65-6e69debb69e9",
+      "slug": "sueter-clasico",
+      "sku": "TRY-SUETER-CLASICO",
+      "name": "Suéter clásico",
+      "category": "Suéteres",
+      "visible": true,
+      "price": 189900,
+      "images": [
+        "/catalogo/sueter-clasico/frente.webp",
+        "/catalogo/sueter-clasico/detalle.webp"
+      ],
+      "placeholder": false,
+      "spin": "",
+      "rack": false,
+      "thumbnails": [
+        "/catalogo/sueter-clasico/compact/frente.webp",
+        "/catalogo/sueter-clasico/compact/detalle.webp"
+      ]
+    },
+    {
+      "id": "3d015d08-a623-5c51-a974-9f829be9b4e0",
+      "slug": "blazer-cruzado",
+      "sku": "TRY-BLAZER-CRUZADO",
+      "name": "Blazer negro cruzado",
+      "category": "Chaquetas",
+      "visible": true,
+      "price": 289900,
+      "images": [
+        "/editorial/blazer/00.webp",
+        "/editorial/blazer/18.webp"
+      ],
+      "placeholder": false,
+      "spin": "/editorial/blazer",
+      "rack": true,
+      "rackImage": "/catalogo/blazer-cruzado/perchero.webp",
+      "thumbnails": [
+        "/editorial/blazer/compact/00.webp",
+        "/editorial/blazer/compact/18.webp"
+      ]
+    },
+    {
+      "id": "18333aa3-e628-5269-83ea-6c4faa8501f6",
+      "slug": "chaqueta-denim",
+      "sku": "TRY-CHAQUETA-DENIM",
+      "name": "Chaqueta denim",
+      "category": "Chaquetas",
+      "visible": true,
+      "price": 299900,
+      "images": [
+        "/catalogo/chaqueta-denim/frente.webp",
+        "/catalogo/chaqueta-denim/detalle.webp"
+      ],
+      "placeholder": false,
+      "spin": "",
+      "rack": true,
+      "rackImage": "/catalogo/chaqueta-denim/perchero.webp",
+      "thumbnails": [
+        "/catalogo/chaqueta-denim/compact/frente.webp",
+        "/catalogo/chaqueta-denim/compact/detalle.webp"
+      ]
+    },
+    {
+      "id": "6a16119e-8c45-594d-aa5d-4c212908401a",
+      "slug": "chaqueta-acolchada",
+      "sku": "TRY-CHAQUETA-ACOLCHADA",
+      "name": "Chaqueta acolchada",
+      "category": "Chaquetas",
+      "visible": true,
+      "price": 309900,
+      "images": [
+        "/catalogo/chaqueta-acolchada/frente.webp",
+        "/catalogo/chaqueta-acolchada/detalle.webp"
+      ],
+      "placeholder": false,
+      "spin": "",
+      "rack": false,
+      "thumbnails": [
+        "/catalogo/chaqueta-acolchada/compact/frente.webp",
+        "/catalogo/chaqueta-acolchada/compact/detalle.webp"
+      ]
+    },
+    {
+      "id": "10834125-3515-519a-96e2-4bfaa1b4500d",
+      "slug": "chaqueta-de-campo",
+      "sku": "TRY-CHAQUETA-DE-CAMPO",
+      "name": "Chaqueta de campo",
+      "category": "Chaquetas",
+      "visible": true,
+      "price": 319900,
+      "images": [
+        "/catalogo/chaqueta-de-campo/frente.webp",
+        "/catalogo/chaqueta-de-campo/detalle.webp"
+      ],
+      "placeholder": false,
+      "spin": "",
+      "rack": false,
+      "thumbnails": [
+        "/catalogo/chaqueta-de-campo/compact/frente.webp",
+        "/catalogo/chaqueta-de-campo/compact/detalle.webp"
+      ]
+    },
+    {
+      "id": "fe0cb50f-3a53-55a2-a23a-d25ba0aebb7b",
+      "slug": "buzo-oversize-piedra",
+      "sku": "TRY-BUZO-OVERSIZE-PIEDRA",
+      "name": "Buzo oversize piedra",
+      "category": "Buzos",
+      "visible": true,
+      "price": 139900,
+      "images": [
+        "/editorial/drape/00.webp",
+        "/editorial/drape/18.webp"
+      ],
+      "placeholder": false,
+      "spin": "/editorial/drape",
+      "rack": true,
+      "rackImage": "/catalogo/buzo-oversize-piedra/perchero.webp",
+      "thumbnails": [
+        "/editorial/drape/compact/00.webp",
+        "/editorial/drape/compact/18.webp"
+      ]
+    },
+    {
+      "id": "d9a81662-1c26-5d5d-aeea-df6aca62b6c3",
+      "slug": "buzo-esencial",
+      "sku": "TRY-BUZO-ESENCIAL",
+      "name": "Buzo esencial",
+      "category": "Buzos",
+      "visible": true,
+      "price": 149900,
+      "images": [
+        "/catalogo/buzo-esencial/frente.webp",
+        "/catalogo/buzo-esencial/detalle.webp"
+      ],
+      "placeholder": false,
+      "spin": "",
+      "rack": false,
+      "thumbnails": [
+        "/catalogo/buzo-esencial/compact/frente.webp",
+        "/catalogo/buzo-esencial/compact/detalle.webp"
+      ]
+    },
+    {
+      "id": "f5046820-c866-5cf0-b5e6-e2d64fab0e5d",
+      "slug": "buzo-con-cremallera",
+      "sku": "TRY-BUZO-CON-CREMALLERA",
+      "name": "Buzo con cremallera",
+      "category": "Buzos",
+      "visible": true,
+      "price": 159900,
+      "images": [
+        "/catalogo/buzo-con-cremallera/frente.webp",
+        "/catalogo/buzo-con-cremallera/detalle.webp"
+      ],
+      "placeholder": false,
+      "spin": "",
+      "rack": false,
+      "thumbnails": [
+        "/catalogo/buzo-con-cremallera/compact/frente.webp",
+        "/catalogo/buzo-con-cremallera/compact/detalle.webp"
+      ]
+    },
+    {
+      "id": "d2cc2108-7146-5cf3-85c3-8bfbe60673ba",
+      "slug": "buzo-deportivo",
+      "sku": "TRY-BUZO-DEPORTIVO",
+      "name": "Buzo deportivo",
+      "category": "Buzos",
+      "visible": true,
+      "price": 169900,
+      "images": [
+        "/catalogo/buzo-deportivo/frente.webp",
+        "/catalogo/buzo-deportivo/detalle.webp"
+      ],
+      "placeholder": false,
+      "spin": "",
+      "rack": false,
+      "thumbnails": [
+        "/catalogo/buzo-deportivo/compact/frente.webp",
+        "/catalogo/buzo-deportivo/compact/detalle.webp"
+      ]
+    },
+    {
+      "id": "8f9b13bf-37a4-4a6b-82d4-ef9f1c0941fc",
+      "slug": "blazer-graphite",
+      "sku": "SAS-GRA-101",
+      "name": "Blazer Graphite",
+      "category": "Sastrería",
+      "visible": true,
+      "price": 420000,
+      "images": [],
+      "placeholder": true,
+      "spin": "",
+      "rack": false
+    },
+    {
+      "id": "c13b6b8e-f02d-44e0-82c8-7aa48bae886b",
+      "slug": "capa-corta",
+      "sku": "STUDIO-capa-corta",
+      "name": "Capa corta",
+      "category": "Capas",
+      "visible": true,
+      "price": 169900,
+      "images": [
+        "/prendas/capa-corta.webp"
+      ],
+      "placeholder": false,
+      "spin": "",
+      "rack": false
+    },
+    {
+      "id": "6820529e-b3b8-4cd0-b6de-c5b756bb41cc",
+      "slug": "chaqueta-metro-shell",
+      "sku": "HYB-MTR-350",
+      "name": "Chaqueta Metro Shell",
+      "category": "Hybrid Tech",
+      "visible": true,
+      "price": 560000,
+      "images": [],
+      "placeholder": true,
+      "spin": "",
+      "rack": false
+    },
+    {
+      "id": "1d601405-f49d-496c-adf1-036b3e9444dc",
+      "slug": "falda-plisada",
+      "sku": "STUDIO-falda-plisada",
+      "name": "Falda plisada",
+      "category": "Faldas",
+      "visible": true,
+      "price": 129900,
+      "images": [
+        "/prendas/falda-plisada.webp"
+      ],
+      "placeholder": false,
+      "spin": "",
+      "rack": false
+    },
+    {
+      "id": "5c1fb299-29be-4eeb-a5fa-7929917aaf12",
+      "slug": "gafas-moderno-ar",
+      "sku": "SKU-AR-001",
+      "name": "Gafas Moderno AR",
+      "category": "Accesorios",
+      "visible": true,
+      "price": 120000,
+      "images": [],
+      "placeholder": true,
+      "spin": "",
+      "rack": false
+    },
+    {
+      "id": "92bdd11c-332b-4247-9a7d-293447b3c698",
+      "slug": "guayabera-lima",
+      "sku": "RES-LIM-210",
+      "name": "Guayabera Lima",
+      "category": "Resort",
+      "visible": true,
+      "price": 210000,
+      "images": [],
+      "placeholder": true,
+      "spin": "",
+      "rack": false
+    },
+    {
+      "id": "b24725f8-fdab-491f-8bcb-3a3f51f24185",
+      "slug": "polo-rayas",
+      "sku": "STUDIO-polo-rayas",
+      "name": "Polo de rayas",
+      "category": "Polos",
+      "visible": true,
+      "price": 89900,
+      "images": [
+        "/prendas/polo-estudio.webp"
+      ],
+      "placeholder": false,
+      "spin": "",
+      "rack": false
+    },
+    {
+      "id": "e309eee0-0c17-4e44-a95d-5eeaf886eac1",
+      "slug": "set-jogger-nebula",
+      "sku": "ATH-NEB-001",
+      "name": "Set Jogger Nebula",
+      "category": "Athleisure",
+      "visible": true,
+      "price": 189000,
+      "images": [],
+      "placeholder": true,
+      "spin": "",
+      "rack": false
+    },
+    {
+      "id": "56211f56-7878-4789-8b09-52febe0045bd",
+      "slug": "top-vapor-ion",
+      "sku": "ATH-ION-002",
+      "name": "Top Vapor Ion",
+      "category": "Athleisure",
+      "visible": true,
+      "price": 129000,
+      "images": [],
+      "placeholder": true,
+      "spin": "",
+      "rack": false
+    },
+    {
+      "id": "fa7d6a20-9eb9-42c5-8216-a7885caf8c68",
+      "slug": "vestido-jade",
+      "sku": "STUDIO-vestido-jade",
+      "name": "Vestido corto jade",
+      "category": "Vestidos",
+      "visible": true,
+      "price": 179900,
+      "images": [
+        "/prendas/vestido-jade.webp"
+      ],
+      "placeholder": false,
+      "spin": "",
+      "rack": false
+    },
+    {
+      "id": "f41894ba-5998-4a0b-b33e-3e1c4015d7b9",
+      "slug": "vestido-vino",
+      "sku": "STUDIO-vestido-vino",
+      "name": "Vestido midi granate",
+      "category": "Vestidos",
+      "visible": true,
+      "price": 219900,
+      "images": [
+        "/prendas/vestido-vino.webp"
+      ],
+      "placeholder": false,
+      "spin": "",
+      "rack": false
+    }
+  ]
+}

@@ -10,17 +10,13 @@ import { TransitionLink as Link } from "@/components/storefront/transition-link"
 import { ArrowLeft, ArrowRight, Camera } from "lucide-react"
 import { department } from "@/lib/department"
 import { catalogPhotos } from "@/lib/catalog-image"
-import { missingStudioProducts, studioCollection, studioHref } from "@/lib/studio-collection"
+import { publicPath, initialProducts, visibleCategories } from "@/lib/assortment"
 import { wearableUrl } from "@/lib/wearable"
 import { useHomeInventory } from "./home-inventory"
 import { formatCurrency } from "./types"
 import { ProductPhoto } from "./product-photo"
 
 
-const studio = studioCollection.map(item => ({
-  id: item.id, name: item.nombre, href: studioHref(item.id), photos: catalogPhotos(item.id),
-  price: item.price, category: item.category, camera: item.wearableGlb,
-}))
 export function HomeCatalog() {
   const { products, failed, retry } = useHomeInventory()
   const [viewport, carousel] = useEmblaCarousel({ align: "start", containScroll: "trimSnaps", slidesToScroll: "auto" })
@@ -28,14 +24,14 @@ export function HomeCatalog() {
   const [category, setCategory] = useState("")
   const reduced = useReducedMotion()
   const cards = useMemo(() => {
-    const inventory = (products ?? []).map(p => ({
-      id: p.id, name: p.nombre, href: "/productos/" + p.id, photos: catalogPhotos(p.sku, p.metadata),
-      price: p.valor_unitario, category: department(p.categorias?.nombre, p.sku), camera: wearableUrl(p.metadata),
+    const inventory = (products ?? initialProducts).map(p => ({
+      id: p.id, name: p.nombre, href: publicPath(p.id), photos: catalogPhotos(p.sku, p.metadata, true),
+      price: p.valor_unitario, category: department(p.categorias?.nombre), camera: wearableUrl(p.metadata),
     }))
-    return [...inventory, ...missingStudioProducts(studio, products ?? [])].sort((a,b) => Number(Boolean(b.photos.length)) - Number(Boolean(a.photos.length)))
+    return inventory.sort((a,b) => Number(Boolean(b.photos.length)) - Number(Boolean(a.photos.length)))
   }, [products])
   const visible = useMemo(() => cards.filter(item => !category || item.category === category), [cards, category])
-  const categories = [...new Set(cards.map(item => item.category))]
+  const categories = visibleCategories.map(c => c.name)
   useEffect(() => {
     if (!carousel) return
     const update = () => setEdge({ start: !carousel.canScrollPrev(), end: !carousel.canScrollNext() })

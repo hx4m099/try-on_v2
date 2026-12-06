@@ -1,42 +1,31 @@
 "use client"
 
-import dynamic from "next/dynamic"
+import { useHomeInventory } from "@/components/virtual-try-on/home-inventory"
 import Image from "next/image"
-import { useState } from "react"
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
-
-const ClothingRoom = dynamic(() => import("./clothing-room"), { ssr: false, loading: () => <p role="status">Preparando la sala…</p> })
-
-const shirts = [
-  { id: "blanca", name: "Blanca" },
-  { id: "terracota", name: "Terracota" },
-  { id: "negra", name: "Negra" },
-  { id: "rosa", name: "Rosa" },
-].map(shirt => ({
-  ...shirt,
-  name: "Camiseta " + shirt.name.toLowerCase(),
-  photos: ["/editorial/perchero/" + shirt.id + "-mini.webp"],
-  full: "/editorial/perchero/" + shirt.id + ".webp",
-}))
+import Link from "next/link"
+import { publicPath, visibleProducts } from "@/lib/assortment"
+import { formatCurrency } from "@/components/virtual-try-on/types"
 
 export function PhotoRack() {
-  const [room, setRoom] = useState(false)
-  const [selected, setSelected] = useState<(typeof shirts)[number] | null>(null)
+  const { products } = useHomeInventory()
+  const garments = visibleProducts.filter(product => product.rack).flatMap(product => {
+    if (!products) return [product]
+    const current = products.find(row => row.id === product.id)
+    return current ? [{ ...product, name: current.nombre, price: current.valor_unitario ?? product.price }] : []
+  })
   return <section id="perchero" className="photo-rack" aria-labelledby="rack-title">
-    <header><h2 id="rack-title">El perchero.</h2>
-      <button aria-pressed={room} onClick={() => setRoom(value => !value)}>{room ? "Vista frontal" : "Explorar la sala"}</button>
-    </header>
-    {room ? <ClothingRoom products={shirts} onInspect={setSelected}/> :
-      <div className="photo-rail">
-        {shirts.map(shirt => <button key={shirt.id} className="rail-item" aria-label={"Ampliar " + shirt.name.toLowerCase()} onClick={() => setSelected(shirt)}>
-          <span className="rail-print"><Image src={shirt.photos[0]} alt={shirt.name} fill sizes="(max-width: 700px) 42vw, 21vw" /></span>
-        </button>)}
-      </div>}
-    <Dialog open={Boolean(selected)} onOpenChange={open => { if (!open) setSelected(null) }}>
-      {selected && <DialogContent className="sm:max-w-3xl">
-        <DialogTitle>{selected.name}</DialogTitle>
-        <div className="rack-detail"><Image src={selected.full} alt={selected.name} fill sizes="(max-width: 700px) 90vw, 720px" /></div>
-      </DialogContent>}
-    </Dialog>
+    <header><h2 id="rack-title">El perchero.</h2><Link className="rack-link" href="/productos?perchero=1">Explorar la sala ↗</Link></header>
+    <div className="season-rail">
+      {garments.map(product => <Link key={product.id} href={publicPath(product.id)} className="rack-garment">
+        <div className="swing">
+          <svg className="wood-hanger" aria-hidden="true" viewBox="0 0 120 44">
+            <path d="M55 8c0-8 12-8 12-1 0 5-7 6-7 10v4" fill="none" stroke="currentColor" strokeWidth="2"/>
+            <path d="M60 19 106 36q5 4-1 5l-45-9-45 9q-6-1-1-5Z" fill="var(--copper)" stroke="currentColor"/>
+          </svg>
+          <div className="hanging-photo"><Image src={product.rackImage ?? product.images[0]} alt={product.name} fill sizes="(max-width:700px) 42vw,22vw"/></div>
+        </div>
+        <span className="rack-caption">{product.name}<small>{formatCurrency(product.price)}</small></span>
+      </Link>)}
+    </div>
   </section>
 }

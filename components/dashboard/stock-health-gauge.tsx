@@ -18,7 +18,7 @@ export function StockHealthGauge({ value, label, caption }: StockHealthGaugeProp
         <div
           className="absolute inset-0 rounded-full"
           style={{
-            background: `conic-gradient(from -120deg, hsl(219 85% 55%) ${sweep}deg, hsl(209 28% 88%) ${sweep}deg 240deg, transparent 240deg 360deg)`,
+            background: `conic-gradient(from -120deg, var(--copper) ${sweep}deg, var(--stone) ${sweep}deg 240deg, transparent 240deg 360deg)`,
           }}
         />
         <div className="absolute inset-4 rounded-full bg-white dark:bg-slate-900 shadow-inner" />

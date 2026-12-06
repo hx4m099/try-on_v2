@@ -320,7 +320,7 @@ export const loadDashboardContext = async (
       delta: formatDelta(turnoverRate),
       deltaValue: turnoverRate,
       icon: Banknote,
-      accent: "from-indigo-500 to-indigo-600",
+      accent: "from-primary to-primary",
     },
     {
       id: "available-units",
@@ -330,7 +330,7 @@ export const loadDashboardContext = async (
       delta: formatDelta(stockChangeRate),
       deltaValue: stockChangeRate,
       icon: Boxes,
-      accent: "from-sky-500 to-sky-600",
+      accent: "from-primary to-primary",
     },
     {
       id: "tryon",
@@ -340,7 +340,7 @@ export const loadDashboardContext = async (
       delta: formatPercentage(conversionRate),
       deltaValue: conversionRate,
       icon: Eye,
-      accent: "from-rose-500 to-rose-600",
+      accent: "from-primary to-primary",
     },
   ]
 
@@ -380,10 +380,10 @@ export const loadDashboardContext = async (
   ]
 
   const trafficColors: TrafficPalette = {
-    view: { bg: "bg-indigo-50", text: "text-indigo-600" },
-    tryon: { bg: "bg-emerald-50", text: "text-emerald-600" },
-    favorite: { bg: "bg-rose-50", text: "text-rose-600" },
-    share: { bg: "bg-amber-50", text: "text-amber-600" },
+    view: { bg: "bg-secondary", text: "text-secondary-foreground" },
+    tryon: { bg: "bg-secondary", text: "text-secondary-foreground" },
+    favorite: { bg: "bg-secondary", text: "text-secondary-foreground" },
+    share: { bg: "bg-secondary", text: "text-secondary-foreground" },
   }
 
   const exportBadges: string[] = []

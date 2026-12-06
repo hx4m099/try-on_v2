@@ -92,9 +92,9 @@ El **Polo de rayas** del probador usa la geometría, las UV y la textura de “T
 
 ### Catálogo y portada
 
-La portada enlaza al catálogo completo y al filtro de prendas con cámara. Cada ficha muestra su propio precio, galería y, cuando corresponde, el probador. La camiseta editorial de la portada ilustra el estudio. Los precios y prendas a la venta proceden del catálogo.
+La portada enlaza al catálogo completo y al filtro de prendas con cámara. Cada ficha muestra su propio precio, galería y, cuando corresponde, el probador. La portada presenta el blazer negro cruzado del catálogo. Los precios y prendas a la venta proceden del catálogo.
 
-#### Migrar la colección al inventario
+#### Migrar la colección histórica al inventario
 
 Con la conexión de servidor del proyecto, ejecuta `pnpm migrate:studio`, o ejecuta `DataBase/supabase/06_catalogo_probador.sql` en SQL Editor. Ambos métodos importan los cinco productos existentes con SKU estable y precio en COP. Se pueden repetir sin sobrescribir precios o fotos editados. El stock se registra por bodega en Inventario. Las rutas históricas de las fichas apuntan a sus productos importados.
 
@@ -106,17 +106,23 @@ En **Inventario → Editar producto → Prenda para el probador con cámara**, g
 
 #### Cambiar imágenes y movimiento
 
-En `lib/product-media.json`, configura `products` por SKU. Usa fotos de la misma prenda en orden de portada, espalda y detalle. La ficha acepta también `metadata.image_url` y `metadata.gallery` en Supabase. Las miniaturas y el cambio al pasar el puntero aparecen cuando hay varias fotos. Para la portada usa `sageTee.image`, `sageTee.alt` y, si dispones de un giro fotografiado, una lista ordenada de 24–36 URLs en `sageTee.frames`. Con una sola foto se aplica un movimiento editorial suave.
+La galería de la colección se configura en `lib/products.json`. Para productos anteriores, la ficha también acepta `metadata.image_url` y `metadata.gallery` del inventario.
 
 Los tiempos de entrada están en `components/storefront/variants.ts`, el desplazamiento en `components/storefront/site-motion.tsx` y el movimiento de la foto en `app/globals.css`. El ajuste «reducir movimiento» del dispositivo desactiva el giro, la flotación y el desplazamiento suavizado.
 
 
-### Estudio de giro de la portada
-
-La portada muestra la camiseta salvia de corte amplio y la segunda sección presenta la camiseta marfil. Ambas son piezas editoriales. Los botones de cámara pertenecen a productos con malla vestible. El perchero editorial muestra cuatro fotografías recortadas. «Explorar la sala» carga Three.js bajo demanda y usa las mismas fotografías como texturas. Al seleccionar una camiseta se abre su imagen en alta resolución.
-
-Las secuencias de 36 ángulos están en `public/editorial/salvia` (3200 × 3840) y `public/editorial/marfil` (1600 × 1920). Cada directorio incluye una versión móvil en `compact`. Las rutas se configuran en `lib/product-media.json` bajo `sageTee` e `ivoryTee`. El vestido del catálogo tiene la malla reparada en `design/vestido-midi-granate.blend`. Las mangas se unen al corpiño en una superficie continua.
+### Créditos de los recursos de temporadas anteriores
 
 Los modelos de camiseta se usan bajo CC BY 4.0. Adaptaciones: encuadre, iluminación, render orbital en Blender, transparencia y compresión WebP. [Mens Baggy T-shirt, Arkify 3D](https://sketchfab.com/3d-models/ef5004219aad4e8f933b6cb39ad48745) · [Tshirt, ajith98adithya](https://sketchfab.com/3d-models/8c838d3ea1e8494396438b5f5dc78ad8) · [Licencia](https://creativecommons.org/licenses/by/4.0/)
 
-Las fotografías del perchero están en `public/editorial/perchero`. Para cambiar una, sustituye el WebP transparente y su miniatura `-mini`. Se recortaron los fondos de cuatro fotografías de Pexels. [Blanca](https://www.pexels.com/photo/12025472/) · [Terracota](https://www.pexels.com/photo/8148577/) · [Negra](https://www.pexels.com/photo/8532616/) · [Rosa](https://www.pexels.com/photo/9558761/) · [Licencia de las fotografías](https://www.pexels.com/license/)
+Las fotografías del perchero anterior están en `public/editorial/perchero`. Para cambiar una, sustituye el WebP transparente y su miniatura `-mini`. Se recortaron los fondos de cuatro fotografías de Pexels. [Blanca](https://www.pexels.com/photo/12025472/) · [Terracota](https://www.pexels.com/photo/8148577/) · [Negra](https://www.pexels.com/photo/8532616/) · [Rosa](https://www.pexels.com/photo/9558761/) · [Licencia de las fotografías](https://www.pexels.com/license/)
+
+### Colección del catálogo
+
+En `lib/products.json`, cada categoría tiene la propiedad `visible`. Cada prenda tiene SKU, slug, precio en COP y galería. La propiedad `rack` la incluye en el perchero. `rackImage` permite ajustar el recorte al gancho. `spin` apunta a una secuencia de 36 vistas WebP numeradas del 00 al 35, con versiones móviles en `compact/`. La compatibilidad con la cámara se configura por separado en el inventario mediante `metadata.wearable_glb`.
+
+Con las variables de servidor del proyecto configuradas, `pnpm migrate:catalog` registra las categorías y los productos publicados que faltan. Conserva registros existentes, existencias y movimientos. Inventario sigue gestionando precios, disponibilidad y activos AR.
+
+Las imágenes individuales de diez prendas son imágenes generadas para esta colección. Su segunda vista es un detalle. El blazer y el buzo piedra tienen vistas frontal, posterior y giro completo renderizados en Blender a partir de *Jacket*, de Aumkar.Rane, y *Drape Hoodie (optimized)*, de Marashe. Se adaptaron la lana negra y los botones cobre del blazer, el color del buzo, la iluminación y el encuadre. [Blazer original](https://sketchfab.com/3d-models/22d1f6c446d145d0ad63250238069904) · [Buzo original](https://sketchfab.com/3d-models/3d9ec96f668a4665a34def2b2550a837) · [Licencia CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+Para volver a renderizar el blazer con Blender 4.3, descarga el GLB original enlazado arriba y ejecuta `blender -b -P scripts/blender/render_blazer.py -- Jacket.glb public/editorial/blazer`. Genera también las copias WebP de 640 × 768 en `public/editorial/blazer/compact/` para el móvil. El recorte transparente del perchero está en `public/catalogo/blazer-cruzado/perchero.webp`.

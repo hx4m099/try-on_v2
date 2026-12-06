@@ -1,8 +1,9 @@
 "use client"
 
+import { byKey, initialProducts, publicPath, visibleCategories } from "@/lib/assortment"
 import { department } from "@/lib/department"
 import { wearableUrl } from "@/lib/wearable"
-import { studioCollection, missingStudioProducts, isSeedProduct, studioHref } from "@/lib/studio-collection"
+import { isSeedProduct } from "@/lib/studio-collection"
 
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
@@ -10,6 +11,7 @@ import { useSearchParams } from "next/navigation"
 import { Camera, ChevronDown, SlidersHorizontal } from "lucide-react"
 
 import { apiFetch } from "@/lib/api-client"
+import { LiveFitting } from "@/components/virtual-try-on/live-fitting"
 import { ProductPhoto } from "@/components/virtual-try-on/product-photo"
 import { catalogPhotos } from "@/lib/catalog-image"
 import { cn } from "@/lib/utils"
@@ -44,21 +46,14 @@ type Producto = {
   tallas?: string[]
 }
 
-const studioProducts: Producto[] = studioCollection.map(item => ({
-  id: item.id, sku: null, nombre: item.nombre, descripcion: null, categoria_id: null,
-  categorias: { id: item.category, nombre: item.category }, valor_unitario: item.price,
-  metadata: { studio: true, image_url: item.image, wearable_glb: item.wearableGlb },
-  destacado: false, estado: "catalogo", colores: [item.color],
-}))
-
 export default function ProductosPage() {
   const [loadError, setLoadError] = useState(false)
   const [selectedCategories, setSelectedCategories] = useState<string[]>(["Todos"])
   const [selectedSizes, setSelectedSizes] = useState<string[]>([])
   const [selectedColors, setSelectedColors] = useState<string[]>([])
   const [hoveredCard, setHoveredCard] = useState<string | null>(null)
-  const [productos, setProductos] = useState<Producto[]>(studioProducts)
-  const categorias = useMemo(() => [...new Set(productos.map(p => department(p.categorias?.nombre, p.sku)))].sort().map(nombre => ({ id: nombre, nombre })), [productos])
+  const [productos, setProductos] = useState<Producto[]>(initialProducts)
+  const categorias = visibleCategories.map(c => ({ id:c.id,nombre:c.name }))
   const [loading, setLoading] = useState(true)
   const searchParams = useSearchParams()
   const cameraOnly = searchParams.get("camara") === "1"
@@ -124,7 +119,7 @@ export default function ProductosPage() {
         }
       })
 
-      setProductos([...missingStudioProducts(studioProducts, productos), ...productos])
+      setProductos(productos)
     } catch (error) {
       console.error(error)
       setLoadError(true)
@@ -134,6 +129,11 @@ export default function ProductosPage() {
   }
 
   useEffect(() => { void fetchData() }, [])
+
+  useEffect(() => {
+    const category = searchParams.get("categoria")
+    setSelectedCategories(category && visibleCategories.some(c => c.name === category) ? [category] : ["Todos"])
+  }, [searchParams])
 
   const availableSizes = useMemo(() => {
     const sizes = new Set<string>()
@@ -173,7 +173,8 @@ export default function ProductosPage() {
   const productosFiltrados = useMemo(() => {
     const query = (searchParams.get("search") ?? "").trim().toLowerCase()
     return productos.filter((producto) => {
-      const categoria = department(producto.categorias?.nombre, producto.sku)
+      if (searchParams.get("perchero") === "1" && !byKey(producto.id)?.rack) return false
+      const categoria = department(producto.categorias?.nombre)
       const matchCategoria = selectedCategories.includes("Todos") || selectedCategories.includes(categoria)
       
       const matchSize = selectedSizes.length === 0 || 
@@ -252,7 +253,7 @@ export default function ProductosPage() {
                       <div 
                         className={cn(
                           "flex items-center space-x-2 p-2 rounded-md transition-colors cursor-pointer group",
-                          cameraOnly ? "bg-black" : "hover:bg-black"
+                          cameraOnly ? "bg-primary" : "hover:bg-secondary"
                         )}
                       >
                         <Checkbox 
@@ -262,15 +263,15 @@ export default function ProductosPage() {
                           className={cn(
                             "border-primary",
                             cameraOnly
-                              ? "border-white data-[state=checked]:bg-white data-[state=checked]:text-black" 
-                              : "group-hover:border-white"
+                              ? "border-primary-foreground data-[state=checked]:bg-primary-foreground data-[state=checked]:text-primary"
+                              : "group-hover:border-foreground"
                           )}
                         />
                         <Label 
                           htmlFor="ar-filter" 
                           className={cn(
                             "text-sm font-medium leading-none cursor-pointer w-full",
-                            cameraOnly ? "text-white" : "group-hover:text-white"
+                            cameraOnly ? "text-primary-foreground" : "group-hover:text-secondary-foreground"
                           )}
                         >
                           Con probador virtual
@@ -287,9 +288,8 @@ export default function ProductosPage() {
                       <div 
                         className={cn(
                           "flex items-center space-x-2 p-2 rounded-md transition-colors cursor-pointer group",
-                          selectedCategories.includes("Todos") ? "bg-black" : "hover:bg-black"
+                          selectedCategories.includes("Todos") ? "bg-primary" : "hover:bg-secondary"
                         )}
-                        onClick={() => toggleCategory("Todos")}
                       >
                         <Checkbox 
                           id="cat-all" 
@@ -298,15 +298,15 @@ export default function ProductosPage() {
                           className={cn(
                             "border-primary",
                             selectedCategories.includes("Todos") 
-                              ? "border-white data-[state=checked]:bg-white data-[state=checked]:text-black" 
-                              : "group-hover:border-white"
+                              ? "border-primary-foreground data-[state=checked]:bg-primary-foreground data-[state=checked]:text-primary"
+                              : "group-hover:border-foreground"
                           )}
                         />
                         <Label 
                           htmlFor="cat-all" 
                           className={cn(
                             "text-sm font-medium leading-none cursor-pointer w-full",
-                            selectedCategories.includes("Todos") ? "text-white" : "group-hover:text-white"
+                            selectedCategories.includes("Todos") ? "text-primary-foreground" : "group-hover:text-secondary-foreground"
                           )}
                         >
                           Todos
@@ -317,9 +317,8 @@ export default function ProductosPage() {
                           key={categoria.id} 
                           className={cn(
                             "flex items-center space-x-2 p-2 rounded-md transition-colors cursor-pointer group",
-                            selectedCategories.includes(categoria.nombre) ? "bg-black" : "hover:bg-black"
+                            selectedCategories.includes(categoria.nombre) ? "bg-primary" : "hover:bg-secondary"
                           )}
-                          onClick={() => toggleCategory(categoria.nombre)}
                         >
                           <Checkbox 
                             id={`cat-${categoria.id}`} 
@@ -328,15 +327,15 @@ export default function ProductosPage() {
                             className={cn(
                               "border-primary",
                               selectedCategories.includes(categoria.nombre) 
-                                ? "border-white data-[state=checked]:bg-white data-[state=checked]:text-black" 
-                                : "group-hover:border-white"
+                                ? "border-primary-foreground data-[state=checked]:bg-primary-foreground data-[state=checked]:text-primary"
+                                : "group-hover:border-foreground"
                             )}
                           />
                           <Label 
                             htmlFor={`cat-${categoria.id}`} 
                             className={cn(
                               "text-sm font-medium leading-none cursor-pointer w-full",
-                              selectedCategories.includes(categoria.nombre) ? "text-white" : "group-hover:text-white"
+                              selectedCategories.includes(categoria.nombre) ? "text-primary-foreground" : "group-hover:text-secondary-foreground"
                             )}
                           >
                             {categoria.nombre}
@@ -460,7 +459,7 @@ export default function ProductosPage() {
                               <div 
                                 className={cn(
                                   "flex items-center space-x-2 p-2 rounded-md transition-colors cursor-pointer group",
-                                  cameraOnly ? "bg-black" : "hover:bg-black"
+                                  cameraOnly ? "bg-primary" : "hover:bg-secondary"
                                 )}
                               >
                                 <Checkbox 
@@ -470,15 +469,15 @@ export default function ProductosPage() {
                                   className={cn(
                                     "border-primary",
                                     cameraOnly
-                                      ? "border-white data-[state=checked]:bg-white data-[state=checked]:text-black" 
-                                      : "group-hover:border-white"
+                                      ? "border-primary-foreground data-[state=checked]:bg-primary-foreground data-[state=checked]:text-primary"
+                                      : "group-hover:border-foreground"
                                   )}
                                 />
                                 <Label 
                                   htmlFor="mobile-ar-filter" 
                                   className={cn(
                                     "text-sm font-medium leading-none cursor-pointer w-full",
-                                    cameraOnly ? "text-white" : "group-hover:text-white"
+                                    cameraOnly ? "text-primary-foreground" : "group-hover:text-secondary-foreground"
                                   )}
                                 >
                                   Con probador virtual
@@ -630,7 +629,7 @@ export default function ProductosPage() {
                 {allProducts.map((producto) => (
                   <Link
                     key={producto.id}
-                    href={producto.metadata?.studio ? studioHref(producto.id) : `/productos/${producto.id}`}
+                    href={publicPath(producto.id)}
                     className="group block h-full"
                     onMouseEnter={() => setHoveredCard(producto.id)}
                     onMouseLeave={() => setHoveredCard(null)}
@@ -643,7 +642,7 @@ export default function ProductosPage() {
                       }`}
                     >
                       <div className="sku-visual relative overflow-hidden bg-accent aspect-[4/5]">
-                        <ProductPhoto photos={catalogPhotos(producto.sku ?? producto.id, producto.metadata)} name={producto.nombre} sizes="(min-width: 1024px) 24vw, 48vw" />
+                        <ProductPhoto photos={catalogPhotos(producto.sku ?? producto.id, producto.metadata, true)} name={producto.nombre} sizes="(min-width: 1024px) 24vw, 48vw" />
                         
 
 
@@ -671,7 +670,7 @@ export default function ProductosPage() {
                       <div className="p-4 flex flex-col flex-1">
                         <div className="mb-2">
                           <Badge variant="secondary" className="text-[10px] px-2 py-0.5 h-5">
-                            {department(producto.categorias?.nombre, producto.sku)}
+                            {department(producto.categorias?.nombre)}
                           </Badge>
                         </div>
                         
@@ -717,7 +716,7 @@ export default function ProductosPage() {
             {!loading && !loadError && allProducts.length === 0 && (
               <div className="text-center py-24">
                 <h3 className="font-display text-2xl font-bold text-foreground mb-2">No se encontraron productos</h3>
-                <p className="text-muted-foreground">Intenta ajustar los filtros de búsqueda</p>
+                {cameraOnly ? <div className="space-y-4"><p>Esta selección todavía no tiene prendas preparadas para la cámara.</p><LiveFitting label="Probar la cámara con una muestra" /></div> : <p className="text-muted-foreground">Intenta ajustar los filtros de búsqueda</p>}
               </div>
             )}
           </div>
