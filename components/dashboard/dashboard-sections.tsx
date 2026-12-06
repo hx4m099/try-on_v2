@@ -8,6 +8,7 @@ import { InventoryFeedbackCard } from "@/components/dashboard/inventory-feedback
 import { InventoryFlowChart } from "@/components/dashboard/inventory-flow-chart"
 import { TryOnTrendChart } from "@/components/dashboard/tryon-trend-chart"
 import { TryOnAudienceChart } from "@/components/dashboard/tryon-audience-chart"
+import { StatValue } from "@/components/storefront/stat-value"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
@@ -52,7 +53,7 @@ export function ResumenSection({ context }: SectionProps) {
             <p className="mt-6 text-[0.7rem] font-semibold uppercase tracking-[0.4em] text-slate-400 dark:text-slate-400">
               {card.label}
             </p>
-            <p className="mt-3 text-3xl font-semibold text-slate-900 dark:text-slate-50">{card.value}</p>
+            <p className="mt-3 text-3xl font-semibold text-slate-900 dark:text-slate-50">{card.id === "available-units" ? <StatValue value={context.overview.metrics.totalStockUnits}/> : card.value}</p>
             <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{card.helper}</p>
           </Card>
         )
