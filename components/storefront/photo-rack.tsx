@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react"
+import Image from "next/image"
 import { motion } from "framer-motion"
 import { ArrowUpRight } from "lucide-react"
 import { useHomeInventory } from "@/components/virtual-try-on/home-inventory"
@@ -79,7 +80,7 @@ function RackPiece({ product, index }: { product: Garment; index:number }) {
     onClickCapture={e=>{if(dragged.current){dragged.current=false;e.preventDefault();e.stopPropagation()}}}>
     <motion.div ref={swing} className="rack-swing" initial={false} whileInView={reduced ? {} : {rotate:[-2.8,2,-.8,0]}} viewport={{once:true,amount:.3}} transition={{duration:.78,delay:index*.08}}>
       <div className="hung-look" style={{"--yaw":angle+"deg"} as CSSProperties}>
-        <Hanger/><div className="hanging-photo"><img data-product-image src={photo} alt="" loading="lazy" draggable={false}/></div>
+        <Hanger/><div className="hanging-photo"><Image unoptimized width={540} height={620} data-product-image src={photo} alt="" loading="lazy" draggable={false}/></div>
       </div>
     </motion.div>
     <span className="rack-caption">{product.name}<small>{formatCurrency(product.price)}</small></span>

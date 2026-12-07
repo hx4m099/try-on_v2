@@ -5,7 +5,7 @@ import { useReducedMotion } from "@/components/storefront/use-reduced-motion"
 import { useEffect, useMemo, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import useEmblaCarousel from "embla-carousel-react"
-import { LiveFitting } from "./live-fitting"
+import dynamic from "next/dynamic"
 import { TransitionLink as Link } from "@/components/storefront/transition-link"
 import { ArrowLeft, ArrowRight, Camera } from "lucide-react"
 import { department } from "@/lib/department"
@@ -16,6 +16,8 @@ import { useHomeInventory } from "./home-inventory"
 import { formatCurrency } from "./types"
 import { ProductPhoto } from "./product-photo"
 
+
+const LiveFitting = dynamic(() => import("./live-fitting").then(module => module.LiveFitting))
 
 export function HomeCatalog() {
   const { products, failed, retry } = useHomeInventory()
