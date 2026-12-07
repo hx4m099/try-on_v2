@@ -47,12 +47,12 @@ export function HomeCatalog() {
         <button disabled={edge.end} onClick={() => carousel?.scrollNext(Boolean(reduced))} aria-label="Prenda siguiente"><ArrowRight size={18}/></button>
       </div></header>
     <div className="store-categories" role="group" aria-label="Filtrar por categoría">
-      {["", ...categories].map(value => <button key={value} onClick={() => setCategory(value)} aria-pressed={category === value}>{value || "Todas"}</button>)}
+      {["", ...categories].map(value => <button key={value} onClick={() => setCategory(value)} aria-pressed={category === value}>{category===value && <motion.i aria-hidden layoutId="collection-chip" transition={{duration:reduced?0:.3}}/>}<span>{value || "Todas"}</span></button>)}
     </div>
     <div className="collection-editorial">
     <div ref={viewport} className="collection-window"><ul className="collection-track" aria-label="Prendas del catálogo">
-      <AnimatePresence initial={false}>
-        {visible.map(item => <motion.li key={item.id} layout={!reduced} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, width: 0 }} transition={{ duration: reduced ? 0 : 0.18 }}>
+      <AnimatePresence initial={false} mode="popLayout">
+        {visible.map((item,index) => <motion.li key={item.id} layout={!reduced} initial={reduced ? false : { opacity: .6, y: 8 }} whileInView={{opacity:1,y:0}} viewport={{once:true}} exit={{opacity:0}} transition={{duration:reduced?0:.32,delay:reduced?0:Math.min(index,3)*.04}}>
           <Link href={item.href} draggable={false} onDragStart={e => e.preventDefault()} className="collection-card">
             <div className="collection-image">
               <ProductPhoto photos={item.photos} name={item.name} sizes="(max-width: 680px) 72vw, 28vw" />

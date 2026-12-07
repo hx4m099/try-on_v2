@@ -5,7 +5,7 @@ import { department } from "@/lib/department"
 import { wearableUrl } from "@/lib/wearable"
 import { isSeedProduct } from "@/lib/studio-collection"
 
-import Link from "next/link"
+import { TransitionLink as Link } from "@/components/storefront/transition-link"
 import { useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { Camera, ChevronDown, SlidersHorizontal } from "lucide-react"

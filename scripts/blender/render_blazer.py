@@ -17,8 +17,8 @@ def wool_surface(material, shader, size):
     weave.inputs["Detail"].default_value = 2
     link(coordinates.outputs["UV"], weave.inputs["Vector"])
     tone = nodes.new("ShaderNodeValToRGB")
-    tone.color_ramp.elements[0].color = (.003, .003, .004, 1)
-    tone.color_ramp.elements[1].color = (.014, .014, .016, 1)
+    tone.color_ramp.elements[0].color = (.0015, .0015, .002, 1)
+    tone.color_ramp.elements[1].color = (.008, .008, .009, 1)
     link(weave.outputs["Fac"], tone.inputs["Fac"])
     link(tone.outputs["Color"], shader.inputs["Base Color"])
     bump = nodes.new("ShaderNodeBump")
@@ -49,6 +49,40 @@ def dress_materials(size):
             shader.inputs["Base Color"].default_value = (.527, .195, .070, 1)
 
 
+def inner_knit(center, height):
+    # An open, folded ecru collar inside the jacket. Each ring follows a
+    # cross-section of the neckline and stays behind the overlapping lapels.
+    rings = [
+        (.18, .105, -.016, .49), (.193, .116, -.013, .71),
+        (.168, .101, -.010, .83), (.094, .074, .001, .91),
+        (.093, .067, .004, .966), (.090, .065, .004, .971),
+        (.083, .060, .005, .966), (.082, .057, .005, .928),
+    ]
+    n = 128
+    vertices, faces = [], []
+    for j, (rx, ry, cy, z) in enumerate(rings):
+        for i in range(n):
+            a = math.tau * i / n
+            rib = .0014 * (i % 2) if j >= 3 else 0
+            vertices.append(center + height * Vector((
+                (rx + rib) * math.cos(a), cy - .018 + (ry + rib) * math.sin(a) * (.56 if math.sin(a)>0 else 1),
+                z - .5 + .01 * math.sin(a) - .045 * max(0, math.sin(a)),
+            )))
+            if j:
+                t = j*n + i
+                u = j*n + (i+1)%n
+                faces.append((t-n,u-n,u,t))
+    mesh = bpy.data.meshes.new("Punto acanalado")
+    mesh.from_pydata(vertices, [], faces)
+    piece = bpy.data.objects.new("Interior de punto", mesh)
+    bpy.context.collection.objects.link(piece)
+    material = bpy.data.materials.new("Crudo")
+    material.diffuse_color = (.65, .58, .48, 1)
+    piece.data.materials.append(material)
+    for polygon in mesh.polygons:
+        polygon.use_smooth = True
+
+
 def studio_light(center, size, offset, power, diameter):
     bpy.ops.object.light_add(type="AREA", location=center + Vector(offset) * size)
     light = bpy.context.object
@@ -58,7 +92,7 @@ def studio_light(center, size, offset, power, diameter):
     light.rotation_euler = (center - light.location).to_track_quat("-Z", "Y").to_euler()
 
 
-def render(source, output):
+def render(source, output, fabric=dress_materials, knit=True):
     output.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(source))
@@ -70,7 +104,9 @@ def render(source, output):
     center = (low + high) / 2
     dims = high - low
     size = max(dims)
-    dress_materials(size)
+    fabric(size)
+    if knit:
+        inner_knit(center, dims.z)
     scene.world = bpy.data.worlds.new("Estudio")
     scene.world.use_nodes = True
     background = scene.world.node_tree.nodes["Background"]
@@ -87,12 +123,13 @@ def render(source, output):
     camera.data.clip_start, camera.data.clip_end = size * .001, size * 20
     scene.camera = camera
     scene.render.engine = "CYCLES"
-    scene.cycles.samples = 18
+    scene.cycles.samples = 5
     scene.cycles.max_bounces = 3
     scene.cycles.use_denoising = False
     scene.render.film_transparent = True
     scene.view_settings.view_transform = "Standard"
     scene.render.resolution_x, scene.render.resolution_y = 1600, 1920
+    scene.view_settings.exposure = -.55
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "WEBP"
     scene.render.image_settings.color_mode = "RGBA"

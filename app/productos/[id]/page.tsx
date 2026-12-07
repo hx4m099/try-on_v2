@@ -9,7 +9,7 @@ import { GarmentGallery } from "@/components/virtual-try-on/garment-gallery"
 import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useParams } from "next/navigation"
-import { ArrowLeft, Edit, Heart, Loader2, Share2 } from "lucide-react"
+import { ArrowLeft, Edit, Check, Heart, Loader2, Share2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -323,15 +323,15 @@ export default function ProductoDetallePage() {
                   size="sm"
                   className={cn(
                     "flex-1 h-9 px-2 text-xs sm:text-sm",
-                    isFavorited ? "text-red-500 hover:text-red-600 hover:bg-red-50" : "text-muted-foreground hover:text-foreground"
+                    isFavorited ? "text-foreground hover:bg-secondary" : "text-muted-foreground hover:text-foreground"
                   )}
-                  disabled={favoriteLoading}
+                  aria-pressed={isFavorited} disabled={favoriteLoading}
                   onClick={handleFavorite}
                 >
                   {favoriteLoading ? (
                     <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <Heart className={cn("mr-2 h-3.5 w-3.5", isFavorited && "fill-current")} />
+                    isFavorited ? <Check className="favorite-confirm mr-2 h-3.5 w-3.5"/> : <Heart className="mr-2 h-3.5 w-3.5"/>
                   )}
                   {isFavorited ? "Guardado" : "Guardar"}
                 </Button>

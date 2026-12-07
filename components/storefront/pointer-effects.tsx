@@ -13,7 +13,7 @@ export function PointerEffects() {
       active = null
     }
     function move(event: PointerEvent) {
-      const element = (event.target as Element).closest<HTMLElement>(".collection-image,.fitting-actions a")
+      const element = (event.target as Element).closest<HTMLElement>(".collection-image,.gallery-actions a,.gallery-piece")
       if (active !== element) reset()
       if (!element) return
       active = element
@@ -21,9 +21,11 @@ export function PointerEffects() {
       element.style.setProperty("--mx", String((event.clientX - rect.left) / rect.width - 0.5))
       element.style.setProperty("--my", String((event.clientY - rect.top) / rect.height - 0.5))
     }
+    const leave = (e:PointerEvent) => { if(active && !active.contains(e.relatedTarget as Node | null)) reset() }
+    document.addEventListener("pointerout", leave)
     document.addEventListener("pointermove", move, { passive:true })
     window.addEventListener("blur", reset)
-    return () => { reset(); document.removeEventListener("pointermove", move); window.removeEventListener("blur", reset) }
+    return () => { reset(); document.removeEventListener("pointerout",leave); document.removeEventListener("pointermove", move); window.removeEventListener("blur", reset) }
   }, [reduced])
   return null
 }

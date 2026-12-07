@@ -9,7 +9,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
-import { Menu, LogOut, LayoutDashboard, Package, ShoppingBag, Layers, Settings, Home, User, Check, Plus, Loader2, X, Search } from "lucide-react"
+import { LogOut, LayoutDashboard, Package, ShoppingBag, Layers, Settings, Home, User, Check, Plus, Loader2, X, Search } from "lucide-react"
 import Image from "next/image"
 import { apiFetch } from "@/lib/api-client"
 import { cn } from "@/lib/utils"
@@ -206,6 +206,9 @@ export function Navbar() {
     { href: "/configuracion", label: "Configuración", icon: Settings },
   ]
 
+  const category = searchParams.get("categoria")
+  const activeHref = pathname === "/productos" && userRole !== "admin" && visibleCategories.some(c => c.name === category)
+    ? "/productos?categoria=" + encodeURIComponent(category!) : pathname
   const links = userRole === "admin" ? adminLinks : publicLinks
 
   if (pathname === "/login" || pathname === "/registro") {
@@ -223,6 +226,7 @@ export function Navbar() {
         </div>
       )}
       <nav
+        data-compact={isScrolled}
         className={cn(
           "fixed top-0 left-0 right-0 z-50 transition-all duration-300 fixed-navbar",
           isScrolled 
@@ -245,13 +249,13 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 prefetch={true}
-                aria-current={pathname === link.href ? "page" : undefined}
+                aria-current={activeHref === link.href ? "page" : undefined}
                 className={`relative text-sm transition-colors ${
-                  pathname === link.href ? "text-foreground font-medium" : "text-muted-foreground hover:text-foreground"
+                  activeHref === link.href ? "text-foreground font-medium" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {link.label}
-                {pathname === link.href && <motion.span layoutId="nav-indicator" className="nav-indicator" />}
+                {activeHref === link.href && <motion.span layoutId="nav-indicator" className="nav-indicator" />}
               </Link>
             ))}
           </div>
@@ -401,7 +405,7 @@ export function Navbar() {
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
               <SheetTrigger asChild className="lg:hidden">
                 <Button variant="outline" size="icon" aria-label="Abrir navegación">
-                  <Menu className="h-5 w-5" />
+                  <svg viewBox="0 0 24 24" className="menu-glyph h-5 w-5" data-open={isOpen} aria-hidden><path d="M4 8h16M4 16h16" fill="none" stroke="currentColor" strokeWidth="1.6" style={{opacity:isOpen?0:1}}/><path d="m6 6 12 12M6 18 18 6" fill="none" stroke="currentColor" strokeWidth="1.6" style={{opacity:isOpen?1:0}}/></svg>
                 </Button>
               </SheetTrigger>
               <SheetContent className="w-[300px] sm:w-[350px] p-0 border-l border-border/50">
@@ -419,7 +423,7 @@ export function Navbar() {
                   <div className="flex-1 overflow-y-auto py-6 px-4">
                     <div className="space-y-2">
                       {links.map((link) => {
-                        const isActive = pathname === link.href
+                        const isActive = activeHref === link.href
                         return (
                           <Link
                             key={link.href}
