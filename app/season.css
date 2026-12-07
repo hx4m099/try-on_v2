@@ -95,7 +95,7 @@
 .featured-look,.look-stage{background:var(--bone)}.look-backdrop{position:absolute;inset:0;background:var(--coal);z-index:0}.look-photo,.look-story{position:relative}.look-story{background:var(--coal);border-radius:1rem;padding:clamp(1rem,2.5vw,2.6rem);color:var(--bone)}
 .steps-thread{position:absolute;left:.82rem;top:2rem;height:calc(100% - 5rem);width:3px;pointer-events:none}.guide-step{position:relative;z-index:1;background:var(--coal);border-color:var(--stone);color:var(--bone)}.camera-guide .guide-step[aria-pressed=true]{background:var(--copper);color:var(--coal)}
 .camera-guide figure .scan-line{position:absolute;top:35%;left:25%;width:50%;height:1px;background:var(--copper)}
-.store-footer nav a{position:relative}.store-footer nav a::after{content:"";position:absolute;bottom:-2px;left:0;right:0;height:1px;background:var(--copper);transform:scaleX(0);transform-origin:left;transition:transform .3s}.store-footer nav a:is(:hover,:focus-visible)::after{transform:scaleX(1)}
+.store-footer nav{color:var(--stone);flex-wrap:wrap}.store-footer nav a{position:relative}.store-footer nav a::after{content:"";position:absolute;bottom:-2px;left:0;right:0;height:1px;background:var(--copper);transform:scaleX(0);transform-origin:left;transition:transform .3s}.store-footer nav a:is(:hover,:focus-visible)::after{transform:scaleX(1)}
 @media(prefers-reduced-motion:no-preference){
  .gallery-heading h1 :is(span,em){animation:word-rise .58s cubic-bezier(.22,.65,.32,1) both}.gallery-heading h1 em{animation-delay:.12s}
  .gallery-piece .orbit-plane{transform:perspective(1100px) translate(calc(var(--mx,0)*13px),calc(var(--my,0)*7px)) rotateY(calc(var(--mx,0)*5deg));transition:transform .24s ease-out}
