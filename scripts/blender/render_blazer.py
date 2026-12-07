@@ -49,35 +49,32 @@ def dress_materials(size):
             shader.inputs["Base Color"].default_value = (.527, .195, .070, 1)
 
 
-def inner_knit(center, height):
-    # An open, folded ecru collar inside the jacket. Each ring follows a
-    # cross-section of the neckline and stays behind the overlapping lapels.
-    rings = [
-        (.18, .105, -.016, .49), (.193, .116, -.013, .71),
-        (.168, .101, -.010, .83), (.094, .074, .001, .91),
-        (.093, .067, .004, .966), (.090, .065, .004, .971),
-        (.083, .060, .005, .966), (.082, .057, .005, .928),
-    ]
-    n = 128
+def inner_lining(center, height):
+    # A recessed lining with an open, rolled top edge behind the lapels.
+    sections = [(.16,.085,.48),(.175,.09,.73),(.145,.078,.84),
+                (.097,.051,.935),(.093,.048,.94),(.089,.045,.932)]
     vertices, faces = [], []
-    for j, (rx, ry, cy, z) in enumerate(rings):
-        for i in range(n):
-            a = math.tau * i / n
-            rib = .0014 * (i % 2) if j >= 3 else 0
-            vertices.append(center + height * Vector((
-                (rx + rib) * math.cos(a), cy - .018 + (ry + rib) * math.sin(a) * (.56 if math.sin(a)>0 else 1),
-                z - .5 + .01 * math.sin(a) - .045 * max(0, math.sin(a)),
+    count = 96
+    for j, (rx, ry, z) in enumerate(sections):
+        for i in range(count):
+            a = math.tau*i/count
+            vertices.append(center + height*Vector((
+                rx*math.cos(a), -.022+ry*math.sin(a),
+                z-.5-.038*max(0,-math.sin(a)),
             )))
             if j:
-                t = j*n + i
-                u = j*n + (i+1)%n
-                faces.append((t-n,u-n,u,t))
-    mesh = bpy.data.meshes.new("Punto acanalado")
+                t = j*count+i
+                u = j*count+(i+1)%count
+                faces.append((t-count,u-count,u,t))
+    mesh = bpy.data.meshes.new("Forro interior")
     mesh.from_pydata(vertices, [], faces)
-    piece = bpy.data.objects.new("Interior de punto", mesh)
+    piece = bpy.data.objects.new("Forro de sarga", mesh)
     bpy.context.collection.objects.link(piece)
-    material = bpy.data.materials.new("Crudo")
-    material.diffuse_color = (.65, .58, .48, 1)
+    material = bpy.data.materials.new("Sarga antracita")
+    material.use_nodes = True
+    shader = material.node_tree.nodes.get("Principled BSDF")
+    shader.inputs["Base Color"].default_value = (.023,.021,.020,1)
+    shader.inputs["Roughness"].default_value = .62
     piece.data.materials.append(material)
     for polygon in mesh.polygons:
         polygon.use_smooth = True
@@ -106,7 +103,7 @@ def render(source, output, fabric=dress_materials, knit=True):
     size = max(dims)
     fabric(size)
     if knit:
-        inner_knit(center, dims.z)
+        inner_lining(center, dims.z)
     scene.world = bpy.data.worlds.new("Estudio")
     scene.world.use_nodes = True
     background = scene.world.node_tree.nodes["Background"]

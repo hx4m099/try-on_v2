@@ -91,7 +91,26 @@
       "thumbnails": [
         "/catalogo/sueter-trenzado/compact/frente.webp",
         "/catalogo/sueter-trenzado/compact/detalle.webp"
-      ]
+      ],
+      "hanger": {
+        "neck": [
+          0.5,
+          0.068
+        ],
+        "left": [
+          0.1068,
+          0.165
+        ],
+        "right": [
+          0.8835,
+          0.165
+        ],
+        "slope": [
+          0.2469,
+          0.2532
+        ],
+        "height": 1.4078
+      }
     },
     {
       "id": "8afd7911-d0c6-58b8-8000-c19e0e6e8928",
@@ -172,7 +191,26 @@
       "thumbnails": [
         "/editorial/blazer/compact/00.webp",
         "/editorial/blazer/compact/18.webp"
-      ]
+      ],
+      "hanger": {
+        "neck": [
+          0.4978,
+          0.0583
+        ],
+        "left": [
+          0.13,
+          0.1704
+        ],
+        "right": [
+          0.861,
+          0.1704
+        ],
+        "slope": [
+          0.3049,
+          0.3086
+        ],
+        "height": 1.3004
+      }
     },
     {
       "id": "18333aa3-e628-5269-83ea-6c4faa8501f6",
@@ -193,7 +231,26 @@
       "thumbnails": [
         "/catalogo/chaqueta-denim/compact/frente.webp",
         "/catalogo/chaqueta-denim/compact/detalle.webp"
-      ]
+      ],
+      "hanger": {
+        "neck": [
+          0.4952,
+          0.0865
+        ],
+        "left": [
+          0.1154,
+          0.2404
+        ],
+        "right": [
+          0.8702,
+          0.2404
+        ],
+        "slope": [
+          0.4051,
+          0.4103
+        ],
+        "height": 1.3942
+      }
     },
     {
       "id": "6a16119e-8c45-594d-aa5d-4c212908401a",
@@ -254,7 +311,26 @@
       "thumbnails": [
         "/editorial/drape/compact/00.webp",
         "/editorial/drape/compact/18.webp"
-      ]
+      ],
+      "hanger": {
+        "neck": [
+          0.4888,
+          0.1614
+        ],
+        "left": [
+          0.157,
+          0.2556
+        ],
+        "right": [
+          0.8341,
+          0.2556
+        ],
+        "slope": [
+          0.2838,
+          0.2727
+        ],
+        "height": 1.3004
+      }
     },
     {
       "id": "d9a81662-1c26-5d5d-aeea-df6aca62b6c3",

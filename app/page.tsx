@@ -1,7 +1,6 @@
 import { PhotoRack } from "@/components/storefront/photo-rack"
 import { FeaturedLook } from "@/components/storefront/featured-look"
 import Link from "next/link"
-import { StudioNav } from "@/components/storefront/studio-nav"
 import { Hero } from "@/components/storefront/hero"
 import { CameraGuide } from "@/components/storefront/camera-guide"
 
@@ -12,7 +11,6 @@ export default function HomePage() {
   return (
     <main className="store-home">
       <Hero />
-      <StudioNav />
       <HomeInventory><PhotoRack /><HomeCatalog /></HomeInventory>
       <FeaturedLook />
       <CameraGuide />

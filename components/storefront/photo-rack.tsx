@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react"
-import Image from "next/image"
+
 import { motion } from "framer-motion"
 import { ArrowUpRight } from "lucide-react"
 import { useHomeInventory } from "@/components/virtual-try-on/home-inventory"
@@ -13,18 +13,36 @@ import { useReducedMotion } from "./use-reduced-motion"
 type Garment = typeof visibleProducts[number]
 function Bracket({ end }: { end?: boolean }) {
   return <svg className={"rail-bracket " + (end ? "end" : "")} viewBox="0 0 36 42" aria-hidden>
-    <ellipse cx="11" cy="10" rx="9" ry="7" fill="#85817c" stroke="#383635"/>
-    <circle cx="7" cy="9" r="1" fill="#262422"/><circle cx="15" cy="10" r="1" fill="#262422"/>
-    <path d="M11 11 24 27" fill="none" stroke="#494644" strokeWidth="6" strokeLinecap="round"/>
-    <path d="m11 9 13 15" fill="none" stroke="#d4cec4" strokeWidth="2"/>
+    <rect x="7" y="5" width="18" height="30" rx="4" fill="#55534f"/>
+    <rect x="10" y="8" width="12" height="24" rx="2" fill="#aba69e"/>
+    <circle cx="16" cy="11" r="1.5" fill="#343330"/>
+    <path d="M13 18h10v7H13z" fill="#353432"/>
   </svg>
 }
 
-function Hanger() {
-  return <svg className="hanger" viewBox="0 0 180 54" aria-hidden>
-    <path d="M83 9c0-9 15-10 15-1 0 7-8 7-8 14v5" fill="none" stroke="#48433f" strokeWidth="2.3" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>
-    <path d="M85 24q5-3 10 0l76 23q6 3 4 6-1 2-7 1L99 40q-9-3-18 0L12 54q-6 1-7-2-2-3 5-6Z" fill="#aa7351" stroke="#704931" strokeWidth="1.1"/>
-    <path d="m14 48 66-21q10-4 20 0l66 21" fill="none" stroke="#deb48c" strokeWidth="1.6"/>
+type Fit = NonNullable<Garment["hanger"]>
+
+function Hanger({fit, photo, frame}: {fit: Fit; photo: string; frame:number}) {
+  // All coordinates use image width as their unit, including vertical distances.
+  const top = .34 - (fit.left[1] + fit.right[1]) / 2
+  const [x, neck] = fit.neck
+  const y = top + neck
+  const angle = Math.cos(frame * Math.PI / 9)
+  const span = .9 * Math.max(.1, Math.abs(angle))
+  const left = (x - fit.left[0]) * span
+  const right = (fit.right[0] - x) * span
+  const hook = `M ${x-.036} .021 C ${x-.036} -.02 ${x+.028} -.02 ${x+.028} .018 S ${x} .055 ${x} .072 V ${y}`
+  const arms = ` L ${x-left} ${y+left*fit.slope[0]} Q ${x-left-.008} ${y+left*fit.slope[0]+.015} ${x-left+.009} ${y+left*fit.slope[0]+.015} L ${x+right-.009} ${y+right*fit.slope[1]+.015} Q ${x+right+.008} ${y+right*fit.slope[1]+.015} ${x+right} ${y+right*fit.slope[1]} L ${x} ${y}`
+  return <svg className="wire-look" viewBox="0 0 1 1.68" aria-hidden="true">
+    <g fill="none" stroke="#272626" strokeWidth=".007" strokeLinejoin="round" strokeLinecap="round">
+      <path d={hook + arms}/>
+      <image data-product-image href={photo} x="0" y={top} width="1" height={fit.height} preserveAspectRatio="none"/>
+      <path d={hook}/>
+    </g>
+    <g className="shoulder-guide" stroke="#C07A4B" strokeWidth=".007" fill="#F2EFE9">
+      <path d={`M ${fit.left[0]} ${top+fit.left[1]} L ${x} ${y} L ${fit.right[0]} ${top+fit.right[1]}`} fill="none"/>
+      {[fit.left,fit.neck,fit.right].map(([px,py],i)=><circle key={i} cx={px} cy={top+py} r=".014"/>)}
+    </g>
   </svg>
 }
 
@@ -69,10 +87,8 @@ function RackPiece({ product, index }: { product: Garment; index:number }) {
     }
     if (dragged.current) pose(dx)
   }
-  const shoulder = product.slug === "chaqueta-denim" ? 79 : product.slug === "buzo-oversize-piedra" ? 75 : product.slug === "sueter-trenzado" ? 83 : 72
   const photo = frame && orbit ? "/catalogo/"+product.slug+"/giro/"+String(frame*2).padStart(2,"0")+".webp" : product.rackImage ?? product.images[0]
   return <Link href={publicPath(product.id)} className="rack-garment" draggable={false}
-    style={{"--shoulders":shoulder+"%","--overlap":(orbit ? 19 : 15)+"%"} as CSSProperties}
     onPointerEnter={e=>{if(!reduced && e.pointerType==="mouse"){frameBase.current=frame;pose(14)}}}
     onPointerLeave={()=>{if(!gesture.current){setFrame(0);setAngle(0)}}}
     onPointerDown={e=>{gesture.current={x:e.clientX,y:e.clientY};frameBase.current=frame;dragged.current=false}}
@@ -80,7 +96,7 @@ function RackPiece({ product, index }: { product: Garment; index:number }) {
     onClickCapture={e=>{if(dragged.current){dragged.current=false;e.preventDefault();e.stopPropagation()}}}>
     <motion.div ref={swing} className="rack-swing" initial={false} whileInView={reduced ? {} : {rotate:[-2.8,2,-.8,0]}} viewport={{once:true,amount:.3}} transition={{duration:.78,delay:index*.08}}>
       <div className="hung-look" style={{"--yaw":angle+"deg"} as CSSProperties}>
-        <Hanger/><div className="hanging-photo"><Image unoptimized width={540} height={620} data-product-image src={photo} alt="" loading="lazy" draggable={false}/></div>
+        {product.hanger && <Hanger fit={product.hanger} photo={photo} frame={frame}/>}
       </div>
     </motion.div>
     <span className="rack-caption">{product.name}<small>{formatCurrency(product.price)}</small></span>
@@ -89,12 +105,14 @@ function RackPiece({ product, index }: { product: Garment; index:number }) {
 
 export function PhotoRack() {
   const { products } = useHomeInventory()
+  const [debug, setDebug] = useState(false)
+  useEffect(() => { setDebug(new URLSearchParams(location.search).get("hombros") === "1") }, [])
   const garments = visibleProducts.filter(p=>p.rack).flatMap(product=>{
     if (!products) return [product]
     const row=products.find(p=>p.id===product.id)
     return row ? [{...product,name:row.nombre,price:row.valor_unitario??product.price}] : []
   })
-  return <section id="perchero" className="photo-rack" aria-labelledby="rack-title">
+  return <section id="perchero" data-debug={debug} className="photo-rack" aria-labelledby="rack-title">
     <header><h2 id="rack-title">El perchero.</h2><Link className="rack-link" href="/productos?perchero=1">Explorar la sala <ArrowUpRight size={15}/></Link></header>
     <div className="atelier-rail">{[0,2].map(start=><div key={start} className="rail-bay">
       <Bracket/><Bracket end/>{garments.slice(start,start+2).map((product,i)=><RackPiece key={product.id} product={product} index={start+i}/>)}
