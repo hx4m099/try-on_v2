@@ -70,8 +70,8 @@ export function StudioEntry({ frames }: { frames: string[] }) {
 
   if (!present) return null
   return createPortal(<div className="studio-entry" data-phase={retracting ? "retracting" : "drawing"} aria-hidden="true">
-    <div className="entry-tile">
-      <div className="entry-panel"/>
+    <div className="entry-portrait" style={{backgroundImage: `url("${compactFrame(frames[0])}")`}}/>
+    <div className="entry-imprint">
       <Image className="entry-logo" src="/logo.png" width={500} height={500} alt="" loading="eager"/>
       <div className="entry-progress"><i style={{ transform: `scaleX(${loaded / 3})` }}/></div>
     </div>
