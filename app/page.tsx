@@ -20,7 +20,6 @@ export default function HomePage() {
         <nav aria-label="Enlaces de pie de página">
           <a href="#guia-camara">Probador virtual</a>
           <Link href="/productos">Catálogo</Link>
-          <Link href="/creditos">Créditos</Link>
         </nav>
       </footer>
     </main>
