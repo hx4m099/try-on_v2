@@ -49,16 +49,14 @@
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.rack-garment:is(:hover,:focus-visible) .hung-look{transform:perspective(650px) rotateZ(.9deg) rotateY(var(--yaw))}}
 @media(max-width:700px){.atelier-rail{display:grid;gap:2.7rem}.rail-bay{width:100%;gap:8%;padding:0 4%}.rail-bay:first-child .end,.rail-bay:last-child .rail-bracket:not(.end){display:block}.rack-caption{opacity:1}}
 @media(prefers-reduced-motion:reduce){.hung-look{transition:none}}
-.studio-entry{position:fixed;inset:0;z-index:100;isolation:isolate;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 65% 35%,#514d47,var(--coal) 79%);display:grid;align-items:end}
-.entry-portrait{position:absolute;inset:-9% -6% -34% 10%;background-size:contain;background-position:65% top;background-repeat:no-repeat;animation:portrait-settle 2.4s cubic-bezier(.16,.7,.25,1) both}
-.entry-imprint{position:relative;justify-self:start;margin:0 0 8vh 8vw;width:clamp(10rem,23vw,24rem);animation:imprint-appear .62s ease-out both}
-.entry-logo{display:block;width:100%;height:auto}.entry-progress{margin:0 auto;width:48%;height:1px;background:#69635e}.entry-progress i{display:block;height:100%;background:var(--copper);transform-origin:left;transition:transform .18s}
+.studio-entry{position:fixed;inset:0;z-index:100;pointer-events:none;background:var(--coal);display:grid;place-items:center}
+.entry-imprint{width:clamp(12rem,35vmin,22rem);animation:imprint-appear .55s ease-out both}
+.entry-logo{display:block;width:100%;height:auto}
 .studio-entry[data-phase=retracting]{animation:entry-clear .59s ease-in-out both}
-@keyframes portrait-settle{from{transform:scale(1.16) translateY(2%)}to{transform:scale(1)}}
-@keyframes imprint-appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes imprint-appear{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
 @keyframes entry-clear{to{opacity:0}}
-@media(max-width:700px){.entry-portrait{inset:2% -26% -10% -14%;background-position:center 18%}.entry-imprint{margin-bottom:6vh}}
-@media(prefers-reduced-motion:reduce){.entry-portrait,.entry-imprint{animation:none}.entry-progress i{transition:none}.studio-entry[data-phase=retracting]{animation-duration:.17s}}
+@media(prefers-reduced-motion:reduce){.entry-imprint{animation:none}.studio-entry[data-phase=retracting]{animation-duration:.17s}}
+
 
 
 

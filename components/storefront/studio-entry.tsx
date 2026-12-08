@@ -10,7 +10,6 @@ const sessionKey = "tryon.studio.entry"
 export function StudioEntry({ frames }: { frames: string[] }) {
   const [present, setPresent] = useState(false)
   const [retracting, setRetracting] = useState(false)
-  const [loaded, setLoaded] = useState(0)
 
   const startedHere = useRef(false)
   useEffect(() => {
@@ -47,16 +46,13 @@ export function StudioEntry({ frames }: { frames: string[] }) {
       later(finish, reduce ? 180 : 630)
     }
 
-    setLoaded(0)
     setRetracting(false)
     window.addEventListener("pointerdown", finish, true)
     window.addEventListener("keydown", finish, true)
     // Reveal even when the network stalls. The poster is already in the HTML.
     later(reveal, reduce ? 250 : 1770)
     const stride = matchMedia("(max-width: 700px)").matches ? 2 : 1
-    const first = [0, stride, stride * 2].map(i => decodeFrame(compactFrame(frames[i])).then(() => {
-      if (active) setLoaded(value => value + 1)
-    }))
+    const first = [0, stride, stride * 2].map(i => decodeFrame(compactFrame(frames[i])))
     Promise.all(first).then(() => {
       if (active) later(reveal, Math.max(0, (reduce ? 120 : 1030) - (performance.now() - start)))
     }).catch(() => { if (active) reveal() })
@@ -70,10 +66,8 @@ export function StudioEntry({ frames }: { frames: string[] }) {
 
   if (!present) return null
   return createPortal(<div className="studio-entry" data-phase={retracting ? "retracting" : "drawing"} aria-hidden="true">
-    <div className="entry-portrait" style={{backgroundImage: `url("${compactFrame(frames[0])}")`}}/>
     <div className="entry-imprint">
       <Image className="entry-logo" src="/logo.png" width={500} height={500} alt="" loading="eager"/>
-      <div className="entry-progress"><i style={{ transform: `scaleX(${loaded / 3})` }}/></div>
     </div>
   </div>, document.body)
 }
