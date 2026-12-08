@@ -20,9 +20,7 @@ export default function HomePage() {
         <nav aria-label="Enlaces de pie de página">
           <a href="#guia-camara">Probador virtual</a>
           <Link href="/productos">Catálogo</Link>
-          <a href="https://sketchfab.com/3d-models/22d1f6c446d145d0ad63250238069904">Blazer de Aumkar.Rane · adaptación</a>
-          <a href="https://sketchfab.com/3d-models/d51e89bfa33646ba8771ddf972dc1af2">Buzo de Alexander Kurmanin · color adaptado</a>
-          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+          <Link href="/creditos">Créditos</Link>
         </nav>
       </footer>
     </main>

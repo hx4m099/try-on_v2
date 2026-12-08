@@ -239,7 +239,6 @@ export function Navbar() {
           {/* Logo */}
           <Link href={userRole === "admin" ? "/dashboard" : "/"} className="flex items-center gap-2" aria-label="TryOn" prefetch={true}>
             <Image src="/logo.png" alt="Logo de TryOn" width={50} height={32} className="object-contain h-8 w-auto" priority />
-            <span className="text-sm font-bold tracking-tight">TryOn</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -415,7 +414,6 @@ export function Navbar() {
                     <div className="relative h-16 w-16 mb-4 rounded-2xl bg-white shadow-sm flex items-center justify-center p-2">
                       <Image src="/logo.png" alt="TryOn" width={60} height={60} className="object-contain" />
                     </div>
-                    <h2 className="font-display text-lg font-bold text-foreground">TryOn</h2>
                     <p className="text-xs text-muted-foreground">Gestión Inteligente</p>
                   </div>
 
