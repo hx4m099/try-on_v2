@@ -49,19 +49,22 @@
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.rack-garment:is(:hover,:focus-visible) .hung-look{transform:perspective(650px) rotateZ(.9deg) rotateY(var(--yaw))}}
 @media(max-width:700px){.atelier-rail{display:grid;gap:2.7rem}.rail-bay{width:100%;gap:8%;padding:0 4%}.rail-bay:first-child .end,.rail-bay:last-child .rail-bracket:not(.end){display:block}.rack-caption{opacity:1}}
 @media(prefers-reduced-motion:reduce){.hung-look{transition:none}}
-.studio-entry{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden;color:var(--bone)}
-.fitting-door{position:absolute;inset-block:0;width:50%;overflow:hidden;background:var(--coal);transition:transform .62s cubic-bezier(.65,0,.25,1)}
-.fitting-door.left{left:0}.fitting-door.right{right:0}
-.door-scene{position:absolute;inset-block:0;width:100vw;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(ellipse at 50% 35%,#262423, var(--coal) 68%)}
-.left .door-scene{left:0}.right .door-scene{right:0}
-.entry-emblem{width:clamp(6rem,15vmin,11rem);height:auto;overflow:visible;fill:none;stroke:var(--stone);stroke-width:1.2;stroke-dasharray:1;animation:brand-draw .8s ease-out both}
-.entry-signature{font-size:clamp(6rem,min(23vw,29vh),19rem);font-weight:650;letter-spacing:-.09em;line-height:1.05;padding-right:.09em;animation:signature-in .7s cubic-bezier(.2,.7,.2,1) both}
-.entry-progress{width:clamp(8rem,20vw,22rem);height:2px;margin-top:clamp(1rem,4vh,3rem);background:#373432}
-.entry-progress i{display:block;height:100%;background:var(--copper);transform-origin:left;transition:transform .15s}
-.studio-entry[data-phase=opening] .left{transform:translateX(-100%)}.studio-entry[data-phase=opening] .right{transform:translateX(100%)}
-@keyframes brand-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes signature-in{from{opacity:0;transform:translateY(.12em)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.studio-entry{transition:opacity .17s}.studio-entry[data-phase=opening]{opacity:0}.studio-entry[data-phase] .fitting-door{transform:none;transition:none}.entry-emblem,.entry-signature,.entry-progress i{animation:none;transition:none}}
+.studio-entry{position:fixed;inset:0;z-index:100;display:grid;place-items:center;pointer-events:none;background:var(--bone);overflow:hidden}
+.entry-tile{position:relative;width:clamp(12rem,48vmin,28rem);aspect-ratio:1;display:grid;place-items:center}
+.entry-panel{position:absolute;inset:0;background:var(--coal);border-bottom:2px solid var(--copper);transform-origin:top;animation:tile-unfold .62s cubic-bezier(.2,.8,.25,1) both}
+.entry-logo{position:relative;width:82%;height:auto;animation:mark-appear .48s .16s ease-out both}
+.entry-progress{position:absolute;bottom:7%;width:21%;height:2px;background:#383431}
+.entry-progress i{display:block;height:100%;background:var(--copper);transform-origin:left;transition:transform .16s}
+.studio-entry[data-phase=retracting]{animation:entry-clear .2s .40s linear both}
+.studio-entry[data-phase=retracting] .entry-panel{animation:tile-fold .49s cubic-bezier(.55,.02,.8,.45) both}
+.studio-entry[data-phase=retracting] :is(.entry-logo,.entry-progress){animation:mark-leave .21s ease-in both}
+@keyframes tile-unfold{from{transform:scaleY(.006)}to{transform:scaleY(1)}}
+@keyframes tile-fold{from{transform:scaleY(1)}to{transform:scaleY(.006)}}
+@keyframes mark-appear{from{opacity:0;transform:translateY(-.5rem)}to{opacity:1;transform:none}}
+@keyframes mark-leave{to{opacity:0;transform:translateY(-.4rem)}}
+@keyframes entry-clear{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.studio-entry .entry-tile>*{animation:none!important;transition:none}.studio-entry[data-phase=retracting]{animation:entry-clear .17s linear both}}
+
 
 .gallery-entrance,.featured-look{height:220svh}
 .orbit-plane{position:absolute;inset:0;z-index:1;transform:perspective(1000px) rotateY(var(--tilt,0deg))}
@@ -71,7 +74,7 @@
 @media(prefers-reduced-motion:no-preference){.gallery-piece .orbit-plane{animation:float-object 5s ease-in-out infinite alternate}.hero-note{animation:route-enter .35s ease-out}}
 .hero-note{min-height:3.2em}
 @media(prefers-reduced-motion:reduce){.gallery-entrance,.featured-look{height:auto}}
-.store-home :is(#perchero,#coleccion,#buzo-piedra,#guia-camara){scroll-margin-top:6.2rem}.store-home .store-categories{top:6.15rem}
+.store-home :is(#perchero,#coleccion,#buzo-piedra,#guia-camara){scroll-margin-top:6.2rem}.store-home .store-categories{position:static}
 .gallery-piece .hero-photo::before{inset:88% 23% 5%;background:radial-gradient(ellipse,#0b0b0c24,transparent 70%)}
 @media(max-width:700px){.gallery-room{grid-template-rows:auto minmax(0,1fr)}}
 .fixed-navbar>div{transition:padding .3s}.fixed-navbar[data-compact=true]>div{padding-block:.25rem}.nav-indicator{background:var(--copper)}

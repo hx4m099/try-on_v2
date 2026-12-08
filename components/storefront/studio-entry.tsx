@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { brandTrace } from "./brand-trace"
+import Image from "next/image"
 import { compactFrame, decodeFrame } from "./orbit-images"
 
 const sessionKey = "tryon.studio.entry"
 
 export function StudioEntry({ frames }: { frames: string[] }) {
   const [present, setPresent] = useState(false)
-  const [openingDoors, setOpeningDoors] = useState(false)
+  const [retracting, setRetracting] = useState(false)
   const [loaded, setLoaded] = useState(0)
 
   const startedHere = useRef(false)
@@ -43,12 +43,12 @@ export function StudioEntry({ frames }: { frames: string[] }) {
     const reveal = () => {
       if (!active || opening) return
       opening = true
-      setOpeningDoors(true)
+      setRetracting(true)
       later(finish, reduce ? 180 : 630)
     }
 
     setLoaded(0)
-    setOpeningDoors(false)
+    setRetracting(false)
     window.addEventListener("pointerdown", finish, true)
     window.addEventListener("keydown", finish, true)
     // Reveal even when the network stalls. The poster is already in the HTML.
@@ -69,15 +69,11 @@ export function StudioEntry({ frames }: { frames: string[] }) {
   }, [present, frames])
 
   if (!present) return null
-  return createPortal(<div className="studio-entry" data-phase={openingDoors ? "opening" : "drawing"} aria-hidden="true">
-    {["left", "right"].map(side => <div className={'fitting-door '+side} key={side}>
-      <div className="door-scene">
-        <svg className="entry-emblem" viewBox="17 21 146 137" focusable="false">
-          <path d={brandTrace} pathLength="1"/>
-        </svg>
-        <strong className="entry-signature">TryOn</strong>
-        <div className="entry-progress"><i style={{ transform: `scaleX(${loaded / 3})` }}/></div>
-      </div>
-    </div>)}
+  return createPortal(<div className="studio-entry" data-phase={retracting ? "retracting" : "drawing"} aria-hidden="true">
+    <div className="entry-tile">
+      <div className="entry-panel"/>
+      <Image className="entry-logo" src="/logo.png" width={500} height={500} alt="" loading="eager"/>
+      <div className="entry-progress"><i style={{ transform: `scaleX(${loaded / 3})` }}/></div>
+    </div>
   </div>, document.body)
 }
