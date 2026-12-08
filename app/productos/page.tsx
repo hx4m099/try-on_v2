@@ -428,7 +428,7 @@ export default function ProductosPage() {
           {/* Main Content */}
           <div className="flex-1">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 sticky top-14 z-30 bg-background/95 backdrop-blur py-2">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 py-2">
               <div className="flex items-center gap-2">
                 <h2 className="font-display text-2xl font-bold">
                   {selectedCategories.includes("Todos") 
@@ -630,7 +630,7 @@ export default function ProductosPage() {
                   <Link
                     key={producto.id}
                     href={publicPath(producto.id)}
-                    className="group block h-full"
+                    className="group block min-w-0 h-full"
                     onMouseEnter={() => setHoveredCard(producto.id)}
                     onMouseLeave={() => setHoveredCard(null)}
                   >
@@ -674,11 +674,11 @@ export default function ProductosPage() {
                           </Badge>
                         </div>
                         
-                        <h3 className="font-display text-lg font-bold text-foreground mb-1 line-clamp-1 group-hover:text-primary transition-colors">
+                        <h3 className="font-display text-lg font-bold text-foreground mb-1 break-words leading-snug group-hover:text-primary transition-colors">
                           {producto.nombre}
                         </h3>
                         
-                        <div className="h-6 mb-2 flex items-center gap-1.5">
+                        <div className={producto.colores?.length ? "min-h-6 mb-2 flex flex-wrap items-center gap-1.5" : "mb-2"}>
                           {hoveredCard === producto.id && producto.colores && producto.colores.length > 0 ? (
                             producto.colores.map((colorStr, idx) => {
                               const parts = colorStr.split(":")
@@ -695,7 +695,7 @@ export default function ProductosPage() {
                           ) : null}
                         </div>
                         
-                        <div className="mt-auto pt-3 border-t border-border flex items-center justify-between">
+                        <div className="mt-auto pt-3 border-t border-border flex flex-wrap gap-x-2 items-center justify-between">
                           <span className="font-display text-lg font-bold text-foreground">
                             {formatCurrency(producto.valor_unitario)}
                           </span>
