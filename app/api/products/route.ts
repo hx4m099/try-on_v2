@@ -1,4 +1,4 @@
-import { hiddenProductIds, visibleCategories, initialProducts } from "@/lib/assortment"
+import { byKey, hiddenProductIds, visibleCategories, initialProducts } from "@/lib/assortment"
 import { NextRequest, NextResponse } from "next/server"
 
 import { ensureAdmin, getAuthenticatedUser } from "@/lib/auth/session"
@@ -46,6 +46,10 @@ export async function GET(request: NextRequest) {
 
   const products = (data ?? []).map(mapProduct).filter(row => !hiddenProductIds.has(row.id))
 
+  for(const row of initialProducts){
+    if(byKey(row.sku)?.draft && !products.some(p=>p.id===row.id) &&
+       (!categoryId||row.categoria_id===categoryId)&&(!search||row.nombre.toLowerCase().includes(search.toLowerCase())))products.push(row)
+  }
   // Personalization Logic: Boost products based on user favorites
   const user = await getAuthenticatedUser()
   if (user) {
@@ -92,7 +96,7 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.json({ data: products })
+  return NextResponse.json({ data: user?.role === "admin" ? products : products.map(p=>({...p,inventario_items:[]})) })
 }
 
 export async function POST(request: NextRequest) {

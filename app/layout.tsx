@@ -1,3 +1,4 @@
+import {CartProvider} from "@/components/shop/cart"
 import type React from "react"
 import type { Metadata } from "next"
 import { SiteMotion } from "@/components/storefront/site-motion"
@@ -5,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster"
 import { Navbar } from "@/components/navbar"
 import "./globals.css"
 import "./season.css"
+import "./shop.css"
 import { Suspense } from "react"
 
 export const metadata: Metadata = {
@@ -30,11 +32,11 @@ export default function RootLayout({
     <html lang="es" suppressHydrationWarning>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <SiteMotion><Suspense>
+          <CartProvider><SiteMotion><Suspense>
             <Navbar />
           </Suspense>
           {children}
-          <Toaster /></SiteMotion>
+          <Toaster /></SiteMotion></CartProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -647,6 +647,7 @@ export default function ProductosPage() {
 
 
                         <div className="absolute top-2 left-2 flex flex-col gap-1">
+                          {byKey(producto.sku)?.draft && <Badge>Prototipo 3D</Badge>}
                           {isSeedProduct(producto.sku) && <Badge variant="secondary" className="text-xs">Demostración</Badge>}
                           {producto.metadata?.studio && <Badge variant="secondary" className="text-xs">Colección digital</Badge>}
                           {producto.destacado && (

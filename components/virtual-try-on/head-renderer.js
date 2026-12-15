@@ -1,0 +1,117 @@
+import * as T from "three"
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
+const loader = new GLTFLoader()
+function dispose(root) {
+  root?.traverse((o) => {
+    if (o.isMesh) {
+      o.geometry.dispose()
+      o.material.map?.dispose()
+      o.material.dispose()
+    }
+  })
+}
+export class HeadRenderer {
+  constructor(canvas) {
+    this.renderer = new T.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+    })
+    this.scene = new T.Scene()
+    this.camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 4000)
+    this.camera.position.z = 2000
+    this.head = new T.Group()
+    const mask = new T.Mesh(
+      new T.SphereGeometry(1, 32, 24),
+      new T.MeshBasicMaterial({ colorWrite: false }),
+    )
+    mask.scale.set(0.068, 0.1, 0.082)
+    mask.position.set(0, 0.006, -0.093)
+    mask.renderOrder = -1
+    this.head.add(mask)
+    this.scene.add(this.head, new T.HemisphereLight(0xffffff, 0xcfc9bf, 2))
+    const light = new T.DirectionalLight(0xffffff, 3)
+    light.position.set(1, 2, 3)
+    this.scene.add(light)
+    this.parts = {}
+  }
+  load(slot, url) {
+    if (this.parts[slot]?.url === url) return
+    const old = this.parts[slot]?.object
+    if (old) {
+      this.head.remove(old)
+      dispose(old)
+    }
+    const part = (this.parts[slot] = { url })
+    if (!url) return
+    loader.load(
+      url,
+      ({ scene }) => {
+        if (this.dead || this.parts[slot] !== part) {
+          dispose(scene)
+          return
+        }
+        part.object = scene
+        if (slot === "hat") {
+          scene.position.set(0, 0.057, -0.091)
+          scene.scale.y = 0.83
+        }
+        this.head.add(scene)
+      },
+      undefined,
+      () => {
+        part.failed = true
+      },
+    )
+  }
+  draw(result, glasses, hat, w, h) {
+    this.load("glasses", glasses)
+    this.load("hat", hat)
+    const pts = result.faceLandmarks[0],
+      matrix = result.facialTransformationMatrixes[0]
+    const active = Object.values(this.parts).filter((p) => p.url)
+    if (!pts || !matrix || !active.every((p) => p.object)) {
+      this.renderer.clear()
+      this.ready = false
+      return active.some((p) => p.failed)
+        ? "Error al cargar el accesorio"
+        : !pts
+          ? "Encuadra tu rostro"
+          : "Cargando accesorio…"
+    }
+    if (
+      this.renderer.domElement.width !== w ||
+      this.renderer.domElement.height !== h
+    ) {
+      this.renderer.setSize(w, h, false)
+      Object.assign(this.camera, {
+        left: -w / 2,
+        right: w / 2,
+        top: h / 2,
+        bottom: -h / 2,
+      })
+      this.camera.updateProjectionMatrix()
+    }
+    const q = new T.Quaternion()
+      .setFromRotationMatrix(new T.Matrix4().fromArray(matrix.data))
+      .normalize()
+    const point = (i) =>
+      new T.Vector3((pts[i].x - 0.5) * w, (0.5 - pts[i].y) * h, -pts[i].z * w)
+    const bridge = point(168)
+    bridge.z = 0
+    const scale = point(234).distanceTo(point(454)) / 0.143
+    const t = this.ready ? 0.46 : 1
+    this.head.quaternion.slerp(q, t)
+    this.head.position.lerp(bridge, t)
+    this.head.scale.lerp(new T.Vector3().setScalar(scale), t)
+    this.ready = true
+    this.renderer.render(this.scene, this.camera)
+    return "Seguimiento activo"
+  }
+  dispose() {
+    this.dead = true
+    dispose(this.head)
+    this.renderer.dispose()
+    this.renderer.forceContextLoss()
+  }
+}

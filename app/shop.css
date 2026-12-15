@@ -1,0 +1,66 @@
+.shop :is(button, input, select, textarea, .action) {
+  padding: 0.65rem 1rem;
+  border: 1px solid #918c85;
+  border-radius: 0.7rem;
+  max-width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--background);
+  transition:
+    transform 0.18s,
+    opacity 0.18s;
+}
+.shop :is(button, .action, summary) {
+  cursor: pointer;
+}
+.shop button:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+.shop :is(button[aria-pressed="true"], .primary) {
+  color: #0b0b0c;
+  background: #c07a4b;
+  border-color: #c07a4b;
+  font-weight: 600;
+}
+.shop :is(button, .action):enabled:active {
+  transform: scale(0.98);
+}
+.shop :focus-visible {
+  outline: 3px solid #c07a4b;
+  outline-offset: 3px;
+}
+.shop label {
+  display: grid;
+  gap: 0.35rem;
+}
+.shop a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media print {
+  body:has(.print-order) * {
+    visibility: hidden;
+  }
+  .print-order,
+  .print-order * {
+    visibility: visible !important;
+  }
+  .print-order {
+    position: absolute;
+    inset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.shop input,
+.shop select {
+  min-width: 0;
+}
+.shop input[type="checkbox"] {
+  padding: 0;
+}

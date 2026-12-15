@@ -20,7 +20,7 @@ async function migrate() {
   if (categoryError) throw categoryError
   const { data: categories, error } = await db.from("categorias").select("id,nombre").in("nombre", visibleCategories.map(c => c.name))
   if (error) throw error
-  const rows = visibleProducts.map(p => ({
+  const rows = visibleProducts.filter(p=>!p.draft).map(p => ({
     id: p.id, sku: p.sku, nombre: p.name, categoria_id: categories.find(c => c.nombre === p.category)!.id,
     estado: "disponible", valor_unitario: p.price, metadata: { image_url: p.images[0], gallery: p.images },
   }))

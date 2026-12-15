@@ -128,3 +128,7 @@ Las imágenes individuales de diez prendas son imágenes generadas para esta col
 Para volver a renderizar el blazer con Blender 4.3, descarga el GLB original enlazado arriba y ejecuta `blender -b -P scripts/blender/render_blazer.py -- Jacket.glb public/editorial/blazer`. Genera también las copias WebP de 640 × 768 en `public/editorial/blazer/compact/` para el móvil. El recorte transparente del perchero está en `public/catalogo/blazer-cruzado/perchero.webp`.
 
 El buzo se vuelve a renderizar con `blender -b -P scripts/blender/render_hoodie.py -- Hoodie.glb public/editorial/drape`. Cada giro completo tiene 36 vistas. El perchero utiliza 18 recortes transparentes en la carpeta `giro/` de cada una de estas dos prendas.
+
+## Comercio en pruebas
+
+[Instalación, inventario por variante y Wompi sandbox](docs/tienda-sandbox.md).

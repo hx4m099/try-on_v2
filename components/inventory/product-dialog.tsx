@@ -66,7 +66,7 @@ export function ProductDialog({
       }
 
       const data = await response.json()
-      handleChange("imageUrl", data.url)
+      handleChange(file.name.toLowerCase().endsWith(".glb")?"wearableGlb":"imageUrl", data.url)
     } catch (error) {
       console.error('Error uploading image:', error)
       alert('Error al subir la imagen')
@@ -368,7 +368,8 @@ export function ProductDialog({
             <Label htmlFor="wearable-glb">Prenda para el probador con cámara</Label>
             <Input id="wearable-glb" aria-describedby="wearable-help" placeholder="/probador/ropa/mi-prenda.glb"
               value={productForm.wearableGlb} onChange={handleInputChange("wearableGlb")} />
-            <p id="wearable-help" className="text-sm text-muted-foreground">Usa un GLB con el rig de torso de TRYON. Deja el campo vacío para vender la prenda solo con fotos.</p>
+            <Input type="file" accept=".glb" aria-label="Subir GLB de hasta 3 MB" disabled={uploading} onChange={handleImageUpload}/>
+            <p id="wearable-help" className="text-sm text-muted-foreground">Usa un GLB con el rig de torso de TryOn. Deja el campo vacío para vender la prenda solo con fotos.</p>
           </div>
 
           {!isEditing && (

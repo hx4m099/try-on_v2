@@ -16,6 +16,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "No se proporcionó ningún archivo" }, { status: 400 })
     }
 
+    if (file.name.toLowerCase().endsWith(".glb")) {
+      if (file.size<24 || file.size>3*1024*1024) return NextResponse.json({message:"GLB inválido o mayor de 3 MB"},{status:400})
+      const bytes=Buffer.from(await file.arrayBuffer())
+      if(bytes.toString("ascii",0,4)!=="glTF"||bytes.readUInt32LE(4)!==2||bytes.readUInt32LE(8)!==bytes.length)return NextResponse.json({message:"GLB inválido"},{status:400})
+      const doc=JSON.parse(bytes.toString("utf8",20,20+bytes.readUInt32LE(12)))
+      if([...(doc.buffers??[]),...(doc.images??[])].some(x=>x.uri)||!doc.meshes?.length)return NextResponse.json({message:"Usa una malla autocontenida"},{status:400})
+      const bucket=getSupabaseAdminClient().storage.from("products")
+      const path="models/"+crypto.randomUUID()+".glb"
+      const {error}=await bucket.upload(path,bytes,{contentType:"model/gltf-binary"})
+      if(error)return NextResponse.json({message:"No se pudo subir el modelo"},{status:400})
+      return NextResponse.json({url:bucket.getPublicUrl(path).data.publicUrl})
+    }
     // Validate file type to prevent malicious uploads (XSS/Malware)
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
     if (!allowedTypes.includes(file.type)) {

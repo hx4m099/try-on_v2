@@ -1,8 +1,9 @@
 import data from "./products.json"
 
-export const visibleCategories = data.categories.filter(category => category.visible)
-export const visibleProducts = data.products.filter(product => product.visible && visibleCategories.some(c => c.name === product.category))
-export const hiddenProductIds = new Set(data.products.filter(p => !p.visible).map(p => p.id))
+export const previewAccessories = process.env.NODE_ENV==="development" || process.env.NEXT_PUBLIC_ACCESSORY_PREVIEW==="1"
+export const visibleCategories = data.categories.filter(category => category.visible && (previewAccessories || data.products.some(p=>p.visible && p.category===category.name)))
+export const visibleProducts = data.products.filter(product => (product.visible || (previewAccessories && !!product.prototype)) && visibleCategories.some(c => c.name === product.category))
+export const hiddenProductIds = new Set(data.products.filter(p => !visibleProducts.includes(p)).map(p => p.id))
 
 export function byKey(key?: string | null) {
   return visibleProducts.find(p => p.slug === key || p.sku === key || p.id === key)
@@ -18,11 +19,11 @@ export function productRow(product: typeof data.products[number]) {
     categorias: { id: category.id, nombre: category.name },
     valor_unitario: product.price,
     metadata: { gallery: product.images, image_url: product.images[0] },
-    descripcion: null,
+    descripcion: product.description ?? null,
     estado: "catalogo",
     destacado: false,
-    tallas: [],
-    colores: [],
+    tallas: product.variants?.map(v=>v.size) ?? [],
+    colores: product.tone ? [product.tone+":"+product.swatch] : [],
     inventario_items: [],
     lens_assets: [],
   }

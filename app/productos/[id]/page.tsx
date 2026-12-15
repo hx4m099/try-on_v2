@@ -12,7 +12,7 @@ import { useParams } from "next/navigation"
 import { ArrowLeft, Edit, Check, Heart, Loader2, Share2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Options } from "@/components/shop/options"
 import { Badge } from "@/components/ui/badge"
 import { apiFetch } from "@/lib/api-client"
 import { useToast } from "@/hooks/use-toast"
@@ -41,21 +41,10 @@ type ProductoDetalle = {
   tallas?: string[] | string
 }
 
-function Detalle({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between py-2 border-b border-border last:border-b-0">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="font-medium text-foreground text-right">{value}</span>
-    </div>
-  )
-}
-
 export default function ProductoDetallePage() {
   const params = useParams<{ id: string }>()
   const [userRole, setUserRole] = useState<string | null>(null)
   const [producto, setProducto] = useState<ProductoDetalle | null>(null)
-  const [selectedColor, setSelectedColor] = useState<string | null>(null)
-  const [selectedSize, setSelectedSize] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isFavorited, setIsFavorited] = useState(false)
@@ -151,8 +140,6 @@ export default function ProductoDetallePage() {
     setIsFavorited(false)
     setFavoriteLoading(false)
     setShareLoading(false)
-    setSelectedColor(null)
-    setSelectedSize(null)
   }, [productoId])
 
   useEffect(() => {
@@ -300,7 +287,7 @@ export default function ProductoDetallePage() {
 
         <div className="product-studio grid items-start gap-6 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
           <div className="min-w-0 space-y-4">
-            <GarmentGallery sku={producto.sku} model={wearableUrl(producto.metadata, producto.sku)} key={producto.id} name={producto.nombre}
+            <GarmentGallery sku={producto.sku} model={byKey(producto.sku)?.prototype ? null : wearableUrl(producto.metadata, producto.sku)} key={producto.id} name={producto.nombre}
               gallery={catalogPhotos(producto.sku, producto.metadata)} />
             {wearableUrl(producto.metadata, producto.sku) && <LiveFitting src={wearableUrl(producto.metadata, producto.sku)!} name={producto.nombre} chart={producto.metadata?.shoulder_size_chart} label="Probar con la cámara" />}
           </div>
@@ -315,6 +302,7 @@ export default function ProductoDetallePage() {
               <p className="text-3xl font-bold text-foreground mb-6">{formatCurrency(producto.valor_unitario)}</p>
             </div>
 
+            <Options key={producto.id} sku={producto.sku??""} description={producto.descripcion}/>
             <div className="space-y-3 mb-8">
               <div className="flex items-center justify-between gap-1 p-1 bg-muted/40 rounded-lg border border-border/50">
                 <Button
@@ -364,86 +352,7 @@ export default function ProductoDetallePage() {
               )}
             </div>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>Información</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  <div className="py-2 border-b border-border last:border-b-0">
-                    <p className="text-foreground leading-relaxed whitespace-pre-line">
-                      {producto.descripcion ?? "Aún no hay descripción para este producto."}
-                    </p>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-border last:border-b-0 items-center">
-                    <span className="text-muted-foreground">Colores disponibles</span>
-                    <div className="flex flex-wrap gap-2 justify-end">
-                       {producto.colores && producto.colores.length > 0 ? (
-                          producto.colores.map((c, i) => {
-                            const parts = c.split(":")
-                            const code = parts.length > 1 ? parts[1] : parts[0]
-                            const isSelected = selectedColor === code
-                            return (
-                              <button 
-                                key={i} 
-                                className={cn(
-                                  "h-9 w-9 rounded-full border shadow-sm transition-all",
-                                  isSelected ? "ring-2 ring-primary ring-offset-2 border-primary" : "border-border hover:scale-110"
-                                )}
-                                style={{ backgroundColor: code }} 
-                                aria-pressed={isSelected}
-                                aria-label={parts[0]}
-                                title={parts[0]}
-                                onClick={() => {
-                                  setSelectedColor(code)
-                                }}
-                              />
-                            )
-                          })
-                       ) : (
-                         <span className="font-medium text-foreground">No especificado</span>
-                       )}
-                    </div>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-border last:border-b-0 items-center">
-                    <span className="text-muted-foreground">Tallas disponibles</span>
-                    <div className="flex gap-1.5 justify-end flex-wrap max-w-[60%]">
-                       {(() => {
-                         const tallasRaw = producto.tallas
-                         const tallas = Array.isArray(tallasRaw) 
-                           ? tallasRaw 
-                           : typeof tallasRaw === 'string' 
-                             ? tallasRaw.split(',').map(t => t.trim()).filter(Boolean)
-                             : []
-                         
-                         if (tallas.length > 0) {
-                           return tallas.map((t, i) => {
-                             const isSelected = selectedSize === t
-                             return (
-                               <button 
-                                 key={i} 
-                                 className={cn(
-                                   "min-w-[2rem] h-8 px-2 rounded-md border text-sm font-medium transition-all",
-                                   isSelected 
-                                     ? "bg-primary text-primary-foreground border-primary" 
-                                     : "bg-background text-foreground border-border hover:border-primary/50"
-                                 )}
-                                 aria-pressed={isSelected}
-                                 onClick={() => setSelectedSize(t)}
-                               >
-                                 {t}
-                               </button>
-                             )
-                           })
-                         }
-                         return <span className="font-medium text-foreground">No especificado</span>
-                       })()}
-                    </div>
-                  </div>
-                  <Detalle label="Ubicación de prendas" value={producto.inventario_items.map((i) => i.ubicacion).join(", ") || "Sin registros"} />
-                </div>
-              </CardContent>
-            </Card>
+
           </div>
         </div>
 

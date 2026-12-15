@@ -8,7 +8,7 @@ const archivedPreviews = new Set(["polo-estudio", "vestido-vino", "vestido-jade"
 
 export function catalogPhotos(key?: string | null, metadata?: Record<string, unknown> | null, card = false) {
   const entry = byKey(key)
-  if (entry?.sku.startsWith("TRY-")) return card ? entry.thumbnails ?? entry.images : entry.images
+  if (entry?.sku.startsWith("TRY-") && (!metadata?.image_url || metadata.image_url===entry.images[0])) return card ? entry.thumbnails ?? entry.images : entry.images
   const configured = productPhotos[key?.replace(/^STUDIO-/, "") ?? ""] ?? []
   const gallery = Array.isArray(metadata?.gallery) ? metadata.gallery : []
   const supplied = [metadata?.image_url, ...gallery].filter(

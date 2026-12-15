@@ -1,7 +1,7 @@
 import { byKey, hiddenProductIds, visibleCategories, productRow } from "@/lib/assortment"
 import { NextRequest, NextResponse } from "next/server"
 
-import { ensureAdmin } from "@/lib/auth/session"
+import { ensureAdmin, getAuthenticatedUser } from "@/lib/auth/session"
 import { getSupabaseAdminClient } from "@/lib/supabase/server"
 import { productUpdateSchema } from "@/lib/schemas/product"
 import { syncLensAsset, syncLensAssets } from "../lens-helpers"
@@ -31,6 +31,7 @@ export async function GET(_request: NextRequest, { params }: { params: ProductPa
   const { id } = await params
   const entry = byKey(id)
   if ((!entry && !/^[a-f0-9-]{36}$/i.test(id)) || hiddenProductIds.has(id)) return NextResponse.json({ message: "Producto no disponible" }, {status:404})
+  if(entry?.draft)return NextResponse.json({data:productRow(entry)})
   const supabase = getSupabaseAdminClient()
   const { data, error } = await supabase
     .from("prendas")
@@ -46,7 +47,9 @@ export async function GET(_request: NextRequest, { params }: { params: ProductPa
     return NextResponse.json({ message: "Producto no encontrado" }, { status: 404 })
   }
 
-  return NextResponse.json({ data: mapProduct(data) })
+  const product=mapProduct(data)
+  if ((await getAuthenticatedUser())?.role!=="admin") product.inventario_items=[]
+  return NextResponse.json({ data: product })
 }
 
 export async function PUT(request: NextRequest, { params }: { params: ProductParams }) {

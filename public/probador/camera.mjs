@@ -1,4 +1,4 @@
-import { FilesetResolver, PoseLandmarker } from '/pose/vision_bundle.mjs'
+import { FilesetResolver, PoseLandmarker, FaceLandmarker } from '/pose/vision_bundle.mjs'
 
 async function detector(mode) {
   const files=await FilesetResolver.forVisionTasks('/pose/wasm')
@@ -9,6 +9,22 @@ async function detector(mode) {
 }
 
 class LiveGarment extends HTMLElement {
+  async startHead(){
+    if(this.headLoading||this.face||this.headFailed)return
+    this.headLoading=true
+    try{
+      const files=await FilesetResolver.forVisionTasks('/pose/wasm')
+      const model=await FaceLandmarker.createFromOptions(files,{
+        baseOptions:{modelAssetPath:'/pose/face.task',delegate:'CPU'},
+        runningMode:'VIDEO',numFaces:1,outputFacialTransformationMatrixes:true
+      })
+      if(this.cancelled){model.close();return}
+      this.face=model
+      this.headCanvas=document.createElement('canvas')
+      this.append(this.headCanvas)
+      this.headView=this.createHead(this.headCanvas)
+    }catch{this.headFailed=true}
+  }
   connectedCallback() {
     this.cancelled=false
     this.start().catch(error=>{
@@ -90,6 +106,23 @@ class LiveGarment extends HTMLElement {
             captured.width=video.videoWidth;captured.height=video.videoHeight
           }
           capture.drawImage(video,0,0,captured.width,captured.height)
+          const {glasses,hat,src}=this.dataset
+          let faceStatus
+          if(glasses||hat){
+            if(!this.headView){
+              this.startHead()
+              faceStatus=this.headFailed?'Seguimiento facial no disponible':'Preparando seguimiento facial…'
+            }else{
+              this.headCanvas.style.visibility='visible'
+              const face=this.face.detectForVideo(captured,performance.now())
+              faceStatus=this.headView.draw(face,glasses,hat,captured.width,captured.height)
+            }
+          }else if(this.headCanvas)this.headCanvas.style.visibility='hidden'
+          if(!src){
+            canvas.style.visibility=captured.style.visibility='hidden'
+            this.report(faceStatus||'Selecciona un accesorio')
+            schedule();return
+          }
           const result=model.detectForVideo(captured,performance.now())
           const pts=result.landmarks[0],world=result.worldLandmarks[0]
           if(pts && world && Math.max(pts[11].visibility,pts[12].visibility)>.45 && Math.max(pts[23].visibility,pts[24].visibility)>.4){
@@ -107,7 +140,7 @@ class LiveGarment extends HTMLElement {
                 this.dispatchEvent(new CustomEvent('shoulder-width',{bubbles:true,detail:cm}))
               }
             }else this.widths=[]
-            this.report(status)
+            this.report(status==="Seguimiento activo"&&faceStatus?faceStatus:status)
           }else {
             captured.style.visibility='hidden'
             canvas.style.opacity='0'
@@ -164,13 +197,19 @@ class LiveGarment extends HTMLElement {
     const ctx=out.getContext('2d')
     ctx.save();if(!this.dataset.photo){ctx.translate(out.width,0);ctx.scale(-1,1)}
     ctx.drawImage(this.capture,0,0)
-    this.view.renderer.render(this.view.scene,this.view.camera)
-    ctx.drawImage(this.output,0,0,out.width,out.height)
+    if(this.dataset.src){
+      this.view.renderer.render(this.view.scene,this.view.camera)
+      ctx.drawImage(this.output,0,0,out.width,out.height)
+    }
+    if(this.headView && (this.dataset.glasses||this.dataset.hat)){
+      this.headView.renderer.render(this.headView.scene,this.headView.camera)
+      ctx.drawImage(this.headCanvas,0,0,out.width,out.height)
+    }
     ctx.restore();ctx.font='bold 18px sans-serif';ctx.fillStyle='white';ctx.fillText('TryOn',15,out.height-15)
     const link=document.createElement('a')
     link.href=out.toDataURL('image/jpeg',.93);link.download='TryOn.jpg';link.click()
   }
-  release(){this.observer?.disconnect();cancelAnimationFrame(this.raf);this.video?.cancelVideoFrameCallback?.(this.callback);this.view?.dispose();this.view=null;cancelAnimationFrame(this.raf);this.stream?.getTracks().forEach(t=>t.stop());this.model?.close();this.model=null;this.replaceChildren()}
+  release(){this.face?.close();this.headView?.dispose();this.observer?.disconnect();cancelAnimationFrame(this.raf);this.video?.cancelVideoFrameCallback?.(this.callback);this.view?.dispose();this.view=null;cancelAnimationFrame(this.raf);this.stream?.getTracks().forEach(t=>t.stop());this.model?.close();this.model=null;this.replaceChildren()}
   disconnectedCallback(){this.cancelled=true;this.release()}
 }
 customElements.define('live-garment',LiveGarment)

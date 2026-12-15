@@ -1,4 +1,5 @@
 "use client"
+import {Manage} from "@/components/shop/manage"
 
 import { useCallback, useEffect, useState } from "react"
 
@@ -127,6 +128,7 @@ export default function ConfiguracionPage() {
                 <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Preferencias</p>
               </div>
               <h1 className="mb-2 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">Configuración</h1>
+              <Manage mode="settings"/>
               <p className="text-lg text-muted-foreground">Administra las preferencias de tu cuenta y del módulo AR</p>
             </div>
           </div>

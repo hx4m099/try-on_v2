@@ -69,6 +69,16 @@
       "name": "Exterior",
       "visible": false,
       "id": "2071abfb-5d07-5d19-bab9-deaf63291b5b"
+    },
+    {
+      "name": "Gafas",
+      "id": "aa5c162b-e4b5-5376-af0c-fdca59811796",
+      "visible": true
+    },
+    {
+      "name": "Gorras",
+      "id": "b5aae0fc-328a-5bbc-a99e-d54d4c27c207",
+      "visible": true
     }
   ],
   "products": [
@@ -111,7 +121,39 @@
         ],
         "height": 1.4078
       },
-      "tryon": false
+      "tryon": false,
+      "description": "Las trenzas crean relieve sobre un fondo marfil. El cuello redondo deja espacio para una camisa.",
+      "material": "Punto trenzado de algodón",
+      "fit": "Recto",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#e9e0cf",
+      "tone": "Marfil",
+      "variants": [
+        {
+          "sku": "TRY-SUETER-TRENZADO-E9E0CF-S",
+          "size": "S",
+          "color": "Marfil",
+          "stock": null
+        },
+        {
+          "sku": "TRY-SUETER-TRENZADO-E9E0CF-M",
+          "size": "M",
+          "color": "Marfil",
+          "stock": null
+        },
+        {
+          "sku": "TRY-SUETER-TRENZADO-E9E0CF-L",
+          "size": "L",
+          "color": "Marfil",
+          "stock": null
+        },
+        {
+          "sku": "TRY-SUETER-TRENZADO-E9E0CF-XL",
+          "size": "XL",
+          "color": "Marfil",
+          "stock": null
+        }
+      ]
     },
     {
       "id": "8afd7911-d0c6-58b8-8000-c19e0e6e8928",
@@ -132,7 +174,39 @@
         "/catalogo/sueter-canale/compact/frente.webp",
         "/catalogo/sueter-canale/compact/detalle.webp"
       ],
-      "tryon": false
+      "tryon": false,
+      "description": "Las líneas verticales acompañan el movimiento. Un básico oscuro para llevar bajo una chaqueta.",
+      "material": "Punto de canalé",
+      "fit": "Entallado",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#2e2e32",
+      "tone": "Carbón",
+      "variants": [
+        {
+          "sku": "TRY-SUETER-CANALE-2E2E32-S",
+          "size": "S",
+          "color": "Carbón",
+          "stock": null
+        },
+        {
+          "sku": "TRY-SUETER-CANALE-2E2E32-M",
+          "size": "M",
+          "color": "Carbón",
+          "stock": null
+        },
+        {
+          "sku": "TRY-SUETER-CANALE-2E2E32-L",
+          "size": "L",
+          "color": "Carbón",
+          "stock": null
+        },
+        {
+          "sku": "TRY-SUETER-CANALE-2E2E32-XL",
+          "size": "XL",
+          "color": "Carbón",
+          "stock": null
+        }
+      ]
     },
     {
       "id": "25b7aa91-8219-50b5-92b0-a52a0a10d0dc",
@@ -153,7 +227,39 @@
         "/catalogo/sueter-de-cuello-alto/compact/frente.webp",
         "/catalogo/sueter-de-cuello-alto/compact/detalle.webp"
       ],
-      "tryon": false
+      "tryon": false,
+      "description": "El cuello alto enmarca el rostro sin añadir capas. El tono topo combina con denim oscuro.",
+      "material": "Punto de lana",
+      "fit": "Regular",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#806b5e",
+      "tone": "Topo",
+      "variants": [
+        {
+          "sku": "TRY-SUETER-DE-CUELLO-ALTO-806B5E-S",
+          "size": "S",
+          "color": "Topo",
+          "stock": null
+        },
+        {
+          "sku": "TRY-SUETER-DE-CUELLO-ALTO-806B5E-M",
+          "size": "M",
+          "color": "Topo",
+          "stock": null
+        },
+        {
+          "sku": "TRY-SUETER-DE-CUELLO-ALTO-806B5E-L",
+          "size": "L",
+          "color": "Topo",
+          "stock": null
+        },
+        {
+          "sku": "TRY-SUETER-DE-CUELLO-ALTO-806B5E-XL",
+          "size": "XL",
+          "color": "Topo",
+          "stock": null
+        }
+      ]
     },
     {
       "id": "a5a469dc-26c5-5718-8d65-6e69debb69e9",
@@ -174,7 +280,39 @@
         "/catalogo/sueter-clasico/compact/frente.webp",
         "/catalogo/sueter-clasico/compact/detalle.webp"
       ],
-      "tryon": false
+      "tryon": false,
+      "description": "Un punto sobrio con un toque de color profundo. Los bordes acanalados definen la silueta.",
+      "material": "Punto de algodón",
+      "fit": "Regular",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#46101e",
+      "tone": "Burdeos",
+      "variants": [
+        {
+          "sku": "TRY-SUETER-CLASICO-46101E-S",
+          "size": "S",
+          "color": "Burdeos",
+          "stock": null
+        },
+        {
+          "sku": "TRY-SUETER-CLASICO-46101E-M",
+          "size": "M",
+          "color": "Burdeos",
+          "stock": null
+        },
+        {
+          "sku": "TRY-SUETER-CLASICO-46101E-L",
+          "size": "L",
+          "color": "Burdeos",
+          "stock": null
+        },
+        {
+          "sku": "TRY-SUETER-CLASICO-46101E-XL",
+          "size": "XL",
+          "color": "Burdeos",
+          "stock": null
+        }
+      ]
     },
     {
       "id": "3d015d08-a623-5c51-a974-9f829be9b4e0",
@@ -250,7 +388,39 @@
           ]
         },
         "hasRig": true
-      }
+      },
+      "description": "La solapa de pico y la doble botonadura en cobre definen el frente. Los hombros marcados equilibran el corte recto.",
+      "material": "Paño de lana",
+      "fit": "Cruzado y estructurado",
+      "care": "Limpieza profesional. Guardar en percha ancha.",
+      "swatch": "#2a2929",
+      "tone": "Negro",
+      "variants": [
+        {
+          "sku": "TRY-BLAZER-CRUZADO-2A2929-S",
+          "size": "S",
+          "color": "Negro",
+          "stock": null
+        },
+        {
+          "sku": "TRY-BLAZER-CRUZADO-2A2929-M",
+          "size": "M",
+          "color": "Negro",
+          "stock": null
+        },
+        {
+          "sku": "TRY-BLAZER-CRUZADO-2A2929-L",
+          "size": "L",
+          "color": "Negro",
+          "stock": null
+        },
+        {
+          "sku": "TRY-BLAZER-CRUZADO-2A2929-XL",
+          "size": "XL",
+          "color": "Negro",
+          "stock": null
+        }
+      ]
     },
     {
       "id": "18333aa3-e628-5269-83ea-6c4faa8501f6",
@@ -291,7 +461,39 @@
         ],
         "height": 1.3942
       },
-      "tryon": false
+      "tryon": false,
+      "description": "El índigo oscuro resalta las costuras. Una capa versátil para llevar abierta o cerrada.",
+      "material": "Denim de algodón",
+      "fit": "Recto",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#303746",
+      "tone": "Índigo",
+      "variants": [
+        {
+          "sku": "TRY-CHAQUETA-DENIM-303746-S",
+          "size": "S",
+          "color": "Índigo",
+          "stock": null
+        },
+        {
+          "sku": "TRY-CHAQUETA-DENIM-303746-M",
+          "size": "M",
+          "color": "Índigo",
+          "stock": null
+        },
+        {
+          "sku": "TRY-CHAQUETA-DENIM-303746-L",
+          "size": "L",
+          "color": "Índigo",
+          "stock": null
+        },
+        {
+          "sku": "TRY-CHAQUETA-DENIM-303746-XL",
+          "size": "XL",
+          "color": "Índigo",
+          "stock": null
+        }
+      ]
     },
     {
       "id": "6a16119e-8c45-594d-aa5d-4c212908401a",
@@ -312,7 +514,39 @@
         "/catalogo/chaqueta-acolchada/compact/frente.webp",
         "/catalogo/chaqueta-acolchada/compact/detalle.webp"
       ],
-      "tryon": false
+      "tryon": false,
+      "description": "El acolchado da volumen al exterior. El corte deja sitio para un suéter fino.",
+      "material": "Tejido técnico acolchado",
+      "fit": "Amplio",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#3b3b3e",
+      "tone": "Grafito",
+      "variants": [
+        {
+          "sku": "TRY-CHAQUETA-ACOLCHADA-3B3B3E-S",
+          "size": "S",
+          "color": "Grafito",
+          "stock": null
+        },
+        {
+          "sku": "TRY-CHAQUETA-ACOLCHADA-3B3B3E-M",
+          "size": "M",
+          "color": "Grafito",
+          "stock": null
+        },
+        {
+          "sku": "TRY-CHAQUETA-ACOLCHADA-3B3B3E-L",
+          "size": "L",
+          "color": "Grafito",
+          "stock": null
+        },
+        {
+          "sku": "TRY-CHAQUETA-ACOLCHADA-3B3B3E-XL",
+          "size": "XL",
+          "color": "Grafito",
+          "stock": null
+        }
+      ]
     },
     {
       "id": "10834125-3515-519a-96e2-4bfaa1b4500d",
@@ -333,7 +567,39 @@
         "/catalogo/chaqueta-de-campo/compact/frente.webp",
         "/catalogo/chaqueta-de-campo/compact/detalle.webp"
       ],
-      "tryon": false
+      "tryon": false,
+      "description": "Una chaqueta de inspiración utilitaria en verde oliva. Los bolsillos delanteros dan estructura al conjunto.",
+      "material": "Sarga de algodón",
+      "fit": "Regular",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#3f422c",
+      "tone": "Oliva",
+      "variants": [
+        {
+          "sku": "TRY-CHAQUETA-DE-CAMPO-3F422C-S",
+          "size": "S",
+          "color": "Oliva",
+          "stock": null
+        },
+        {
+          "sku": "TRY-CHAQUETA-DE-CAMPO-3F422C-M",
+          "size": "M",
+          "color": "Oliva",
+          "stock": null
+        },
+        {
+          "sku": "TRY-CHAQUETA-DE-CAMPO-3F422C-L",
+          "size": "L",
+          "color": "Oliva",
+          "stock": null
+        },
+        {
+          "sku": "TRY-CHAQUETA-DE-CAMPO-3F422C-XL",
+          "size": "XL",
+          "color": "Oliva",
+          "stock": null
+        }
+      ]
     },
     {
       "id": "fe0cb50f-3a53-55a2-a23a-d25ba0aebb7b",
@@ -409,7 +675,39 @@
           ]
         },
         "hasRig": true
-      }
+      },
+      "description": "La capucha amplia cae sobre los hombros. El tono piedra resalta los pliegues de la manga.",
+      "material": "Felpa de algodón",
+      "fit": "Oversize",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#cac3b7",
+      "tone": "Piedra",
+      "variants": [
+        {
+          "sku": "TRY-BUZO-OVERSIZE-PIEDRA-CAC3B7-S",
+          "size": "S",
+          "color": "Piedra",
+          "stock": null
+        },
+        {
+          "sku": "TRY-BUZO-OVERSIZE-PIEDRA-CAC3B7-M",
+          "size": "M",
+          "color": "Piedra",
+          "stock": null
+        },
+        {
+          "sku": "TRY-BUZO-OVERSIZE-PIEDRA-CAC3B7-L",
+          "size": "L",
+          "color": "Piedra",
+          "stock": null
+        },
+        {
+          "sku": "TRY-BUZO-OVERSIZE-PIEDRA-CAC3B7-XL",
+          "size": "XL",
+          "color": "Piedra",
+          "stock": null
+        }
+      ]
     },
     {
       "id": "d9a81662-1c26-5d5d-aeea-df6aca62b6c3",
@@ -430,7 +728,39 @@
         "/catalogo/buzo-esencial/compact/frente.webp",
         "/catalogo/buzo-esencial/compact/detalle.webp"
       ],
-      "tryon": false
+      "tryon": false,
+      "description": "El negro uniforme centra la atención en la silueta. Combínalo con una chaqueta abierta.",
+      "material": "Felpa de algodón",
+      "fit": "Regular",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#1c1c1c",
+      "tone": "Negro",
+      "variants": [
+        {
+          "sku": "TRY-BUZO-ESENCIAL-1C1C1C-S",
+          "size": "S",
+          "color": "Negro",
+          "stock": null
+        },
+        {
+          "sku": "TRY-BUZO-ESENCIAL-1C1C1C-M",
+          "size": "M",
+          "color": "Negro",
+          "stock": null
+        },
+        {
+          "sku": "TRY-BUZO-ESENCIAL-1C1C1C-L",
+          "size": "L",
+          "color": "Negro",
+          "stock": null
+        },
+        {
+          "sku": "TRY-BUZO-ESENCIAL-1C1C1C-XL",
+          "size": "XL",
+          "color": "Negro",
+          "stock": null
+        }
+      ]
     },
     {
       "id": "f5046820-c866-5cf0-b5e6-e2d64fab0e5d",
@@ -451,7 +781,39 @@
         "/catalogo/buzo-con-cremallera/compact/frente.webp",
         "/catalogo/buzo-con-cremallera/compact/detalle.webp"
       ],
-      "tryon": false
+      "tryon": false,
+      "description": "La cremallera permite graduar la apertura del cuello. El azul marino funciona como base para superponer capas.",
+      "material": "Felpa de algodón",
+      "fit": "Regular",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#22283b",
+      "tone": "Marino",
+      "variants": [
+        {
+          "sku": "TRY-BUZO-CON-CREMALLERA-22283B-S",
+          "size": "S",
+          "color": "Marino",
+          "stock": null
+        },
+        {
+          "sku": "TRY-BUZO-CON-CREMALLERA-22283B-M",
+          "size": "M",
+          "color": "Marino",
+          "stock": null
+        },
+        {
+          "sku": "TRY-BUZO-CON-CREMALLERA-22283B-L",
+          "size": "L",
+          "color": "Marino",
+          "stock": null
+        },
+        {
+          "sku": "TRY-BUZO-CON-CREMALLERA-22283B-XL",
+          "size": "XL",
+          "color": "Marino",
+          "stock": null
+        }
+      ]
     },
     {
       "id": "d2cc2108-7146-5cf3-85c3-8bfbe60673ba",
@@ -472,7 +834,39 @@
         "/catalogo/buzo-deportivo/compact/frente.webp",
         "/catalogo/buzo-deportivo/compact/detalle.webp"
       ],
-      "tryon": false
+      "tryon": false,
+      "description": "Las líneas limpias y el color arena suavizan el volumen. Los puños recogen la manga para moverte con comodidad.",
+      "material": "Felpa de algodón",
+      "fit": "Holgado",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#c9beb1",
+      "tone": "Arena",
+      "variants": [
+        {
+          "sku": "TRY-BUZO-DEPORTIVO-C9BEB1-S",
+          "size": "S",
+          "color": "Arena",
+          "stock": null
+        },
+        {
+          "sku": "TRY-BUZO-DEPORTIVO-C9BEB1-M",
+          "size": "M",
+          "color": "Arena",
+          "stock": null
+        },
+        {
+          "sku": "TRY-BUZO-DEPORTIVO-C9BEB1-L",
+          "size": "L",
+          "color": "Arena",
+          "stock": null
+        },
+        {
+          "sku": "TRY-BUZO-DEPORTIVO-C9BEB1-XL",
+          "size": "XL",
+          "color": "Arena",
+          "stock": null
+        }
+      ]
     },
     {
       "id": "8f9b13bf-37a4-4a6b-82d4-ef9f1c0941fc",
@@ -626,6 +1020,542 @@
       "placeholder": false,
       "spin": "",
       "rack": false
+    },
+    {
+      "name": "Gafas aviador",
+      "id": "902837d0-090d-5719-a2c4-bf308a6b35be",
+      "category": "Gafas",
+      "sku": "TRY-AVIADOR",
+      "slug": "aviador",
+      "visible": false,
+      "draft": true,
+      "price": 119900,
+      "images": [
+        "/catalogo/aviador/0.webp",
+        "/catalogo/aviador/1.webp"
+      ],
+      "tryon": false,
+      "prototype": "/catalogo/aviador/modelo.glb",
+      "description": "Una doble barra enmarca las lentes. La montura metálica aligera el perfil.",
+      "material": "Metal y lentes ahumadas",
+      "fit": "Puente fijo",
+      "care": "Limpiar con microfibra y guardar en estuche.",
+      "swatch": "#c07a4b",
+      "tone": "Cobre",
+      "variants": [
+        {
+          "sku": "TRY-AVIADOR-C07A4B-U",
+          "size": "Única",
+          "color": "Cobre",
+          "stock": null
+        }
+      ]
+    },
+    {
+      "name": "Gafas wayfarer",
+      "id": "1b7645f9-d907-5bec-8b97-222f8662d0d0",
+      "category": "Gafas",
+      "sku": "TRY-WAYFARER",
+      "slug": "wayfarer",
+      "visible": false,
+      "draft": true,
+      "price": 119900,
+      "images": [
+        "/catalogo/wayfarer/0.webp",
+        "/catalogo/wayfarer/1.webp"
+      ],
+      "tryon": false,
+      "prototype": "/catalogo/wayfarer/modelo.glb",
+      "description": "Un frente ancho y esquinas suaves. Las patillas mantienen el color de la montura.",
+      "material": "Acetato y lentes ahumadas",
+      "fit": "Puente fijo",
+      "care": "Limpiar con microfibra y guardar en estuche.",
+      "swatch": "#363843",
+      "tone": "Grafito",
+      "variants": [
+        {
+          "sku": "TRY-WAYFARER-363843-U",
+          "size": "Única",
+          "color": "Grafito",
+          "stock": null
+        }
+      ]
+    },
+    {
+      "name": "Gafas redondas",
+      "id": "62aba5b5-bf99-522e-ada8-3d531f68d9db",
+      "category": "Gafas",
+      "sku": "TRY-REDONDAS",
+      "slug": "redondas",
+      "visible": false,
+      "draft": true,
+      "price": 119900,
+      "images": [
+        "/catalogo/redondas/0.webp",
+        "/catalogo/redondas/1.webp"
+      ],
+      "tryon": false,
+      "prototype": "/catalogo/redondas/modelo.glb",
+      "description": "Aros finos de inspiración clásica. El acabado cobre contrasta con las lentes oscuras.",
+      "material": "Metal y lentes ahumadas",
+      "fit": "Puente fijo",
+      "care": "Limpiar con microfibra y guardar en estuche.",
+      "swatch": "#c07a4b",
+      "tone": "Cobre",
+      "variants": [
+        {
+          "sku": "TRY-REDONDAS-C07A4B-U",
+          "size": "Única",
+          "color": "Cobre",
+          "stock": null
+        }
+      ]
+    },
+    {
+      "name": "Gafas cuadradas",
+      "id": "fc674fe0-19a7-51df-bc92-7bc07a52cf46",
+      "category": "Gafas",
+      "sku": "TRY-CUADRADAS",
+      "slug": "cuadradas",
+      "visible": false,
+      "draft": true,
+      "price": 119900,
+      "images": [
+        "/catalogo/cuadradas/0.webp",
+        "/catalogo/cuadradas/1.webp"
+      ],
+      "tryon": false,
+      "prototype": "/catalogo/cuadradas/modelo.glb",
+      "description": "Lentes amplias de contorno definido. El marco oscuro destaca las líneas rectas.",
+      "material": "Acetato y lentes ahumadas",
+      "fit": "Puente fijo",
+      "care": "Limpiar con microfibra y guardar en estuche.",
+      "swatch": "#363843",
+      "tone": "Grafito",
+      "variants": [
+        {
+          "sku": "TRY-CUADRADAS-363843-U",
+          "size": "Única",
+          "color": "Grafito",
+          "stock": null
+        }
+      ]
+    },
+    {
+      "name": "Gafas ojo de gato",
+      "id": "fe966f30-d4ba-5a6c-81c1-fefaf3fafc00",
+      "category": "Gafas",
+      "sku": "TRY-OJO-DE-GATO",
+      "slug": "ojo-de-gato",
+      "visible": false,
+      "draft": true,
+      "price": 119900,
+      "images": [
+        "/catalogo/ojo-de-gato/0.webp",
+        "/catalogo/ojo-de-gato/1.webp"
+      ],
+      "tryon": false,
+      "prototype": "/catalogo/ojo-de-gato/modelo.glb",
+      "description": "Los extremos se elevan hacia las sienes. La curva inferior suaviza el conjunto.",
+      "material": "Acetato y lentes ahumadas",
+      "fit": "Puente fijo",
+      "care": "Limpiar con microfibra y guardar en estuche.",
+      "swatch": "#363843",
+      "tone": "Grafito",
+      "variants": [
+        {
+          "sku": "TRY-OJO-DE-GATO-363843-U",
+          "size": "Única",
+          "color": "Grafito",
+          "stock": null
+        }
+      ]
+    },
+    {
+      "name": "Gafas deportivas",
+      "id": "fa8a7fb2-38ac-56a2-8ff8-2c030b30f68e",
+      "category": "Gafas",
+      "sku": "TRY-DEPORTIVAS",
+      "slug": "deportivas",
+      "visible": false,
+      "draft": true,
+      "price": 119900,
+      "images": [
+        "/catalogo/deportivas/0.webp",
+        "/catalogo/deportivas/1.webp"
+      ],
+      "tryon": false,
+      "prototype": "/catalogo/deportivas/modelo.glb",
+      "description": "Un perfil bajo y alargado. El puente doble une las lentes.",
+      "material": "Acetato y lentes ahumadas",
+      "fit": "Puente fijo",
+      "care": "Limpiar con microfibra y guardar en estuche.",
+      "swatch": "#363843",
+      "tone": "Grafito",
+      "variants": [
+        {
+          "sku": "TRY-DEPORTIVAS-363843-U",
+          "size": "Única",
+          "color": "Grafito",
+          "stock": null
+        }
+      ]
+    },
+    {
+      "name": "Gorra de béisbol",
+      "id": "2bacb942-f7c5-53c5-8eb7-6ffd4d5cfbb6",
+      "category": "Gorras",
+      "sku": "TRY-BEISBOL",
+      "slug": "beisbol",
+      "visible": false,
+      "draft": true,
+      "price": 89900,
+      "images": [
+        "/catalogo/beisbol/0.webp",
+        "/catalogo/beisbol/1.webp"
+      ],
+      "tryon": false,
+      "prototype": "/catalogo/beisbol/modelo.glb",
+      "description": "Una visera curva proyecta sombra. Los paneles se unen en la corona.",
+      "material": "Lona de algodón",
+      "fit": "Regular",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#363843",
+      "tone": "Grafito",
+      "variants": [
+        {
+          "sku": "TRY-BEISBOL-363843-U",
+          "size": "Única",
+          "color": "Grafito",
+          "stock": null
+        }
+      ]
+    },
+    {
+      "name": "Gorra snapback",
+      "id": "c558117e-0106-5cbe-b2d8-8f7f2db795f5",
+      "category": "Gorras",
+      "sku": "TRY-SNAPBACK",
+      "slug": "snapback",
+      "visible": false,
+      "draft": true,
+      "price": 89900,
+      "images": [
+        "/catalogo/snapback/0.webp",
+        "/catalogo/snapback/1.webp"
+      ],
+      "tryon": false,
+      "prototype": "/catalogo/snapback/modelo.glb",
+      "description": "La visera plana define el perfil. La copa mantiene su estructura.",
+      "material": "Lona de algodón",
+      "fit": "Regular",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#363843",
+      "tone": "Grafito",
+      "variants": [
+        {
+          "sku": "TRY-SNAPBACK-363843-U",
+          "size": "Única",
+          "color": "Grafito",
+          "stock": null
+        }
+      ]
+    },
+    {
+      "name": "Sombrero bucket",
+      "id": "7c0609d5-2d81-59e5-a485-38b6cbd59d09",
+      "category": "Gorras",
+      "sku": "TRY-BUCKET",
+      "slug": "bucket",
+      "visible": false,
+      "draft": true,
+      "price": 89900,
+      "images": [
+        "/catalogo/bucket/0.webp",
+        "/catalogo/bucket/1.webp"
+      ],
+      "tryon": false,
+      "prototype": "/catalogo/bucket/modelo.glb",
+      "description": "El ala rodea toda la copa. Su caída corta deja despejada la vista.",
+      "material": "Lona de algodón",
+      "fit": "Regular",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#363843",
+      "tone": "Grafito",
+      "variants": [
+        {
+          "sku": "TRY-BUCKET-363843-U",
+          "size": "Única",
+          "color": "Grafito",
+          "stock": null
+        }
+      ]
+    },
+    {
+      "name": "Gorra trucker",
+      "id": "25610fed-deb2-51f1-ba85-3889a455db1b",
+      "category": "Gorras",
+      "sku": "TRY-TRUCKER",
+      "slug": "trucker",
+      "visible": false,
+      "draft": true,
+      "price": 89900,
+      "images": [
+        "/catalogo/trucker/0.webp",
+        "/catalogo/trucker/1.webp"
+      ],
+      "tryon": false,
+      "prototype": "/catalogo/trucker/modelo.glb",
+      "description": "Una copa alta y visera curva. Las costuras dibujan los paneles.",
+      "material": "Lona de algodón",
+      "fit": "Regular",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#363843",
+      "tone": "Grafito",
+      "variants": [
+        {
+          "sku": "TRY-TRUCKER-363843-U",
+          "size": "Única",
+          "color": "Grafito",
+          "stock": null
+        }
+      ]
+    },
+    {
+      "name": "Boina",
+      "id": "f1aa07ad-2849-5df1-b33b-3c2f76ab8edf",
+      "category": "Gorras",
+      "sku": "TRY-BOINA",
+      "slug": "boina",
+      "visible": false,
+      "draft": true,
+      "price": 89900,
+      "images": [
+        "/catalogo/boina/0.webp",
+        "/catalogo/boina/1.webp"
+      ],
+      "tryon": false,
+      "prototype": "/catalogo/boina/modelo.glb",
+      "description": "Una silueta baja con volumen lateral. La banda define la base.",
+      "material": "Lana",
+      "fit": "Regular",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#363843",
+      "tone": "Grafito",
+      "variants": [
+        {
+          "sku": "TRY-BOINA-363843-U",
+          "size": "Única",
+          "color": "Grafito",
+          "stock": null
+        }
+      ]
+    },
+    {
+      "name": "Gorro de lana",
+      "id": "d172ab2d-9819-565f-97a0-cac5571a3866",
+      "category": "Gorras",
+      "sku": "TRY-LANA",
+      "slug": "lana",
+      "visible": false,
+      "draft": true,
+      "price": 89900,
+      "images": [
+        "/catalogo/lana/0.webp",
+        "/catalogo/lana/1.webp"
+      ],
+      "tryon": false,
+      "prototype": "/catalogo/lana/modelo.glb",
+      "description": "El borde doblado aporta abrigo. La copa redondeada sigue la cabeza.",
+      "material": "Lana",
+      "fit": "Regular",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#363843",
+      "tone": "Grafito",
+      "variants": [
+        {
+          "sku": "TRY-LANA-363843-U",
+          "size": "Única",
+          "color": "Grafito",
+          "stock": null
+        }
+      ]
+    },
+    {
+      "name": "Suéter con cuello polo",
+      "id": "3c0415bb-1e30-50d9-ad12-107df4226c88",
+      "category": "Suéteres",
+      "sku": "TRY-SUETER-POLO",
+      "slug": "sueter-polo",
+      "visible": false,
+      "draft": true,
+      "price": 179900,
+      "images": [],
+      "tryon": false,
+      "description": "El cuello abierto enmarca el escote. El tejido fino facilita las capas.",
+      "material": "Lana",
+      "fit": "Regular",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#363843",
+      "tone": "Grafito",
+      "variants": [
+        {
+          "sku": "TRY-SUETER-POLO-363843-S",
+          "size": "S",
+          "color": "Grafito",
+          "stock": null
+        },
+        {
+          "sku": "TRY-SUETER-POLO-363843-M",
+          "size": "M",
+          "color": "Grafito",
+          "stock": null
+        },
+        {
+          "sku": "TRY-SUETER-POLO-363843-L",
+          "size": "L",
+          "color": "Grafito",
+          "stock": null
+        },
+        {
+          "sku": "TRY-SUETER-POLO-363843-XL",
+          "size": "XL",
+          "color": "Grafito",
+          "stock": null
+        }
+      ]
+    },
+    {
+      "name": "Cárdigan",
+      "id": "1746cdb4-24d7-539c-94d5-af2c27c18d82",
+      "category": "Suéteres",
+      "sku": "TRY-CARDIGAN",
+      "slug": "cardigan",
+      "visible": false,
+      "draft": true,
+      "price": 179900,
+      "images": [],
+      "tryon": false,
+      "description": "El frente abierto permite superponer tejidos. Los bordes definen la caída.",
+      "material": "Lana",
+      "fit": "Regular",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#363843",
+      "tone": "Grafito",
+      "variants": [
+        {
+          "sku": "TRY-CARDIGAN-363843-S",
+          "size": "S",
+          "color": "Grafito",
+          "stock": null
+        },
+        {
+          "sku": "TRY-CARDIGAN-363843-M",
+          "size": "M",
+          "color": "Grafito",
+          "stock": null
+        },
+        {
+          "sku": "TRY-CARDIGAN-363843-L",
+          "size": "L",
+          "color": "Grafito",
+          "stock": null
+        },
+        {
+          "sku": "TRY-CARDIGAN-363843-XL",
+          "size": "XL",
+          "color": "Grafito",
+          "stock": null
+        }
+      ]
+    },
+    {
+      "name": "Suéter de punto grueso",
+      "id": "4d82a7ca-93ac-5f30-b62c-88fa59fdd4a6",
+      "category": "Suéteres",
+      "sku": "TRY-PUNTO-GRUESO",
+      "slug": "punto-grueso",
+      "visible": false,
+      "draft": true,
+      "price": 179900,
+      "images": [],
+      "tryon": false,
+      "description": "El tejido grueso aporta volumen. La manga se recoge en el puño.",
+      "material": "Lana",
+      "fit": "Regular",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#363843",
+      "tone": "Grafito",
+      "variants": [
+        {
+          "sku": "TRY-PUNTO-GRUESO-363843-S",
+          "size": "S",
+          "color": "Grafito",
+          "stock": null
+        },
+        {
+          "sku": "TRY-PUNTO-GRUESO-363843-M",
+          "size": "M",
+          "color": "Grafito",
+          "stock": null
+        },
+        {
+          "sku": "TRY-PUNTO-GRUESO-363843-L",
+          "size": "L",
+          "color": "Grafito",
+          "stock": null
+        },
+        {
+          "sku": "TRY-PUNTO-GRUESO-363843-XL",
+          "size": "XL",
+          "color": "Grafito",
+          "stock": null
+        }
+      ]
+    },
+    {
+      "name": "Suéter de lana fina",
+      "id": "635a45d0-3ad6-5f5f-86be-c270ea7ddba8",
+      "category": "Suéteres",
+      "sku": "TRY-LANA-FINA",
+      "slug": "lana-fina",
+      "visible": false,
+      "draft": true,
+      "price": 179900,
+      "images": [],
+      "tryon": false,
+      "description": "Una capa ligera para días frescos. El punto fino cae suavemente.",
+      "material": "Lana",
+      "fit": "Regular",
+      "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
+      "swatch": "#363843",
+      "tone": "Grafito",
+      "variants": [
+        {
+          "sku": "TRY-LANA-FINA-363843-S",
+          "size": "S",
+          "color": "Grafito",
+          "stock": null
+        },
+        {
+          "sku": "TRY-LANA-FINA-363843-M",
+          "size": "M",
+          "color": "Grafito",
+          "stock": null
+        },
+        {
+          "sku": "TRY-LANA-FINA-363843-L",
+          "size": "L",
+          "color": "Grafito",
+          "stock": null
+        },
+        {
+          "sku": "TRY-LANA-FINA-363843-XL",
+          "size": "XL",
+          "color": "Grafito",
+          "stock": null
+        }
+      ]
     }
   ]
 }

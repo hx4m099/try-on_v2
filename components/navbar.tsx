@@ -34,6 +34,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { LoginDialog } from "@/components/auth/login-dialog"
 import { AccountSelectionDialog } from "@/components/auth/account-selection-dialog"
+import {CartIcon} from "@/components/shop/cart"
 import { TryOnHistorySheet } from "@/components/tryon-history/history-sheet"
 
 export function Navbar() {
@@ -200,6 +201,7 @@ export function Navbar() {
 
   const adminLinks = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/pedidos", label: "Pedidos", icon: ShoppingBag },
     { href: "/inventario", label: "Inventario", icon: Package },
     { href: "/productos", label: "Catálogo", icon: ShoppingBag },
     { href: "/categorias", label: "Categorías", icon: Layers },
@@ -261,6 +263,7 @@ export function Navbar() {
 
           {/* Actions */}
           <div className="flex items-center gap-4">
+            <CartIcon/>
             {pathname === "/productos" && (
               <div className="flex items-center relative w-10 h-10 justify-center">
                 {isSearchOpen ? (

@@ -1,4 +1,5 @@
 "use client"
+import {Manage} from "@/components/shop/manage"
 
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from "react"
 import Image from "next/image"
@@ -395,6 +396,7 @@ export default function InventarioPage() {
               <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Gestión de Productos</p>
             </div>
             <h1 className="mb-2 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">Inventario</h1>
+            <Manage mode="stock"/>
             <p className="text-lg text-muted-foreground">Administra tu catálogo de productos y existencias</p>
           </div>
 
