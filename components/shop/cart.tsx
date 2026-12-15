@@ -12,6 +12,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { ShoppingBag } from "lucide-react"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
+import { demoQuote } from "@/lib/demo-shop"
 import { visibleProducts } from "@/lib/assortment"
 export type Line = { sku: string; qty: number }
 export const money = (n: number) =>
@@ -33,15 +34,6 @@ export type Quote = {
   shipping: number
   discount: number
   total: number
-}
-export async function orderRequest(payload: object) {
-  const r = await fetch("/api/shop/order", {
-    method: "POST",
-    body: JSON.stringify(payload),
-  })
-  const d = await r.json()
-  if (!r.ok) throw Error(d.message || "No se pudo consultar el inventario")
-  return d
 }
 const ctx = createContext<ReturnType<typeof useStore> | null>(null)
 export function useCart() {
@@ -90,10 +82,11 @@ function useStore() {
   useEffect(() => {
     let live = true
     show(false)
+    if (!owner.current) set(read(key))
     queue.current
       .then(() => fetch("/api/shop/cart"))
       .then(async (r) => {
-        if (!r.ok) {if(live){owner.current=""; set(read(key))}return}
+        if (!r.ok) throw Error()
         const d = await r.json()
         if (!live || owner.current === d.owner) return
         owner.current = d.owner || ""
@@ -204,30 +197,13 @@ export function CartIcon() {
 }
 export function Bag() {
   const { items, update, code, coupon } = useCart()
-  const [saved, save] = useState<Line[]>([]),
-    [quote, setQuote] = useState<Quote>(),
-    [error, warn] = useState("")
+  const [saved, save] = useState<Line[]>([])
+  const { quote, error } = items.length ? demoQuote({ items, code }) : {}
   useEffect(() => save(read(key + ":saved")), [])
   function bookmark(lines: Line[]) {
     save(lines)
     localStorage.setItem(key + ":saved", JSON.stringify(lines))
   }
-  useEffect(() => {
-    let live = true
-    setQuote(undefined)
-    warn("")
-    if (items.length)
-      orderRequest({ items, code })
-        .then((q) => {
-          if (live) setQuote(q)
-        })
-        .catch((e) => {
-          if (live) warn(e.message)
-        })
-    return () => {
-      live = false
-    }
-  }, [items, code])
   return (
     <div className="shop grid gap-5 py-6">
       {!items.length && (

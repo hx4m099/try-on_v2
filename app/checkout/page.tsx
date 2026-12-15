@@ -1,64 +1,43 @@
 "use client"
-import {
-  useCart,
-  money,
-  orderRequest,
-  type Quote,
-} from "@/components/shop/cart"
-import { useEffect, useState } from "react"
-import {saveReceipt} from "@/components/shop/receipts"
-import {useRouter} from "next/navigation"
+import { useCart, money } from "@/components/shop/cart"
+import { demoQuote, makeReceipt } from "@/lib/demo-shop"
+import { useState } from "react"
+import { saveReceipt } from "@/components/shop/receipts"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
 const regions =
   "Amazonas|Antioquia|Arauca|Atlántico|Bogotá D.C.|Bolívar|Boyacá|Caldas|Caquetá|Casanare|Cauca|Cesar|Chocó|Córdoba|Cundinamarca|Guainía|Guaviare|Huila|La Guajira|Magdalena|Meta|Nariño|Norte de Santander|Putumayo|Quindío|Risaralda|San Andrés y Providencia|Santander|Sucre|Tolima|Valle del Cauca|Vaupés|Vichada".split(
     "|",
   )
 export default function Checkout() {
-  const router=useRouter()
+  const router = useRouter()
   const { items, code, update, coupon } = useCart()
   const [fast, choose] = useState(false),
     [error, warn] = useState(""),
-    [busy, wait] = useState(false),
-    [quote, setQuote] = useState<Quote>()
-  useEffect(() => {
-    let live = true
-    setQuote(undefined)
-    warn("")
-    if (items.length)
-      orderRequest({ items, code, fast })
-        .then((q) => {
-          if (live) setQuote(q)
-        })
-        .catch((e) => {
-          if (live) warn(e.message)
-        })
-    return () => {
-      live = false
-    }
-  }, [items, code, fast])
+    [busy, wait] = useState(false)
+  const { quote, error: quoteError } = items.length
+    ? demoQuote({ items, code, fast })
+    : {}
   return (
     <main className="shop mx-auto max-w-5xl px-5 py-24">
       <Link href="/carrito">← Carrito</Link>
       <h1 className="text-4xl font-semibold my-6">Finalizar compra</h1>
       <form
         className="grid md:grid-cols-2 gap-10"
-        onSubmit={async (e) => {
+        onSubmit={(e) => {
           e.preventDefault()
           if (busy || !quote) return
           wait(true)
           try {
-            const next = await orderRequest({
-              items,
-              code,
-              fast,
-              confirm:true,
-            })
+            const next = makeReceipt(quote)
             saveReceipt(next)
             update([])
             coupon("")
-            router.replace("/checkout/confirmacion?pedido="+next.id)
-          } catch (e) {
-            warn((e as Error).message)
+            router.replace("/checkout/confirmacion?pedido=" + next.id)
+          } catch {
+            warn(
+              "No se pudo guardar el comprobante. Permite el almacenamiento en este navegador y vuelve a intentarlo.",
+            )
             wait(false)
           }
         }}
@@ -66,20 +45,34 @@ export default function Checkout() {
         <div className="grid gap-3">
           <h2 className="text-xl font-semibold">01　Contacto</h2>
           <p>
-            Usa los datos ficticios de ejemplo. Este formulario no envía ni guarda tus datos personales.
+            Usa los datos ficticios de ejemplo. Este formulario no envía ni
+            guarda tus datos personales.
           </p>
           <label>
             Nombre completo
-            <input required minLength={2} name="name" defaultValue="Cliente de prueba" autoComplete="name" />
+            <input
+              required
+              minLength={2}
+              name="name"
+              defaultValue="Cliente de prueba"
+              autoComplete="name"
+            />
           </label>
           <label>
             Correo
-            <input required type="email" name="email" defaultValue="prueba@example.com" autoComplete="email" />
+            <input
+              required
+              type="email"
+              name="email"
+              defaultValue="prueba@example.com"
+              autoComplete="email"
+            />
           </label>
           <label>
             Celular colombiano
             <input
-              name="phone" defaultValue="3000000000"
+              name="phone"
+              defaultValue="3000000000"
               required
               type="tel"
               pattern="3[0-9]{9}"
@@ -104,7 +97,12 @@ export default function Checkout() {
           </label>
           <label>
             Dirección
-            <input required minLength={2} name="address" defaultValue="Calle de ejemplo 123" />
+            <input
+              required
+              minLength={2}
+              name="address"
+              defaultValue="Calle de ejemplo 123"
+            />
           </label>
           <label>
             Envío
@@ -133,9 +131,7 @@ export default function Checkout() {
               </strong>
             </>
           )}
-          <p>
-            Simulación académica sin tarjeta, cobros ni envíos reales.
-          </p>
+          <p>Simulación académica sin tarjeta, cobros ni envíos reales.</p>
           <div>
             <input id="accept" type="checkbox" required name="consent" />{" "}
             <label htmlFor="accept" style={{ display: "inline" }}>
@@ -151,7 +147,9 @@ export default function Checkout() {
             {busy ? "Preparando pedido…" : "Simular compra"}
           </button>
           <p role="alert">
-            {error || (!items.length ? "El carrito está vacío." : "")}
+            {quoteError ||
+              error ||
+              (!items.length ? "El carrito está vacío." : "")}
           </p>
         </aside>
       </form>
