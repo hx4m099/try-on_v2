@@ -37,7 +37,7 @@ export function GarmentGallery({ name, cover, gallery, model, sku }: { name: str
           </Dialog>
         </>
       </div>}
-      {turn && <figure><div className="detail-turn"><Product360 {...turn}/></div><figcaption className="mt-2 text-sm text-muted-foreground">Vista 360° · Arrastra para girar.</figcaption></figure>}
+      {!photo && turn && <figure><div className="detail-turn"><Product360 {...turn}/></div><figcaption className="mt-2 text-sm text-muted-foreground">Vista 360° · Arrastra para girar.</figcaption></figure>}
       {!turn && !photo && !model && <p className="py-4 text-sm text-muted-foreground">Esta prenda aún no tiene fotografía de estudio.</p>}
       {!turn && model && <Dialog><DialogTrigger asChild><Button variant="outline">Ver prenda en 360°</Button></DialogTrigger>
         <DialogContent><DialogTitle>{name} · Vista 360°</DialogTitle><OrbitGarment src={model}/></DialogContent></Dialog>}
