@@ -131,4 +131,4 @@ El buzo se vuelve a renderizar con `blender -b -P scripts/blender/render_hoodie.
 
 ## Comercio en pruebas
 
-[Instalación, inventario por variante y Wompi sandbox](docs/tienda-sandbox.md).
+[Compra académica sin pasarela de pago](docs/tienda-sandbox.md).

@@ -7,7 +7,7 @@ const docs: Record<string, string[]> = {
   ],
   privacidad: [
     "Privacidad y tratamiento de datos",
-    "El video y las fotos del probador se procesan localmente. Para gestionar pedidos se almacenan datos de contacto, dirección y productos. El pago se tramita con Wompi y el correo puede enviarse con Resend. El carrito de invitado se guarda en el navegador.",
+    "El video y las fotos del probador se procesan localmente. El formulario académico no envía datos de contacto ni direcciones. Los comprobantes de prueba se guardan en el navegador. El carrito de invitado se guarda en el navegador.",
     "Puedes consultar, actualizar, corregir y solicitar la supresión de tus datos o revocar la autorización cuando corresponda. Pendientes de revisión el responsable, plazos de conservación, transferencias y canal de consultas y reclamos.",
   ],
   envios: [

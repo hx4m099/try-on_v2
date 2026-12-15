@@ -1,5 +1,6 @@
 "use client"
 import { useEffect, useState } from "react"
+import {demoStock,demoShipping} from "@/lib/demo-shop"
 import { byKey } from "@/lib/assortment"
 import { useCart } from "./cart"
 import {
@@ -34,6 +35,11 @@ export function Options({
   const [size, setSize] = useState("")
   const [msg, setMsg] = useState("")
   useEffect(() => {
+    if(item?.variants && !item.draft){
+      setRows(item.variants.map(v=>({...v,stock:demoStock})))
+      setShipping("Envío simulado en Colombia. Estándar $"+demoShipping.standard.toLocaleString("es-CO")+" · Exprés $"+demoShipping.express.toLocaleString("es-CO")+". La compra no genera despachos ni devoluciones reales.")
+      return
+    }
     let alive = true
     fetch("/api/shop?sku=" + encodeURIComponent(sku))
       .then((r) => r.json())
@@ -46,7 +52,7 @@ export function Options({
     return () => {
       alive = false
     }
-  }, [sku])
+  }, [sku,item])
   const variants: Variant[] = rows.length ? rows : (item?.variants ?? [])
   const colors = [...new Set(variants.map((v) => v.color))]
   const tone = color || (colors.length === 1 ? colors[0] : "")
@@ -59,8 +65,9 @@ export function Options({
       : options.reduce((n, v) => n + (v.stock ?? 0), 0))
   return (
     <section className="shop grid gap-4 mb-6">
+      {!compact && <small>Demostración académica · Stock simulado</small>}
       {!compact && <p>{description || item?.description}</p>}
-      {!!variants.length && (
+      {!item?.draft && !!item?.variants?.length && (
         <>
           <div className="flex items-center gap-3 flex-wrap">
             Color{" "}
@@ -161,7 +168,7 @@ export function Options({
           )}
         </>
       )}
-      {!!variants.length && (
+      {!item?.draft && !!item?.variants?.length && (
         <>
           <label>
             Cantidad

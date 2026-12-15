@@ -1,9 +1,9 @@
-import { Manage } from "@/components/shop/manage"
+import { Receipts } from "@/components/shop/receipts"
 export default function Page() {
   return (
     <main className="mx-auto max-w-3xl px-5 py-28">
       <h1 className="text-4xl">Mis pedidos</h1>
-      <Manage mode="mine" />
+      <Receipts />
     </main>
   )
 }

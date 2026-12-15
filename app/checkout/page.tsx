@@ -6,13 +6,16 @@ import {
   type Quote,
 } from "@/components/shop/cart"
 import { useEffect, useState } from "react"
+import {saveReceipt} from "@/components/shop/receipts"
+import {useRouter} from "next/navigation"
 import Link from "next/link"
 const regions =
   "Amazonas|Antioquia|Arauca|Atlántico|Bogotá D.C.|Bolívar|Boyacá|Caldas|Caquetá|Casanare|Cauca|Cesar|Chocó|Córdoba|Cundinamarca|Guainía|Guaviare|Huila|La Guajira|Magdalena|Meta|Nariño|Norte de Santander|Putumayo|Quindío|Risaralda|San Andrés y Providencia|Santander|Sucre|Tolima|Valle del Cauca|Vaupés|Vichada".split(
     "|",
   )
 export default function Checkout() {
-  const { items, code } = useCart()
+  const router=useRouter()
+  const { items, code, update, coupon } = useCart()
   const [fast, choose] = useState(false),
     [error, warn] = useState(""),
     [busy, wait] = useState(false),
@@ -48,9 +51,12 @@ export default function Checkout() {
               items,
               code,
               fast,
-              contact: Object.fromEntries(new FormData(e.currentTarget)),
+              confirm:true,
             })
-            location.assign(next.url)
+            saveReceipt(next)
+            update([])
+            coupon("")
+            router.replace("/checkout/confirmacion?pedido="+next.id)
           } catch (e) {
             warn((e as Error).message)
             wait(false)
@@ -60,20 +66,20 @@ export default function Checkout() {
         <div className="grid gap-3">
           <h2 className="text-xl font-semibold">01　Contacto</h2>
           <p>
-            Compra como invitado o <Link href="/login">inicia sesión</Link>.
+            Usa los datos ficticios de ejemplo. Este formulario no envía ni guarda tus datos personales.
           </p>
           <label>
             Nombre completo
-            <input required minLength={2} name="name" autoComplete="name" />
+            <input required minLength={2} name="name" defaultValue="Cliente de prueba" autoComplete="name" />
           </label>
           <label>
             Correo
-            <input required type="email" name="email" autoComplete="email" />
+            <input required type="email" name="email" defaultValue="prueba@example.com" autoComplete="email" />
           </label>
           <label>
             Celular colombiano
             <input
-              name="phone"
+              name="phone" defaultValue="3000000000"
               required
               type="tel"
               pattern="3[0-9]{9}"
@@ -85,7 +91,7 @@ export default function Checkout() {
           </h2>
           <label>
             Departamento
-            <select name="department" required defaultValue="">
+            <select name="department" required defaultValue="Bogotá D.C.">
               <option value="">Selecciona</option>
               {regions.map((r) => (
                 <option key={r}>{r}</option>
@@ -94,11 +100,11 @@ export default function Checkout() {
           </label>
           <label>
             Ciudad o municipio
-            <input required minLength={2} name="city" />
+            <input required minLength={2} name="city" defaultValue="Bogotá" />
           </label>
           <label>
             Dirección
-            <input required minLength={2} name="address" />
+            <input required minLength={2} name="address" defaultValue="Calle de ejemplo 123" />
           </label>
           <label>
             Envío
@@ -109,7 +115,7 @@ export default function Checkout() {
           </label>
         </div>
         <aside className="grid gap-5 rounded-3xl border p-6 self-start">
-          <h2 className="text-xl font-semibold">03　Resumen y pago</h2>
+          <h2 className="text-xl font-semibold">03　Resumen de prueba</h2>
           {quote?.items.map((i) => (
             <p key={i.sku}>
               {i.qty} × {i.name} · {i.color} · {i.size}　
@@ -128,7 +134,7 @@ export default function Checkout() {
             </>
           )}
           <p>
-            Modo de pruebas. Usa datos ficticios. El pago se completa en Wompi.
+            Simulación académica sin tarjeta, cobros ni envíos reales.
           </p>
           <div>
             <input id="accept" type="checkbox" required name="consent" />{" "}
@@ -142,7 +148,7 @@ export default function Checkout() {
             </label>
           </div>
           <button className="primary" disabled={busy || !quote}>
-            {busy ? "Preparando pedido…" : "Pagar con Wompi"}
+            {busy ? "Preparando pedido…" : "Simular compra"}
           </button>
           <p role="alert">
             {error || (!items.length ? "El carrito está vacío." : "")}

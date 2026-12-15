@@ -93,7 +93,7 @@ function useStore() {
     queue.current
       .then(() => fetch("/api/shop/cart"))
       .then(async (r) => {
-        if (!r.ok) throw Error()
+        if (!r.ok) {if(live){owner.current=""; set(read(key))}return}
         const d = await r.json()
         if (!live || owner.current === d.owner) return
         owner.current = d.owner || ""
@@ -318,7 +318,7 @@ export function Bag() {
               className="min-w-0"
               name="code"
               aria-label="Cupón"
-              placeholder="Código de descuento"
+              placeholder="Cupón TRYON10"
               defaultValue={code}
             />
             <button>Aplicar</button>
