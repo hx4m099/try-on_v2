@@ -1,5 +1,13 @@
 import { FilesetResolver, PoseLandmarker } from '/pose/vision_bundle.mjs'
 
+async function detector(mode) {
+  const files=await FilesetResolver.forVisionTasks('/pose/wasm')
+  const create=delegate=>PoseLandmarker.createFromOptions(files,{
+    baseOptions:{modelAssetPath:'/pose/pose.task',delegate},runningMode:mode,numPoses:1
+  })
+  try {return await create('GPU')} catch {return create('CPU')}
+}
+
 class LiveGarment extends HTMLElement {
   connectedCallback() {
     this.cancelled=false
@@ -12,6 +20,7 @@ class LiveGarment extends HTMLElement {
   }
   report(message){if(this.last!==message){this.last=message;this.dispatchEvent(new CustomEvent('pose-status',{detail:message,bubbles:true}))}}
   async start(){
+    if(this.dataset.photo)return this.startPhoto()
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('camera')
     this.report('Esperando permiso para la cámara…')
     const stream=await navigator.mediaDevices.getUserMedia({video:{...(this.dataset.device ? {deviceId:{exact:this.dataset.device}} : {facingMode:'user'}),width:{ideal:640},height:{ideal:480}},audio:false})
@@ -33,9 +42,7 @@ class LiveGarment extends HTMLElement {
     await video.play()
     if(this.cancelled)return
     this.report('Preparando el seguimiento corporal…')
-    const files=await FilesetResolver.forVisionTasks('/pose/wasm')
-    if(this.cancelled)return
-    const model=await PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'/pose/pose.task'},runningMode:'VIDEO',numPoses:1})
+    const model=await detector('VIDEO')
     if(this.cancelled){model.close();return}
     this.model=model
     const view=this.view=this.createRenderer(canvas)
@@ -47,24 +54,36 @@ class LiveGarment extends HTMLElement {
     probe.width=16;probe.height=12
     const pixels=probe.getContext('2d',{willReadFrequently:true})
     let darkFrames=0,lastSample=0,lastFrame=performance.now()
-    let previous=-1
+    this.video=video
+    this.output=canvas
+    this.capture=captured
+    canvas.style.transition='opacity .3s'
+    let previous=-1, slow=0
+    const schedule=()=>{
+      if(video.requestVideoFrameCallback)this.callback=video.requestVideoFrameCallback(frame)
+      else this.raf=requestAnimationFrame(frame)
+    }
     const frame=()=>{
       if(this.cancelled)return
       try{
-        if(video.readyState>=2 && video.currentTime-previous>=.055){
+        if(!document.hidden && video.readyState>=2 && video.currentTime-previous>=.03){
+          slow=performance.now()-lastFrame>50 ? slow+1 : 0
+          if(slow>=12){view.renderer.shadowMap.enabled=false;view.lowQuality=true}
           lastFrame=performance.now()
           previous=video.currentTime
           if(pixels && lastFrame-lastSample>=500){
             lastSample=lastFrame
             pixels.drawImage(video,0,0,16,12)
             const rgba=pixels.getImageData(0,0,16,12).data
+            const mean=rgba.reduce((sum,value,i)=>sum+(i%4===3?0:value),0)/(16*12*3*255)
+            view.sun.intensity=1.1+mean*1.8
             const dark=!rgba.some((value,index)=>index%4!==3 && value>12)
             darkFrames=dark ? darkFrames+1 : 0
           }
           if(darkFrames>=3 || track.muted){
             captured.style.visibility=canvas.style.visibility="hidden"
             this.report('La cámara está enviando una imagen negra. Revisa la tapa de privacidad o selecciona otra cámara.')
-            this.raf=requestAnimationFrame(frame)
+            schedule()
             return
           }
           if(captured.width!==video.videoWidth || captured.height!==video.videoHeight){
@@ -74,8 +93,11 @@ class LiveGarment extends HTMLElement {
           const result=model.detectForVideo(captured,performance.now())
           const pts=result.landmarks[0],world=result.worldLandmarks[0]
           if(pts && world && Math.max(pts[11].visibility,pts[12].visibility)>.45 && Math.max(pts[23].visibility,pts[24].visibility)>.4){
+            view.fit=this.dataset.fit ? JSON.parse(this.dataset.fit) : undefined
+            view.ease=Number(this.dataset.ease || 1)
             const status=view.draw(pts,world,this.dataset.src,video.videoWidth,video.videoHeight)
             captured.style.visibility=canvas.style.visibility=status==='Seguimiento activo'?'visible':'hidden'
+            canvas.style.opacity='1'
             const [left,right]=[world[11],world[12]]
             const width=Math.hypot(left.x-right.x,left.y-right.y,left.z-right.z)*100
             if(status==='Seguimiento activo' && Math.min(pts[11].visibility,pts[12].visibility)>.85 && Math.abs(left.z-right.z)<.08 && width>15 && width<75){
@@ -86,18 +108,69 @@ class LiveGarment extends HTMLElement {
               }
             }else this.widths=[]
             this.report(status)
-          }else {captured.style.visibility=canvas.style.visibility="hidden";view.clear();this.report('Acércate al centro y deja visibles los hombros y las caderas.')}
+          }else {
+            captured.style.visibility='hidden'
+            canvas.style.opacity='0'
+            view.filtered=null
+            this.report('Encuadra hombros y cintura')
+          }
         }
         if(performance.now()-lastFrame>3500){
           captured.style.visibility=canvas.style.visibility="hidden"
           this.report('No llegan imágenes de la cámara. Selecciona otra cámara o vuelve a iniciarla.')
         }
-        this.raf=requestAnimationFrame(frame)
+        schedule()
       }catch{this.release();this.report('Se interrumpió el seguimiento. Detén y vuelve a iniciar la cámara.')}
     }
     frame()
   }
-  release(){this.view?.dispose();this.view=null;cancelAnimationFrame(this.raf);this.stream?.getTracks().forEach(t=>t.stop());this.model?.close();this.model=null;this.replaceChildren()}
+  async startPhoto(){
+    this.report('Analizando la foto en el dispositivo…')
+    const image=new Image()
+    image.src=this.dataset.photo
+    await image.decode()
+    if(this.cancelled)return
+    const factor=Math.min(1,1440/Math.max(image.width,image.height))
+    const base=this.capture=document.createElement('canvas')
+    base.width=Math.round(image.width*factor)
+    base.height=Math.round(image.height*factor)
+    base.getContext('2d').drawImage(image,0,0,base.width,base.height)
+    const output=this.output=document.createElement('canvas')
+    base.style.cssText='position:relative;transform:none;height:auto'
+    output.style.transform='none'
+    this.replaceChildren(base,output)
+    const model=await detector('IMAGE')
+    if(this.cancelled){model.close();return}
+    const result=model.detect(base)
+    model.close()
+    if(!result.landmarks.length){this.report('Elige una foto con hombros y cintura visibles.');return}
+    const view=this.view=this.createRenderer(output)
+    const paint=()=>{
+      if(this.cancelled)return
+      view.ease=Number(this.dataset.ease || 1)
+      view.fit=this.dataset.fit ? JSON.parse(this.dataset.fit) : undefined
+      const status=view.draw(result.landmarks[0],result.worldLandmarks[0],this.dataset.src,base.width,base.height)
+      this.report(status)
+      if(status==='Cargando prenda…')this.raf=requestAnimationFrame(paint)
+    }
+    this.observer=new MutationObserver(paint)
+    this.observer.observe(this,{attributes:true,attributeFilter:['data-src','data-ease','data-fit']})
+    paint()
+  }
+  savePhoto(){
+    if(this.last!=='Seguimiento activo')return
+    const out=document.createElement('canvas')
+    out.width=this.capture.width;out.height=this.capture.height
+    const ctx=out.getContext('2d')
+    ctx.save();if(!this.dataset.photo){ctx.translate(out.width,0);ctx.scale(-1,1)}
+    ctx.drawImage(this.capture,0,0)
+    this.view.renderer.render(this.view.scene,this.view.camera)
+    ctx.drawImage(this.output,0,0,out.width,out.height)
+    ctx.restore();ctx.font='bold 18px sans-serif';ctx.fillStyle='white';ctx.fillText('TryOn',15,out.height-15)
+    const link=document.createElement('a')
+    link.href=out.toDataURL('image/jpeg',.93);link.download='TryOn.jpg';link.click()
+  }
+  release(){this.observer?.disconnect();cancelAnimationFrame(this.raf);this.video?.cancelVideoFrameCallback?.(this.callback);this.view?.dispose();this.view=null;cancelAnimationFrame(this.raf);this.stream?.getTracks().forEach(t=>t.stop());this.model?.close();this.model=null;this.replaceChildren()}
   disconnectedCallback(){this.cancelled=true;this.release()}
 }
 customElements.define('live-garment',LiveGarment)

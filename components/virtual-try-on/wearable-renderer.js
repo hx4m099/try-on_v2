@@ -1,6 +1,9 @@
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js"
 import * as T from "three"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 
+import { visibleProducts } from "@/lib/assortment"
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
 const vec = (x,y,z) => new T.Vector3(x,y,z)
 const mid = (a,b) => a.clone().lerp(b,.5)
 const basis = (right,up) => {
@@ -22,7 +25,7 @@ function fitShoulderSeams(geometry) {
   geometry.computeVertexNormals()
   geometry.computeBoundingSphere()
 }
-const loader = new GLTFLoader()
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 const requiredBones = ["hip", "chest", "Larm", "Rarm"]
 
 export class WearableRenderer {
@@ -31,16 +34,31 @@ export class WearableRenderer {
     this.renderer.shadowMap.enabled=true
     this.renderer.shadowMap.type=T.PCFSoftShadowMap
     this.scene=new T.Scene()
-    this.camera=new T.PerspectiveCamera(50,1,.04,16)
+    const pmrem=new T.PMREMGenerator(this.renderer)
+    const room=new RoomEnvironment()
+    this.environment=pmrem.fromScene(room, .04, .1, 10, {size:64})
+    this.scene.environment=this.environment.texture
+    this.scene.environmentIntensity=.4
+    room.dispose()
+    pmrem.dispose()
+    this.camera=new T.PerspectiveCamera(62,1,.04,16)
     this.scene.add(new T.HemisphereLight(0xfff8ec,0xa1aec5,1.75))
     this.sun=new T.DirectionalLight(0xfff3de,2.1)
     this.sun.castShadow=true
     Object.assign(this.sun.shadow.camera,{left:-1,right:1,top:1,bottom:-1,near:.1,far:6})
     this.sun.shadow.bias=-.001
     this.scene.add(this.sun,this.sun.target)
+    // Inner sleeve lining bridges the open armhole on the split tailoring panels.
+    this.linings=[0,1].map(()=>{
+      const lining=new T.Mesh(new T.SphereGeometry(1,24,16),
+        new T.MeshStandardMaterial({color:0x222020,roughness:.95}))
+      lining.visible=false
+      this.scene.add(lining)
+      return lining
+    })
     this.maskMaterial=new T.MeshBasicMaterial({colorWrite:false})
     this.maskGeometry=new T.SphereGeometry(1,16,12)
-    this.masks=Array.from({length:8},()=>{
+    this.masks=Array.from({length:9},()=>{
       const mesh=new T.Mesh(this.maskGeometry,this.maskMaterial)
       mesh.renderOrder=-1;this.scene.add(mesh);return mesh
     })
@@ -48,6 +66,7 @@ export class WearableRenderer {
   select(key){
     if(this.key===key)return
     this.key=key
+    this.config=visibleProducts.find(p=>p.tryon?.model===key)?.tryon
     this.clearGarment()
     this.error=false
     loader.load(key,({scene})=>{
@@ -61,7 +80,7 @@ export class WearableRenderer {
         this.error = "La prenda necesita el rig de torso de TRYON."
         return
       }
-      this.root=scene;this.scene.add(scene);this.bones={}
+      this.renderer.domElement.animate([{opacity:0},{opacity:1}],{duration:240});this.root=scene;this.scene.add(scene);this.bones={}
       scene.traverse(node=>{
         if(node.isBone)this.bones[node.name]=node
         if(node.isSkinnedMesh){
@@ -76,16 +95,18 @@ export class WearableRenderer {
   disposeMesh(root){root.traverse(n=>{if(n.isMesh){n.material.map?.dispose();n.geometry.dispose();n.material.dispose();n.skeleton?.dispose()}})}
   clearGarment(){if(this.root){this.scene.remove(this.root);this.disposeMesh(this.root);this.root=null}}
   clear(){this.renderer.clear();this.filtered=null;this.distance=null}
-  draw(points,world,src,width,height){
+  draw(points,world,src,width,height,fit){
     this.select(src)
     if(!this.root){this.clear();return this.error || 'Cargando prenda…'}
+    if(this.lowQuality){width=Math.round(width*.7);height=Math.round(height*.7)}
     if(this.renderer.domElement.width!==width || this.renderer.domElement.height!==height){
       this.renderer.setSize(width,height,false);this.camera.aspect=width/height;this.camera.updateProjectionMatrix()
     }
+    fit = this.fit ?? this.config?.fit
     const image=points.map(p=>vec((p.x-.5)*width,(.5-p.y)*height,0))
     const real=world.map(p=>vec(p.x,-p.y,-p.z))
     const hip=mid(real[23],real[24])
-    const focal=height/(2*Math.tan(T.MathUtils.degToRad(25)))
+    const focal=height/(2*Math.tan(T.MathUtils.degToRad(31)))
     // Fit camera distance to all four torso anchors under perspective. For each
     // pair, the unknown camera translation in X and Y cancels on subtraction.
     let numerator=0, denominator=0
@@ -118,7 +139,7 @@ export class WearableRenderer {
       const inferred=p[near].clone().add(real[far].clone().sub(real[near]))
       p[far].lerp(inferred,1-confidence)
     }
-    this.filtered=p
+    this.filtered=p.map(v=>v.clone())
     const waist=mid(p[23],p[24]), shoulder=mid(p[11],p[12]),up=shoulder.clone().sub(waist)
     const shoulderAxis=p[11].clone().sub(p[12]),hipAxis=p[23].clone().sub(p[24])
     const rotation=basis(shoulderAxis,up)
@@ -127,10 +148,24 @@ export class WearableRenderer {
       if(!bone)return
       const matrix=new T.Matrix4().makeTranslation(...origin.toArray()).multiply(orient).scale(scale)
       matrix.multiply(new T.Matrix4().makeTranslation(-rest.x,-rest.y,-rest.z))
+      const prev=bone.quaternion.clone(), scaleBefore=bone.scale.clone()
       matrix.decompose(bone.position,bone.quaternion,bone.scale)
+      if(bone.userData.ready){
+        bone.quaternion.slerp(prev,.22)
+        bone.scale.lerp(scaleBefore,.22)
+      }
+      bone.userData.ready=true
     }
     const shoulderWidth=shoulderAxis.length()
-    const size=vec(shoulderWidth/.365,up.length()/.48,shoulderWidth/.4)
+    const anchors=this.config?.anchors
+    const ease=(fit?.scale??1)*(this.ease??1)
+    const span=anchors ? anchors.leftShoulder[0]-anchors.rightShoulder[0] : .365
+    const size=vec(shoulderWidth*ease/span,up.length()/(anchors?.leftShoulder[1]??.48),shoulderWidth*ease/.4)
+    if(fit){
+      rotation.multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(...fit.rotation)))
+      const shift=vec(0,fit.offsetY,fit.offsetZ).applyMatrix4(rotation)
+      for(const joint of [shoulder,waist,p[11],p[12],p[13],p[14],p[15],p[16]])joint.add(shift)
+    }
     const hipSize=size.clone()
     hipSize.x=T.MathUtils.clamp(hipAxis.length()/.255,size.x*.85,size.x*1.22)
     apply('hip',waist,vec(0,0,0),basis(hipAxis,up),hipSize)
@@ -143,7 +178,8 @@ export class WearableRenderer {
     }
     for(const [side,s,i] of [['L',1,0],['R',-1,1]]){
       const shoulderJoint=p[11+i], elbowJoint=p[13+i]
-      const armRest=vec(s*.20,.48,0), elbowRest=vec(s*.32,.26,0)
+      const armRest=anchors ? vec(...(i?anchors.rightShoulder:anchors.leftShoulder)) : vec(s*.20,.48,0)
+      const elbowRest=anchors ? vec(s*.224,.174,0) : vec(s*.32,.26,0)
       const restDirection=elbowRest.clone().sub(armRest)
       const armDirection=elbowJoint.clone().sub(shoulderJoint)
       const torsoQ=new T.Quaternion().setFromRotationMatrix(rotation)
@@ -152,7 +188,28 @@ export class WearableRenderer {
       // A hidden elbow should not twist the sleeve across the torso.
       swing.slerp(new T.Quaternion(),1-T.MathUtils.smoothstep(points[13+i].visibility,.18,.65))
       const sleeveFrame=new T.Matrix4().makeRotationFromQuaternion(torsoQ.multiply(swing))
-      apply(side+'arm',shoulderJoint,armRest,sleeveFrame,vec(size.x,size.y,size.z))
+      if(anchors){
+        const segment=(name,start,end,rest,tip)=>{
+          const axis=tip.clone().sub(rest)
+          const direction=end.clone().sub(start)
+          const q=new T.Quaternion().setFromRotationMatrix(rotation)
+          const local=direction.clone().applyQuaternion(q.clone().invert())
+          q.multiply(new T.Quaternion().setFromUnitVectors(axis.clone().normalize(),local.normalize()))
+          apply(name,start,rest,new T.Matrix4().makeRotationFromQuaternion(q),
+            vec(size.x,T.MathUtils.clamp(direction.length()/axis.length(),.45,1.65),size.z))
+        }
+        segment(side+'arm',shoulderJoint,elbowJoint,armRest,elbowRest)
+        segment(side+'forearm',elbowJoint,p[15+i],elbowRest,vec(s*.24,-.155,0))
+      }else apply(side+'arm',shoulderJoint,armRest,sleeveFrame,size)
+      const lining=this.linings[i]
+      lining.visible=Boolean(anchors)
+      if(anchors){
+        const axis=armDirection.clone().normalize()
+        lining.position.copy(shoulderJoint).addScaledVector(axis,shoulderWidth*.11)
+        lining.position.addScaledVector(up.clone().normalize(),-shoulderWidth*.055)
+        lining.quaternion.setFromUnitVectors(vec(0,1,0),axis)
+        lining.scale.set(.165,.34,.15).multiplyScalar(shoulderWidth*ease)
+      }
       const r=shoulderWidth
       // The shoulder and upper arm are inside the polo. Only the exposed
       // portion below the short sleeve can hide cloth across the body.
@@ -160,7 +217,7 @@ export class WearableRenderer {
       mask(i*3,exposedStart,elbowJoint,r*.075)
       mask(i*3+1,p[13+i],p[15+i],r*.085)
       mask(i*3+2,p[15+i],p[19+i],r*.08)
-      for(let k=0;k<3;k++)this.masks[i*3+k].visible=points[[13,15,19][k]+i].visibility>.45
+      for(let k=0;k<3;k++)this.masks[i*3+k].visible=(!anchors || k===2) && points[[13,15,19][k]+i].visibility>.45
     }
     // Depth-only neck and upper sternum: show the camera through the opening
     // while retaining cloth that is closer than the skin.
@@ -169,6 +226,8 @@ export class WearableRenderer {
     if(neck.visible){
       const vertical=up.clone().normalize(), forward=vec(0,0,1).transformDirection(rotation)
       const ears=mid(p[7],p[8])
+      mask(8,ears,p[0],shoulderWidth*.24)
+      this.masks[8].visible=points[0].visibility>.45
       const base=shoulder.clone().addScaledVector(vertical,-shoulderWidth*.075)
       const top=points[7].visibility>.4 && points[8].visibility>.4
         ? ears : shoulder.clone().addScaledVector(vertical,shoulderWidth*.46)
@@ -182,5 +241,5 @@ export class WearableRenderer {
     this.renderer.render(this.scene,this.camera)
     return 'Seguimiento activo'
   }
-  dispose(){this.disposed=true;this.clearGarment();this.maskGeometry.dispose();this.maskMaterial.dispose();this.sun.shadow.dispose();this.renderer.dispose();this.renderer.forceContextLoss()}
+  dispose(){this.disposed=true;this.clearGarment();this.linings.forEach(lining=>this.disposeMesh(lining));this.maskGeometry.dispose();this.maskMaterial.dispose();this.sun.shadow.dispose();this.environment.dispose();this.renderer.dispose();this.renderer.forceContextLoss()}
 }

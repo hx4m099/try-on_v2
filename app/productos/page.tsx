@@ -187,7 +187,7 @@ export default function ProductosPage() {
            return selectedColors.includes(code)
         }))
 
-      const matchAr = !cameraOnly || wearableUrl(producto.metadata)
+      const matchAr = !cameraOnly || wearableUrl(producto.metadata, producto.sku)
 
       const price = producto.valor_unitario || 0
       const matchPrice = price >= priceRange[0] && price <= priceRange[1]
@@ -659,7 +659,7 @@ export default function ProductosPage() {
                               Nuevo
                             </Badge>
                           )}
-                          {wearableUrl(producto.metadata) && (
+                          {wearableUrl(producto.metadata, producto.sku) && (
                             <Badge className="border-transparent bg-foreground text-background text-[10px] md:text-xs">
                               <Camera className="mr-1 h-3 w-3" /> Con cámara
                             </Badge>

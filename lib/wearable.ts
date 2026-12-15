@@ -1,3 +1,4 @@
+import { byKey } from "./assortment"
 // Camera fittings use the torso rig documented in README.md.
 export const poloGlb = "/probador/ropa/polo.glb"
 
@@ -12,7 +13,10 @@ export function isWearableUrl(value: unknown): value is string {
   }
 }
 
-export function wearableUrl(metadata?: Record<string, unknown> | null) {
+export function wearableUrl(metadata?: Record<string, unknown> | null, sku?: string | null) {
+  const config = byKey(sku)?.tryon
+  if (config === false) return null
+  if (config && typeof config === "object") return config.model
   if (!metadata) return null
   if ("wearable_glb" in metadata) return isWearableUrl(metadata.wearable_glb) ? metadata.wearable_glb : null
   return metadata.wearable_id === "polo" ? poloGlb : null

@@ -110,7 +110,8 @@
           0.2532
         ],
         "height": 1.4078
-      }
+      },
+      "tryon": false
     },
     {
       "id": "8afd7911-d0c6-58b8-8000-c19e0e6e8928",
@@ -130,7 +131,8 @@
       "thumbnails": [
         "/catalogo/sueter-canale/compact/frente.webp",
         "/catalogo/sueter-canale/compact/detalle.webp"
-      ]
+      ],
+      "tryon": false
     },
     {
       "id": "25b7aa91-8219-50b5-92b0-a52a0a10d0dc",
@@ -150,7 +152,8 @@
       "thumbnails": [
         "/catalogo/sueter-de-cuello-alto/compact/frente.webp",
         "/catalogo/sueter-de-cuello-alto/compact/detalle.webp"
-      ]
+      ],
+      "tryon": false
     },
     {
       "id": "a5a469dc-26c5-5718-8d65-6e69debb69e9",
@@ -170,7 +173,8 @@
       "thumbnails": [
         "/catalogo/sueter-clasico/compact/frente.webp",
         "/catalogo/sueter-clasico/compact/detalle.webp"
-      ]
+      ],
+      "tryon": false
     },
     {
       "id": "3d015d08-a623-5c51-a974-9f829be9b4e0",
@@ -210,6 +214,42 @@
           0.3086
         ],
         "height": 1.3004
+      },
+      "tryon": {
+        "model": "/probador/ropa/blazer.glb",
+        "anchors": {
+          "neck": [
+            0,
+            0.55,
+            0
+          ],
+          "leftShoulder": [
+            0.19,
+            0.48,
+            0
+          ],
+          "rightShoulder": [
+            -0.19,
+            0.48,
+            0
+          ],
+          "hem": [
+            0,
+            -0.17,
+            0
+          ]
+        },
+        "fit": {
+          "scale": 1.08,
+          "offsetY": 0,
+          "offsetZ": 0,
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "hasRig": true
       }
     },
     {
@@ -250,7 +290,8 @@
           0.4103
         ],
         "height": 1.3942
-      }
+      },
+      "tryon": false
     },
     {
       "id": "6a16119e-8c45-594d-aa5d-4c212908401a",
@@ -270,7 +311,8 @@
       "thumbnails": [
         "/catalogo/chaqueta-acolchada/compact/frente.webp",
         "/catalogo/chaqueta-acolchada/compact/detalle.webp"
-      ]
+      ],
+      "tryon": false
     },
     {
       "id": "10834125-3515-519a-96e2-4bfaa1b4500d",
@@ -290,7 +332,8 @@
       "thumbnails": [
         "/catalogo/chaqueta-de-campo/compact/frente.webp",
         "/catalogo/chaqueta-de-campo/compact/detalle.webp"
-      ]
+      ],
+      "tryon": false
     },
     {
       "id": "fe0cb50f-3a53-55a2-a23a-d25ba0aebb7b",
@@ -330,7 +373,8 @@
           0.2727
         ],
         "height": 1.3004
-      }
+      },
+      "tryon": false
     },
     {
       "id": "d9a81662-1c26-5d5d-aeea-df6aca62b6c3",
@@ -350,7 +394,8 @@
       "thumbnails": [
         "/catalogo/buzo-esencial/compact/frente.webp",
         "/catalogo/buzo-esencial/compact/detalle.webp"
-      ]
+      ],
+      "tryon": false
     },
     {
       "id": "f5046820-c866-5cf0-b5e6-e2d64fab0e5d",
@@ -370,7 +415,8 @@
       "thumbnails": [
         "/catalogo/buzo-con-cremallera/compact/frente.webp",
         "/catalogo/buzo-con-cremallera/compact/detalle.webp"
-      ]
+      ],
+      "tryon": false
     },
     {
       "id": "d2cc2108-7146-5cf3-85c3-8bfbe60673ba",
@@ -390,7 +436,8 @@
       "thumbnails": [
         "/catalogo/buzo-deportivo/compact/frente.webp",
         "/catalogo/buzo-deportivo/compact/detalle.webp"
-      ]
+      ],
+      "tryon": false
     },
     {
       "id": "8f9b13bf-37a4-4a6b-82d4-ef9f1c0941fc",

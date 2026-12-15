@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js"
 import * as T from "three"
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
@@ -43,7 +44,7 @@ export default function OrbitGarment({ src }) {
       camera.updateProjectionMatrix(); draw()
     })
     observer.observe(node)
-    new GLTFLoader().load(src, ({ scene: model }) => {
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(src, ({ scene: model }) => {
       if (disposed) { release(model); return }
       scene.add(model)
       const sphere = new T.Box3().setFromObject(model).getBoundingSphere(new T.Sphere())

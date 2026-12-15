@@ -39,7 +39,7 @@ export function GarmentGallery({ name, cover, gallery, model, sku }: { name: str
       </div>}
       {!photo && turn && <figure><div className="detail-turn"><Product360 {...turn}/></div><figcaption className="mt-2 text-sm text-muted-foreground">Vista 360° · Arrastra para girar.</figcaption></figure>}
       {!turn && !photo && !model && <p className="py-4 text-sm text-muted-foreground">Esta prenda aún no tiene fotografía de estudio.</p>}
-      {!turn && model && <Dialog><DialogTrigger asChild><Button variant="outline">Ver prenda en 360°</Button></DialogTrigger>
+      {model && (photo || !turn) && <Dialog><DialogTrigger asChild><Button variant="outline">Ver prenda en 360°</Button></DialogTrigger>
         <DialogContent><DialogTitle>{name} · Vista 360°</DialogTitle><OrbitGarment src={model}/></DialogContent></Dialog>}
       {available.length > 1 && <div aria-label="Vistas de la prenda" className="mt-3 flex flex-wrap gap-2">
         {available.map((url, index) => <button key={url} type="button" aria-label={`Ver imagen ${index + 1}`} aria-pressed={url === photo} onClick={() => setSelected(index)}

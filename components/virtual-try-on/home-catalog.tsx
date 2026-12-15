@@ -28,7 +28,7 @@ export function HomeCatalog() {
   const cards = useMemo(() => {
     const inventory = (products ?? initialProducts).map(p => ({
       id: p.id, name: p.nombre, href: publicPath(p.id), photos: catalogPhotos(p.sku, p.metadata, true),
-      price: p.valor_unitario, category: department(p.categorias?.nombre), camera: wearableUrl(p.metadata),
+      price: p.valor_unitario, category: department(p.categorias?.nombre), camera: wearableUrl(p.metadata, p.sku),
     }))
     return inventory.sort((a,b) => Number(Boolean(b.photos.length)) - Number(Boolean(a.photos.length)))
   }, [products])
