@@ -87,6 +87,7 @@ export class WearableRenderer {
           if(key==='/probador/ropa/polo.glb')fitShoulderSeams(node.geometry)
           node.frustumCulled=false;node.castShadow=true;node.receiveShadow=true
           node.material.side=T.DoubleSide
+          if(node.material.metalness<.5)this.linings.forEach(part=>part.material.color.copy(node.material.color))
           if(node.material.name.startsWith('Trim'))node.material.color.multiplyScalar(.62)
         }
       })
@@ -179,7 +180,8 @@ export class WearableRenderer {
     for(const [side,s,i] of [['L',1,0],['R',-1,1]]){
       const shoulderJoint=p[11+i], elbowJoint=p[13+i]
       const armRest=anchors ? vec(...(i?anchors.rightShoulder:anchors.leftShoulder)) : vec(s*.20,.48,0)
-      const elbowRest=anchors ? vec(s*.224,.174,0) : vec(s*.32,.26,0)
+      const hoodie=this.key==='/probador/ropa/piedra.glb'
+      const elbowRest=hoodie ? vec(s*.245,.174,-.035) : anchors ? vec(s*.224,.174,0) : vec(s*.32,.26,0)
       const restDirection=elbowRest.clone().sub(armRest)
       const armDirection=elbowJoint.clone().sub(shoulderJoint)
       const torsoQ=new T.Quaternion().setFromRotationMatrix(rotation)
@@ -199,7 +201,7 @@ export class WearableRenderer {
             vec(size.x,T.MathUtils.clamp(direction.length()/axis.length(),.45,1.65),size.z))
         }
         segment(side+'arm',shoulderJoint,elbowJoint,armRest,elbowRest)
-        segment(side+'forearm',elbowJoint,p[15+i],elbowRest,vec(s*.24,-.155,0))
+        segment(side+'forearm',elbowJoint,p[15+i],elbowRest,hoodie ? vec(s*.27,-.11,0) : vec(s*.24,-.155,0))
       }else apply(side+'arm',shoulderJoint,armRest,sleeveFrame,size)
       const lining=this.linings[i]
       lining.visible=Boolean(anchors)

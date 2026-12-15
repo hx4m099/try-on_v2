@@ -13,8 +13,8 @@ export function LiveFitting({ label = "Probarme con la cámara", src = poloGlb, 
   const [photo,setPhoto]=useState("")
   useEffect(()=>()=>{ if(photo) URL.revokeObjectURL(photo) },[photo])
   const calibrate=process.env.NODE_ENV==="development" && typeof window!=="undefined" && location.pathname==="/probador" && new URLSearchParams(location.search).get("calibrar")==="1"
-  const blazer=catalog.products.find(p=>p.slug==="blazer-cruzado")!
-  const [fit,setFit]=useState(typeof blazer.tryon==="object" ? blazer.tryon.fit : undefined)
+  const garment=catalog.products.find(p=>typeof p.tryon==="object" && p.tryon.model===src)
+  const [fit,setFit]=useState(typeof garment?.tryon==="object" ? garment.tryon.fit : undefined)
   const [ease,setEase]=useState("1")
   const [open,setOpen]=useState(false), [running,setRunning]=useState(false)
   const [message,setMessage]=useState("Preparando la cámara…")
@@ -39,6 +39,14 @@ export function LiveFitting({ label = "Probarme con la cámara", src = poloGlb, 
       }).catch(() => {})
     return () => controller.abort()
   }, [open, name, src])
+  useEffect(() => {
+    if (!open || message !== "Seguimiento activo") return
+    const next = [...choices, { src }].find(item => item.src !== current.src)
+    if (!next?.src.startsWith("/probador/ropa/")) return
+    const controller = new AbortController()
+    fetch(next.src, { signal: controller.signal }).then(response => response.arrayBuffer()).catch(() => {})
+    return () => controller.abort()
+  }, [open, message, choices, current.src, src])
   const sizes=width && Array.isArray(current.chart) ? current.chart.filter(row=>row && typeof row.size==="string" && width>=row.min_cm && width<=row.max_cm) : []
   const [device,setDevice]=useState("")
   const [activeDevice,setActiveDevice]=useState("")
@@ -100,7 +108,7 @@ export function LiveFitting({ label = "Probarme con la cámara", src = poloGlb, 
         {fit.rotation.map((v,i)=><label key={i}>Giro {"XYZ"[i]}<input type="range" min="-1" max="1" step=".01" value={v} onChange={e=>setFit({...fit,rotation:fit.rotation.map((a,j)=>j===i?Number(e.target.value):a)})}/></label>)}
         <Button onClick={()=>{
           const data=structuredClone(catalog)
-          const target=data.products.find(p=>p.slug===blazer.slug)!
+          const target=data.products.find(p=>p.slug===garment?.slug)!
           if(typeof target.tryon==="object")target.tryon.fit=fit
           const a=document.createElement("a")
           a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}))

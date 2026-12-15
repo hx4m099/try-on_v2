@@ -374,7 +374,42 @@
         ],
         "height": 1.3004
       },
-      "tryon": false
+      "tryon": {
+        "model": "/probador/ropa/piedra.glb",
+        "anchors": {
+          "neck": [
+            0,
+            0.56,
+            0
+          ],
+          "leftShoulder": [
+            0.206,
+            0.48,
+            0
+          ],
+          "rightShoulder": [
+            -0.206,
+            0.48,
+            0
+          ],
+          "hem": [
+            0,
+            -0.1,
+            0
+          ]
+        },
+        "fit": {
+          "scale": 1.09,
+          "offsetY": 0,
+          "offsetZ": 0,
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "hasRig": true
+      }
     },
     {
       "id": "d9a81662-1c26-5d5d-aeea-df6aca62b6c3",
