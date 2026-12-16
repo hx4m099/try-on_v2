@@ -49,9 +49,9 @@ export function LiveFitting({ label = "Probarme con la cámara", src = poloGlb, 
     fetch(next.src, { signal: controller.signal }).then(response => response.arrayBuffer()).catch(() => {})
     return () => controller.abort()
   }, [open, message, choices, current.src, src])
-  const selectedProduct=visibleProducts.find(p=>p.prototype===current.src||(typeof p.tryon==="object"&&p.tryon.model===current.src))
+  const selectedProduct=visibleProducts.find(p=>p.faceModel===current.src||(typeof p.tryon==="object"&&p.tryon.model===current.src))
   const [glasses,setGlasses]=useState(""),[hat,setHat]=useState("")
-  const accessory=selectedProduct?.prototype
+  const accessory=selectedProduct?.faceModel
   const specs=selectedProduct?.category==="Gafas"?current.src:glasses
   const cap=selectedProduct?.category==="Gorras"?current.src:hat
   const sizes=width && Array.isArray(current.chart) ? current.chart.filter(row=>row && typeof row.size==="string" && width>=row.min_cm && width<=row.max_cm) : []
@@ -73,7 +73,7 @@ export function LiveFitting({ label = "Probarme con la cámara", src = poloGlb, 
     return () => {node.removeEventListener("shoulder-width",measure);node.removeEventListener("pose-status",status);node.removeEventListener("camera-list",list)}
   }, [])
   const [head,setHead]=useState<typeof import("./head-renderer")>()
-  useEffect(()=>{if(open&&visibleProducts.some(p=>p.prototype))import("./head-renderer").then(setHead)},[open])
+  useEffect(()=>{if(open&&visibleProducts.some(p=>p.faceModel))import("./head-renderer").then(setHead)},[open])
   const [engine,setEngine]=useState<typeof import("./wearable-renderer")>()
   useEffect(()=>{
     if(open)import("./wearable-renderer").then(setEngine).catch(()=>setMessage("No se pudo iniciar el probador."))
@@ -89,7 +89,7 @@ export function LiveFitting({ label = "Probarme con la cámara", src = poloGlb, 
           {choices.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
       </label>}
-      {head&&!photo&&<div className="grid grid-cols-2 gap-2">{["Gafas","Gorras"].filter(c=>selectedProduct?.category!==c).map(c=><label key={c}>{c}<select aria-label={c} className="w-full bg-background border rounded p-1" value={c==="Gafas"?glasses:hat} onChange={e=>(c==="Gafas"?setGlasses:setHat)(e.target.value)}><option value="">Sin accesorio</option>{visibleProducts.filter(p=>p.category===c&&p.prototype).map(p=><option key={p.id} value={p.prototype}>{p.name}</option>)}</select></label>)}</div>}
+      {head&&!photo&&<div className="grid grid-cols-2 gap-2">{["Gafas","Gorras"].filter(c=>selectedProduct?.category!==c).map(c=><label key={c}>{c}<select aria-label={c} className="w-full bg-background border rounded p-1" value={c==="Gafas"?glasses:hat} onChange={e=>(c==="Gafas"?setGlasses:setHat)(e.target.value)}><option value="">Sin accesorio</option>{visibleProducts.filter(p=>p.category===c&&p.faceModel).map(p=><option key={p.id} value={p.faceModel}>{p.name}</option>)}</select></label>)}</div>}
       {devices.length>1 && <label className="grid gap-1">Cámara<select className="rounded-md border bg-background p-2" value={device || activeDevice} onChange={event=>{setMessage("Cambiando de cámara…");setDevice(event.target.value)}}>
         {devices.map((d,index)=><option key={d.id} value={d.id}>{d.label || `Cámara ${index+1}`}</option>)}
       </select></label>}

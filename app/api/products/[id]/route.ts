@@ -31,7 +31,6 @@ export async function GET(_request: NextRequest, { params }: { params: ProductPa
   const { id } = await params
   const entry = byKey(id)
   if ((!entry && !/^[a-f0-9-]{36}$/i.test(id)) || hiddenProductIds.has(id)) return NextResponse.json({ message: "Producto no disponible" }, {status:404})
-  if(entry?.draft)return NextResponse.json({data:productRow(entry)})
   const supabase = getSupabaseAdminClient()
   const { data, error } = await supabase
     .from("prendas")
@@ -43,6 +42,7 @@ export async function GET(_request: NextRequest, { params }: { params: ProductPa
     return entry ? NextResponse.json({ data: productRow(entry) }) : NextResponse.json({message:"Inventario no disponible"},{status:503})
   }
 
+  if (!data && entry?.faceModel) return NextResponse.json({data:productRow(entry)})
   if (!data || !visibleCategories.some(category => category.name === mapProduct(data).categorias?.nombre)) {
     return NextResponse.json({ message: "Producto no encontrado" }, { status: 404 })
   }

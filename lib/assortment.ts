@@ -1,8 +1,7 @@
 import data from "./products.json"
 
-export const previewAccessories = process.env.NODE_ENV==="development" || process.env.NEXT_PUBLIC_ACCESSORY_PREVIEW==="1"
-export const visibleCategories = data.categories.filter(category => category.visible && (previewAccessories || data.products.some(p=>p.visible && p.category===category.name)))
-export const visibleProducts = data.products.filter(product => (product.visible || (previewAccessories && !!product.prototype)) && visibleCategories.some(c => c.name === product.category))
+export const visibleCategories = data.categories.filter(category => category.visible && data.products.some(p=>p.visible && p.category===category.name))
+export const visibleProducts = data.products.filter(product => product.visible && visibleCategories.some(c => c.name === product.category))
 export const hiddenProductIds = new Set(data.products.filter(p => !visibleProducts.includes(p)).map(p => p.id))
 
 export function byKey(key?: string | null) {

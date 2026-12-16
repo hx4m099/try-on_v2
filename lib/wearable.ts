@@ -14,7 +14,7 @@ export function isWearableUrl(value: unknown): value is string {
 }
 
 export function wearableUrl(metadata?: Record<string, unknown> | null, sku?: string | null) {
-  if (byKey(sku)?.prototype) return byKey(sku)!.prototype!
+  if (byKey(sku)?.faceModel) return byKey(sku)!.faceModel!
   const config = byKey(sku)?.tryon
   if (config === false) return isWearableUrl(metadata?.wearable_glb) ? metadata.wearable_glb : null
   if (config && typeof config === "object") return config.model

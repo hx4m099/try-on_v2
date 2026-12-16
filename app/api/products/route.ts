@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
   const products = (data ?? []).map(mapProduct).filter(row => !hiddenProductIds.has(row.id))
 
   for(const row of initialProducts){
-    if(byKey(row.sku)?.draft && !products.some(p=>p.id===row.id) &&
+    if(byKey(row.sku)?.faceModel && !products.some(p=>p.id===row.id || p.sku===row.sku) &&
        (!categoryId||row.categoria_id===categoryId)&&(!search||row.nombre.toLowerCase().includes(search.toLowerCase())))products.push(row)
   }
   // Personalization Logic: Boost products based on user favorites

@@ -1,5 +1,35 @@
 import * as T from "three"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
+
+// Soften the lenses against the live image and add more tint at the brow.
+function finishMaterial(node) {
+  if (!node.isMesh) return
+  const material = node.material
+  if (material.name === "Smoke") {
+    material.side = T.DoubleSide
+    material.transparent = true
+    material.depthWrite = false
+    material.forceSinglePass = true
+    material.metalness = .13
+    material.roughness = .17
+    material.envMapIntensity = .44
+    const positions = node.geometry.attributes.position
+    const tint = new Float32Array(positions.count * 4)
+    for(let i=0;i<positions.count;i++){
+      const opacity = T.MathUtils.clamp(.70+positions.getY(i)*6,.51,.87)
+      tint.set([1,1,1,opacity],4*i)
+    }
+    node.geometry.setAttribute("color",new T.BufferAttribute(tint,4))
+    material.vertexColors=true
+  } else if (material.name.startsWith("Twill")) {
+    material.roughness=.93
+    material.envMapIntensity=.24
+  } else if (material.name==="Copper") {
+    material.envMapIntensity=1.35
+  }
+}
+
 const loader = new GLTFLoader()
 function dispose(root) {
   root?.traverse((o) => {
@@ -18,6 +48,12 @@ export class HeadRenderer {
       antialias: true,
     })
     this.scene = new T.Scene()
+    const room = new RoomEnvironment()
+    const pmrem = new T.PMREMGenerator(this.renderer)
+    this.studio = pmrem.fromScene(room, .03, .1, 100, {size:64})
+    this.scene.environment=this.studio.texture
+    pmrem.dispose()
+    room.dispose()
     this.camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 4000)
     this.camera.position.z = 2000
     this.head = new T.Group()
@@ -51,6 +87,7 @@ export class HeadRenderer {
           dispose(scene)
           return
         }
+        scene.traverse(finishMaterial)
         part.object = scene
         if (slot === "hat") {
           scene.position.set(0, 0.057, -0.091)
@@ -111,6 +148,7 @@ export class HeadRenderer {
   dispose() {
     this.dead = true
     dispose(this.head)
+    this.studio.dispose()
     this.renderer.dispose()
     this.renderer.forceContextLoss()
   }

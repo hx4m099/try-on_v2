@@ -1027,15 +1027,13 @@
       "category": "Gafas",
       "sku": "TRY-AVIADOR",
       "slug": "aviador",
-      "visible": false,
-      "draft": true,
+      "visible": true,
       "price": 119900,
       "images": [
         "/catalogo/aviador/0.webp",
         "/catalogo/aviador/1.webp"
       ],
-      "tryon": false,
-      "prototype": "/catalogo/aviador/modelo.glb",
+      "tryon": true,
       "description": "Una doble barra enmarca las lentes. La montura metálica aligera el perfil.",
       "material": "Metal y lentes ahumadas",
       "fit": "Puente fijo",
@@ -1049,7 +1047,8 @@
           "color": "Cobre",
           "stock": null
         }
-      ]
+      ],
+      "faceModel": "/catalogo/aviador/modelo.glb"
     },
     {
       "name": "Gafas wayfarer",
@@ -1057,15 +1056,13 @@
       "category": "Gafas",
       "sku": "TRY-WAYFARER",
       "slug": "wayfarer",
-      "visible": false,
-      "draft": true,
+      "visible": true,
       "price": 119900,
       "images": [
         "/catalogo/wayfarer/0.webp",
         "/catalogo/wayfarer/1.webp"
       ],
-      "tryon": false,
-      "prototype": "/catalogo/wayfarer/modelo.glb",
+      "tryon": true,
       "description": "Un frente ancho y esquinas suaves. Las patillas mantienen el color de la montura.",
       "material": "Acetato y lentes ahumadas",
       "fit": "Puente fijo",
@@ -1079,7 +1076,8 @@
           "color": "Grafito",
           "stock": null
         }
-      ]
+      ],
+      "faceModel": "/catalogo/wayfarer/modelo.glb"
     },
     {
       "name": "Gafas redondas",
@@ -1087,15 +1085,13 @@
       "category": "Gafas",
       "sku": "TRY-REDONDAS",
       "slug": "redondas",
-      "visible": false,
-      "draft": true,
+      "visible": true,
       "price": 119900,
       "images": [
         "/catalogo/redondas/0.webp",
         "/catalogo/redondas/1.webp"
       ],
-      "tryon": false,
-      "prototype": "/catalogo/redondas/modelo.glb",
+      "tryon": true,
       "description": "Aros finos de inspiración clásica. El acabado cobre contrasta con las lentes oscuras.",
       "material": "Metal y lentes ahumadas",
       "fit": "Puente fijo",
@@ -1109,7 +1105,8 @@
           "color": "Cobre",
           "stock": null
         }
-      ]
+      ],
+      "faceModel": "/catalogo/redondas/modelo.glb"
     },
     {
       "name": "Gafas cuadradas",
@@ -1117,15 +1114,13 @@
       "category": "Gafas",
       "sku": "TRY-CUADRADAS",
       "slug": "cuadradas",
-      "visible": false,
-      "draft": true,
+      "visible": true,
       "price": 119900,
       "images": [
         "/catalogo/cuadradas/0.webp",
         "/catalogo/cuadradas/1.webp"
       ],
-      "tryon": false,
-      "prototype": "/catalogo/cuadradas/modelo.glb",
+      "tryon": true,
       "description": "Lentes amplias de contorno definido. El marco oscuro destaca las líneas rectas.",
       "material": "Acetato y lentes ahumadas",
       "fit": "Puente fijo",
@@ -1139,7 +1134,8 @@
           "color": "Grafito",
           "stock": null
         }
-      ]
+      ],
+      "faceModel": "/catalogo/cuadradas/modelo.glb"
     },
     {
       "name": "Gafas ojo de gato",
@@ -1147,15 +1143,13 @@
       "category": "Gafas",
       "sku": "TRY-OJO-DE-GATO",
       "slug": "ojo-de-gato",
-      "visible": false,
-      "draft": true,
+      "visible": true,
       "price": 119900,
       "images": [
         "/catalogo/ojo-de-gato/0.webp",
         "/catalogo/ojo-de-gato/1.webp"
       ],
-      "tryon": false,
-      "prototype": "/catalogo/ojo-de-gato/modelo.glb",
+      "tryon": true,
       "description": "Los extremos se elevan hacia las sienes. La curva inferior suaviza el conjunto.",
       "material": "Acetato y lentes ahumadas",
       "fit": "Puente fijo",
@@ -1169,7 +1163,8 @@
           "color": "Grafito",
           "stock": null
         }
-      ]
+      ],
+      "faceModel": "/catalogo/ojo-de-gato/modelo.glb"
     },
     {
       "name": "Gafas deportivas",
@@ -1177,15 +1172,13 @@
       "category": "Gafas",
       "sku": "TRY-DEPORTIVAS",
       "slug": "deportivas",
-      "visible": false,
-      "draft": true,
+      "visible": true,
       "price": 119900,
       "images": [
         "/catalogo/deportivas/0.webp",
         "/catalogo/deportivas/1.webp"
       ],
-      "tryon": false,
-      "prototype": "/catalogo/deportivas/modelo.glb",
+      "tryon": true,
       "description": "Un perfil bajo y alargado. El puente doble une las lentes.",
       "material": "Acetato y lentes ahumadas",
       "fit": "Puente fijo",
@@ -1199,7 +1192,8 @@
           "color": "Grafito",
           "stock": null
         }
-      ]
+      ],
+      "faceModel": "/catalogo/deportivas/modelo.glb"
     },
     {
       "name": "Gorra de béisbol",
@@ -1207,29 +1201,28 @@
       "category": "Gorras",
       "sku": "TRY-BEISBOL",
       "slug": "beisbol",
-      "visible": false,
-      "draft": true,
+      "visible": true,
       "price": 89900,
       "images": [
         "/catalogo/beisbol/0.webp",
         "/catalogo/beisbol/1.webp"
       ],
-      "tryon": false,
-      "prototype": "/catalogo/beisbol/modelo.glb",
+      "tryon": true,
       "description": "Una visera curva proyecta sombra. Los paneles se unen en la corona.",
       "material": "Lona de algodón",
       "fit": "Regular",
       "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
-      "swatch": "#363843",
-      "tone": "Grafito",
+      "swatch": "#293044",
+      "tone": "Azul noche",
       "variants": [
         {
-          "sku": "TRY-BEISBOL-363843-U",
+          "sku": "TRY-BEISBOL-293044-U",
           "size": "Única",
-          "color": "Grafito",
+          "color": "Azul noche",
           "stock": null
         }
-      ]
+      ],
+      "faceModel": "/catalogo/beisbol/modelo.glb"
     },
     {
       "name": "Gorra snapback",
@@ -1237,29 +1230,28 @@
       "category": "Gorras",
       "sku": "TRY-SNAPBACK",
       "slug": "snapback",
-      "visible": false,
-      "draft": true,
+      "visible": true,
       "price": 89900,
       "images": [
         "/catalogo/snapback/0.webp",
         "/catalogo/snapback/1.webp"
       ],
-      "tryon": false,
-      "prototype": "/catalogo/snapback/modelo.glb",
+      "tryon": true,
       "description": "La visera plana define el perfil. La copa mantiene su estructura.",
       "material": "Lona de algodón",
       "fit": "Regular",
       "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
-      "swatch": "#363843",
-      "tone": "Grafito",
+      "swatch": "#51473e",
+      "tone": "Café",
       "variants": [
         {
-          "sku": "TRY-SNAPBACK-363843-U",
+          "sku": "TRY-SNAPBACK-51473E-U",
           "size": "Única",
-          "color": "Grafito",
+          "color": "Café",
           "stock": null
         }
-      ]
+      ],
+      "faceModel": "/catalogo/snapback/modelo.glb"
     },
     {
       "name": "Sombrero bucket",
@@ -1267,29 +1259,28 @@
       "category": "Gorras",
       "sku": "TRY-BUCKET",
       "slug": "bucket",
-      "visible": false,
-      "draft": true,
+      "visible": true,
       "price": 89900,
       "images": [
         "/catalogo/bucket/0.webp",
         "/catalogo/bucket/1.webp"
       ],
-      "tryon": false,
-      "prototype": "/catalogo/bucket/modelo.glb",
+      "tryon": true,
       "description": "El ala rodea toda la copa. Su caída corta deja despejada la vista.",
       "material": "Lona de algodón",
       "fit": "Regular",
       "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
-      "swatch": "#363843",
-      "tone": "Grafito",
+      "swatch": "#a79579",
+      "tone": "Arena",
       "variants": [
         {
-          "sku": "TRY-BUCKET-363843-U",
+          "sku": "TRY-BUCKET-A79579-U",
           "size": "Única",
-          "color": "Grafito",
+          "color": "Arena",
           "stock": null
         }
-      ]
+      ],
+      "faceModel": "/catalogo/bucket/modelo.glb"
     },
     {
       "name": "Gorra trucker",
@@ -1297,29 +1288,28 @@
       "category": "Gorras",
       "sku": "TRY-TRUCKER",
       "slug": "trucker",
-      "visible": false,
-      "draft": true,
+      "visible": true,
       "price": 89900,
       "images": [
         "/catalogo/trucker/0.webp",
         "/catalogo/trucker/1.webp"
       ],
-      "tryon": false,
-      "prototype": "/catalogo/trucker/modelo.glb",
+      "tryon": true,
       "description": "Una copa alta y visera curva. Las costuras dibujan los paneles.",
       "material": "Lona de algodón",
       "fit": "Regular",
       "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
-      "swatch": "#363843",
-      "tone": "Grafito",
+      "swatch": "#414831",
+      "tone": "Oliva",
       "variants": [
         {
-          "sku": "TRY-TRUCKER-363843-U",
+          "sku": "TRY-TRUCKER-414831-U",
           "size": "Única",
-          "color": "Grafito",
+          "color": "Oliva",
           "stock": null
         }
-      ]
+      ],
+      "faceModel": "/catalogo/trucker/modelo.glb"
     },
     {
       "name": "Boina",
@@ -1327,29 +1317,28 @@
       "category": "Gorras",
       "sku": "TRY-BOINA",
       "slug": "boina",
-      "visible": false,
-      "draft": true,
+      "visible": true,
       "price": 89900,
       "images": [
         "/catalogo/boina/0.webp",
         "/catalogo/boina/1.webp"
       ],
-      "tryon": false,
-      "prototype": "/catalogo/boina/modelo.glb",
+      "tryon": true,
       "description": "Una silueta baja con volumen lateral. La banda define la base.",
       "material": "Lana",
       "fit": "Regular",
       "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
-      "swatch": "#363843",
-      "tone": "Grafito",
+      "swatch": "#571d26",
+      "tone": "Burdeos",
       "variants": [
         {
-          "sku": "TRY-BOINA-363843-U",
+          "sku": "TRY-BOINA-571D26-U",
           "size": "Única",
-          "color": "Grafito",
+          "color": "Burdeos",
           "stock": null
         }
-      ]
+      ],
+      "faceModel": "/catalogo/boina/modelo.glb"
     },
     {
       "name": "Gorro de lana",
@@ -1357,29 +1346,28 @@
       "category": "Gorras",
       "sku": "TRY-LANA",
       "slug": "lana",
-      "visible": false,
-      "draft": true,
+      "visible": true,
       "price": 89900,
       "images": [
         "/catalogo/lana/0.webp",
         "/catalogo/lana/1.webp"
       ],
-      "tryon": false,
-      "prototype": "/catalogo/lana/modelo.glb",
+      "tryon": true,
       "description": "El borde doblado aporta abrigo. La copa redondeada sigue la cabeza.",
       "material": "Lana",
       "fit": "Regular",
       "care": "Consultar la etiqueta antes de lavar. Secar en horizontal y evitar calor directo.",
-      "swatch": "#363843",
-      "tone": "Grafito",
+      "swatch": "#817c76",
+      "tone": "Piedra",
       "variants": [
         {
-          "sku": "TRY-LANA-363843-U",
+          "sku": "TRY-LANA-817C76-U",
           "size": "Única",
-          "color": "Grafito",
+          "color": "Piedra",
           "stock": null
         }
-      ]
+      ],
+      "faceModel": "/catalogo/lana/modelo.glb"
     },
     {
       "name": "Suéter con cuello polo",
