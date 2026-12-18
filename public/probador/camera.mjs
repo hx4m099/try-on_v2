@@ -158,6 +158,7 @@ class LiveGarment extends HTMLElement {
             captured.style.visibility='hidden'
             canvas.style.opacity='0'
             view.filtered=null
+            view.cloth?.reset()
             this.report('Encuadra hombros y cintura')
           }
         }

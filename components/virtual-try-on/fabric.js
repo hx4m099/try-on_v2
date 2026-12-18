@@ -17,6 +17,7 @@ export function finishFabric(material) {
     if (material.userData.weave !== map) return
     map.wrapS = map.wrapT = T.RepeatWrapping
     material.onBeforeCompile = shader => {
+      material.userData.patchCloth?.(shader)
       shader.uniforms.fabric = {value: map}
       shader.uniforms.repeats = {value: repeats}
       const varyings = "varying vec3 clothPos; varying vec3 clothWeight;\n"

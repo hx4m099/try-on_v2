@@ -1,3 +1,4 @@
+import { Cloth } from "./cloth"
 import { finishFabric } from "./fabric"
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js"
 import * as T from "three"
@@ -100,11 +101,14 @@ export class WearableRenderer {
           if(node.material.name.startsWith('Trim'))node.material.color.multiplyScalar(.62)
         }
       })
+      if(key==="/probador/ropa/piedra.glb" || key==="/probador/ropa/blazer.glb"){
+        this.cloth=new Cloth(scene,key.endsWith("piedra.glb"))
+      }
     },undefined,()=>{if(this.key===key)this.error="No se pudo cargar la prenda. Comprueba el archivo y su acceso."})
   }
   disposeMesh(root){root.traverse(n=>{if(n.isMesh){n.material.map?.dispose();n.geometry.dispose();n.material.dispose();n.skeleton?.dispose()}})}
-  clearGarment(){if(this.root){this.scene.remove(this.root);this.disposeMesh(this.root);this.root=null}}
-  clear(){this.renderer.clear();this.filtered=null;this.distance=null;this.frontWidth=null}
+  clearGarment(){this.cloth?.dispose();this.cloth=null;if(this.root){this.scene.remove(this.root);this.disposeMesh(this.root);this.root=null}}
+  clear(){this.cloth?.reset();this.renderer.clear();this.filtered=null;this.distance=null;this.frontWidth=null}
   draw(points,world,src,width,height,fit){
     this.select(src)
     if(!this.root){this.clear();return this.error || 'Cargando prenda…'}
@@ -322,6 +326,7 @@ export class WearableRenderer {
       sternum.scale.set(shoulderWidth*.40,up.length()*.20,shoulderWidth*.245)
     }
     this.sun.position.copy(shoulder).add(vec(this.lightX ?? -1,2,1.5));this.sun.target.position.copy(shoulder)
+    this.cloth?.update(this.bones,performance.now(),this.lowQuality)
     this.renderer.render(this.scene,this.camera)
     return 'Seguimiento activo'
   }
