@@ -538,3 +538,28 @@ body.font-sans {
     animation-delay: 0.13s;
   }
 }
+
+/* Keep all camera controls beside the preview on wide screens. */
+@media (min-width: 960px) {
+  .fitting-room[role="dialog"]:has(.viewfinder) {
+    max-width: min(1120px, 94vw);
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 28vw, 360px);
+    column-gap: 2rem;
+    align-content: center;
+  }
+  .fitting-room:has(.viewfinder) > :not(.viewfinder) {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .fitting-room .viewfinder {
+    grid-column: 1;
+    grid-row: 1 / span 10;
+    align-self: start;
+    position: sticky;
+    top: 0;
+    background: transparent;
+  }
+  .viewfinder live-garment {
+    border-radius: 2px;
+  }
+}

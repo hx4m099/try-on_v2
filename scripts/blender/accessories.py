@@ -1,4 +1,4 @@
-"""Original TryOn accessory prototypes. Coordinates in metres, forward -Y."""
+"""TryOn accessory models. Coordinates in metres, forward -Y."""
 import bpy as b, math as m, os
 from math import pi,sin,cos
 b.ops.wm.read_factory_settings(use_empty=True)
@@ -26,8 +26,8 @@ def mat(name,rgb,metal=0):
  a=b.data.materials.new(name);a.diffuse_color=(*rgb,1);a.metallic=metal;a.roughness=.27;return a
 black=mat('Graphite',(.019,.018,.019),.25)
 gold=mat('Copper',(.53,.25,.095),.85)
-glass=mat('Smoke',(.021,.031,.038),.32)
-glass.roughness=.105
+glass=mat('Smoke',(.013,.024,.032),.18)
+glass.roughness=.068
 def mesh(v,f,material,thick=0):
  me=b.data.meshes.new('Form');me.from_pydata(v,[],f);me.update()
  o=b.data.objects.new('Piece',me);scene.collection.objects.link(o)
@@ -57,7 +57,7 @@ def specs(idx):
    a=u*2*pi;x=power(cos(a))*t;z=power(sin(a))*t
    h=[.023,.020,.024,.022,.019,.016][idx]
    if idx==0:
-    z=z*(1-.13*x)+.115*x-.085*z*z
+    z=z*(1+.10*x)-.085*x-.17*z*z
    if idx==1:x*=1+.13*z
    if idx==4:z+=.39*x+.21*x*x;x*=1+.22*z
    if idx==5:z+=.12*x
@@ -95,12 +95,17 @@ def hat(idx):
   r=max(0,cos(theta))**[.65,.49,.18,.48,.86,.73][idx]
   if idx==2:r*=1-.11*t
   if idx==4:r*=1+.42*sin(theta*2)
+  if idx in (0,1,3):
+   # Gather the six panels above the sweatband, leaving the bill seam fixed.
+   fade=sin(theta*2)*m.exp(-theta*2.7)
+   r+=fade*(.074*sin(12*angle+theta*4)+.038*cos(19*angle-theta*7))
+   r-=.025*(.5+.5*cos(angle*6))**6*sin(theta*2)
   if idx!=4:
    r*=1-.011*cos(angle*6)*sin(theta*2)
    r-=.013*(.5+.5*cos(angle*6))**18*sin(theta*2)
    r+=.011*sin(angle*15+sin(angle*5)+theta*4)*sin(theta*2)*m.exp(-theta*3)
   return (.086*r*cos(angle)+(.022*t if idx==4 else 0),.097*r*sin(angle),[.108,.112,.087,.117,.076,.127][idx]*sin(theta))
- grid(crown,96,30,textile)
+ grid(crown,144,34,textile)
  if idx in (0,1,3):
   ball(crown(0,1),(.006,.006,.0035),textile)
   for i in range(6):
@@ -127,7 +132,7 @@ def hat(idx):
    # Blend the curved attachment seam into a rounded bill.
    x=.086*sin(a)
    y=-.097*cos(a)
-   return (x*(1+.055*sin(t*pi)-.035*t),y-t*(.061+.009*cos(a*2)+.019*(1-cos(a))-.039*(2*u-1)**10),-.001-t*(.007 if idx==1 else .012+.028*sin(a)**2))
+   return (x*(1+.055*sin(t*pi)-.035*t),y-t*(.061+.009*cos(a*2)+.019*(1-cos(a))-.039*(2*u-1)**10),-.001-t*(.007 if idx==1 else .009+.036*sin(a)**2))
   grid(visor,96,12,textile)
   wire([visor(i/96,1) for i in range(97)],.0018,trim)
   for j in range(6):
@@ -156,6 +161,13 @@ def weave(fabric):
  noise=nodes.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=170
  bump=nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.58;bump.inputs['Distance'].default_value=.00034
  link(noise.outputs['Fac'],bump.inputs['Height']);link(bump.outputs['Normal'],shader.inputs['Normal'])
+# Same CC0 studio used for the reflections in the live fitting.
+scene.world.use_nodes=True
+world=scene.world.node_tree
+env=world.nodes.new('ShaderNodeTexEnvironment')
+env.image=b.data.images.load(os.path.abspath('public/probador/materiales/estudio.webp'))
+world.nodes.get('Background').inputs['Strength'].default_value=.66
+world.links.new(env.outputs['Color'],world.nodes.get('Background').inputs['Color'])
 for idx,slug in enumerate(['aviador','wayfarer','redondas','cuadradas','ojo-de-gato','deportivas','beisbol','snapback','bucket','trucker','boina','lana']):
  if os.getenv('ONLY') and slug not in os.getenv('ONLY').split(','):continue
  for o in list(scene.objects):
@@ -169,6 +181,7 @@ for idx,slug in enumerate(['aviador','wayfarer','redondas','cuadradas','ojo-de-g
  b.context.view_layer.objects.active=next(o for o in scene.objects if o.type=='MESH')
  b.ops.object.join()
  b.ops.export_scene.gltf(filepath=folder+'/modelo.glb',use_selection=True,export_texcoords=False)
+ if os.getenv('GLB_ONLY'):continue
  if idx>=6:weave(fabrics[idx-6])
  cam.data.ortho_scale=.205 if idx<6 else .354 if idx==8 else .306
  for i,x in enumerate([.19,.85] if idx<6 else [.56,-.92]):

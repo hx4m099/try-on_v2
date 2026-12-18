@@ -1,4 +1,5 @@
 "use client"
+import Image from "next/image"
 import { useEffect, useState } from "react"
 import {demoStock,demoShipping} from "@/lib/demo-shop"
 import { byKey } from "@/lib/assortment"
@@ -27,6 +28,12 @@ export function Options({
   compact?: boolean
 }) {
   const item = byKey(sku)
+  const textile = item?.material && ({
+    "Paño de lana": "poly_wool_herringbone",
+    "Felpa de algodón": "knitted_fleece",
+    "Lona de algodón": "denim_fabric",
+    "Lana": item.slug === "lana" ? "knitted_fleece" : "poly_wool_herringbone",
+  } as Record<string, string>)[item.material]
   const cart = useCart(),
     [qty, count] = useState(1)
   const [rows, setRows] = useState<Variant[]>([])
@@ -220,6 +227,14 @@ export function Options({
                 <details className="py-3" key={label}>
                   <summary>{label}</summary>
                   <p className="pt-2">{value}</p>
+                  {label === "Material orientativo" && textile && item?.tryon && (
+                    <figure className="mt-3">
+                      <Image src={`/probador/materiales/${textile}-detalle.webp`} alt="" width={768} height={320} />
+                      <figcaption className="mt-2 text-sm text-muted-foreground">
+                        Referencia de textura del probador · Poly Haven. El tejido y el color de la pieza pueden variar.
+                      </figcaption>
+                    </figure>
+                  )}
                 </details>
               ),
           )}

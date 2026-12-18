@@ -39,7 +39,8 @@ class LiveGarment extends HTMLElement {
     if(this.dataset.photo)return this.startPhoto()
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('camera')
     this.report('Esperando permiso para la cámara…')
-    const stream=await navigator.mediaDevices.getUserMedia({video:{...(this.dataset.device ? {deviceId:{exact:this.dataset.device}} : {facingMode:'user'}),width:{ideal:640},height:{ideal:480}},audio:false})
+    const hd=matchMedia('(min-width: 960px)').matches && navigator.hardwareConcurrency>=6
+    const stream=await navigator.mediaDevices.getUserMedia({video:{...(this.dataset.device ? {deviceId:{exact:this.dataset.device}} : {facingMode:'user'}),width:{ideal:hd?960:640},height:{ideal:hd?720:480}},audio:false})
     if(this.cancelled){stream.getTracks().forEach(t=>t.stop());return}
     this.stream=stream
     const track=stream.getVideoTracks()[0]
@@ -93,6 +94,18 @@ class LiveGarment extends HTMLElement {
             const rgba=pixels.getImageData(0,0,16,12).data
             const mean=rgba.reduce((sum,value,i)=>sum+(i%4===3?0:value),0)/(16*12*3*255)
             view.sun.intensity=1.1+mean*1.8
+            // Use the existing tiny, local exposure sample for both renderers.
+            let contrast=0
+            for(let i=0;i<rgba.length;i+=4){
+              contrast+=((i/4)%16<8?-1:1)*(rgba[i]+rgba[i+1]+rgba[i+2])
+            }
+            const direction=Math.max(-1,Math.min(1,contrast/(96*3*100)))
+            view.lightX=direction*1.6-.55
+            if(this.headView){
+              const lamp=this.headView.keyLight
+              lamp.position.set(direction*2.6-.9,2,2.4)
+              lamp.intensity=1.15+mean*2.3
+            }
             const dark=!rgba.some((value,index)=>index%4!==3 && value>12)
             darkFrames=dark ? darkFrames+1 : 0
           }

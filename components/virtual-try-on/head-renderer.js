@@ -1,3 +1,4 @@
+import { finishFabric } from "./fabric"
 import * as T from "three"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
@@ -12,21 +13,22 @@ function finishMaterial(node) {
     material.depthWrite = false
     material.forceSinglePass = true
     material.metalness = .13
-    material.roughness = .17
-    material.envMapIntensity = .44
+    material.roughness = .09
+    material.envMapIntensity = .78
     const positions = node.geometry.attributes.position
     const tint = new Float32Array(positions.count * 4)
     for(let i=0;i<positions.count;i++){
-      const opacity = T.MathUtils.clamp(.70+positions.getY(i)*6,.51,.87)
+      const opacity = T.MathUtils.clamp(.79+positions.getY(i)*7,.57,.95)
       tint.set([1,1,1,opacity],4*i)
     }
     node.geometry.setAttribute("color",new T.BufferAttribute(tint,4))
     material.vertexColors=true
   } else if (material.name.startsWith("Twill")) {
-    material.roughness=.93
+    finishFabric(material)
+    material.roughness=.91
     material.envMapIntensity=.24
   } else if (material.name==="Copper") {
-    material.envMapIntensity=1.35
+    material.envMapIntensity=1.65
   }
 }
 
@@ -52,6 +54,13 @@ export class HeadRenderer {
     const pmrem = new T.PMREMGenerator(this.renderer)
     this.studio = pmrem.fromScene(room, .03, .1, 100, {size:64})
     this.scene.environment=this.studio.texture
+    // Keep the generated room as fallback if the photographic environment fails.
+    new T.TextureLoader().load("/probador/materiales/estudio.webp", texture => {
+      if (this.dead) { texture.dispose(); return }
+      texture.mapping = T.EquirectangularReflectionMapping
+      texture.colorSpace = T.SRGBColorSpace
+      this.panorama = this.scene.environment = texture
+    })
     pmrem.dispose()
     room.dispose()
     this.camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 4000)
@@ -68,7 +77,11 @@ export class HeadRenderer {
     this.scene.add(this.head, new T.HemisphereLight(0xffffff, 0xcfc9bf, 2))
     const light = new T.DirectionalLight(0xffffff, 3)
     light.position.set(1, 2, 3)
+    this.keyLight = light
     this.scene.add(light)
+    const rim = new T.DirectionalLight(0xfff4dc, 1.15)
+    rim.position.set(-2,1,-2)
+    this.scene.add(rim)
     this.parts = {}
   }
   load(slot, url) {
@@ -90,8 +103,8 @@ export class HeadRenderer {
         scene.traverse(finishMaterial)
         part.object = scene
         if (slot === "hat") {
-          scene.position.set(0, 0.057, -0.091)
-          scene.scale.y = 0.83
+          scene.position.set(0, 0.059, -0.091)
+          scene.scale.y = 0.89
         }
         this.head.add(scene)
       },
@@ -148,6 +161,7 @@ export class HeadRenderer {
   dispose() {
     this.dead = true
     dispose(this.head)
+    this.panorama?.dispose()
     this.studio.dispose()
     this.renderer.dispose()
     this.renderer.forceContextLoss()

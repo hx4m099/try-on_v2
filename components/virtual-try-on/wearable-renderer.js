@@ -1,3 +1,4 @@
+import { finishFabric } from "./fabric"
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js"
 import * as T from "three"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
@@ -87,6 +88,7 @@ export class WearableRenderer {
           if(key==='/probador/ropa/polo.glb')fitShoulderSeams(node.geometry)
           node.frustumCulled=false;node.castShadow=true;node.receiveShadow=true
           node.material.side=T.DoubleSide
+          finishFabric(node.material)
           if(node.material.metalness<.5)this.linings.forEach(part=>part.material.color.copy(node.material.color))
           if(node.material.name.startsWith('Trim'))node.material.color.multiplyScalar(.62)
         }
@@ -239,7 +241,7 @@ export class WearableRenderer {
       sternum.quaternion.setFromRotationMatrix(rotation)
       sternum.scale.set(shoulderWidth*.40,up.length()*.20,shoulderWidth*.245)
     }
-    this.sun.position.copy(shoulder).add(vec(-1,2,1.5));this.sun.target.position.copy(shoulder)
+    this.sun.position.copy(shoulder).add(vec(this.lightX ?? -1,2,1.5));this.sun.target.position.copy(shoulder)
     this.renderer.render(this.scene,this.camera)
     return 'Seguimiento activo'
   }
