@@ -204,7 +204,7 @@ export class Cloth {
     this.last = null
   }
 
-  update(bones, now, low = false) {
+  update(bones, now, low = false, contacts) {
     const dt = this.last == null ? 0 : (now - this.last) / 1000
     this.last = now
     const tmp = vec(),
@@ -269,6 +269,7 @@ export class Cloth {
         }
         for (const a of this.nodes) {
           anchor.lerpVectors(a.previous, a.goal, reset ? 1 : s / steps)
+          if (contacts && pass === (low ? 0 : 2)) contacts.project(a)
           delta.subVectors(a.point, anchor)
           // Keep cloth outside a skin envelope and limit loose hem travel.
           const penetration = delta.dot(a.out)

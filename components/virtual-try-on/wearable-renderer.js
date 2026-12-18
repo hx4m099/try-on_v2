@@ -1,3 +1,4 @@
+import { BodyContacts } from "./contacts"
 import { Cloth } from "./cloth"
 import { finishFabric } from "./fabric"
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js"
@@ -67,7 +68,8 @@ export class WearableRenderer {
     })
     this.maskMaterial=new T.MeshBasicMaterial({colorWrite:false})
     this.maskGeometry=new T.SphereGeometry(1,16,12)
-    this.masks=Array.from({length:9},()=>{
+    this.contacts=new BodyContacts()
+    this.masks=Array.from({length:13},()=>{
       const mesh=new T.Mesh(this.maskGeometry,this.maskMaterial)
       mesh.renderOrder=-1;this.scene.add(mesh);return mesh
     })
@@ -108,7 +110,7 @@ export class WearableRenderer {
   }
   disposeMesh(root){root.traverse(n=>{if(n.isMesh){n.material.map?.dispose();n.geometry.dispose();n.material.dispose();n.skeleton?.dispose()}})}
   clearGarment(){this.cloth?.dispose();this.cloth=null;if(this.root){this.scene.remove(this.root);this.disposeMesh(this.root);this.root=null}}
-  clear(){this.cloth?.reset();this.renderer.clear();this.filtered=null;this.distance=null;this.frontWidth=null}
+  clear(){this.contacts.order=0;this.cloth?.reset();this.renderer.clear();this.filtered=null;this.distance=null;this.frontWidth=null}
   draw(points,world,src,width,height,fit){
     this.select(src)
     if(!this.root){this.clear();return this.error || 'Cargando prenda…'}
@@ -183,6 +185,7 @@ export class WearableRenderer {
       const hipTrust=T.MathUtils.smoothstep(Math.min(points[23].visibility,points[24].visibility),.3,.8)
       hipAxis.lerp(shoulderAxis.clone().multiplyScalar(.7),1-hipTrust*(1-.7*profile))
     }
+    if(!this.filtered)this.contacts.order=0
     this.filtered=p.map(v=>v.clone())
     const waist=mid(p[23],p[24]), shoulder=mid(p[11],p[12]),up=shoulder.clone().sub(waist)
     const rotation=basis(shoulderAxis,up)
@@ -227,12 +230,12 @@ export class WearableRenderer {
       mesh.position.copy(mid(a,b));mesh.scale.set(radius,axis.length()/2+radius*.35,radius)
       mesh.quaternion.setFromUnitVectors(vec(0,1,0),axis.normalize())
     }
-    for(const [side,s,i] of [['L',1,0],['R',-1,1]]){
-      const armRest=anchors ? vec(...(i?anchors.rightShoulder:anchors.leftShoulder)) : vec(s*.20,.48,0)
-      const elbowRest=hoodie ? vec(s*.245,.174,-.035) : anchors ? vec(s*.224,.174,0) : vec(s*.32,.26,0)
-      const shoulderJoint=p[11+i], elbowJoint=p[13+i]
+    if(anchors){
       const torsoQ=new T.Quaternion().setFromRotationMatrix(rotation)
-      if(anchors){
+      for(const i of [0,1]){
+        const s=i===0?1:-1
+        const shoulderJoint=p[11+i], elbowJoint=p[13+i]
+        const armRest=vec(...(i?anchors.rightShoulder:anchors.leftShoulder))
         const outward=vec(s,0,0).applyQuaternion(torsoQ)
         const vertical=vec(0,1,0).applyQuaternion(torsoQ)
         // Start the sleeve on the scaled chest seam, not on the bare joint.
@@ -259,6 +262,17 @@ export class WearableRenderer {
         const clearance=1-T.MathUtils.smoothstep(Math.abs(delta.dot(front))/shoulderWidth,.18,.55)
         const gap=shoulderWidth*(hoodie ? .65 : .62)-delta.dot(outward)
         elbowJoint.addScaledVector(outward,T.MathUtils.clamp(gap,0,shoulderWidth*.16)*clearance)
+      }
+      this.contacts.fit(p,shoulder,rotation,shoulderWidth,up.length(),hoodie)
+    }
+    for(const [side,s,i] of [['L',1,0],['R',-1,1]]){
+      const armRest=anchors ? vec(...(i?anchors.rightShoulder:anchors.leftShoulder)) : vec(s*.20,.48,0)
+      const elbowRest=hoodie ? vec(s*.245,.174,-.035) : anchors ? vec(s*.224,.174,0) : vec(s*.32,.26,0)
+      const shoulderJoint=p[11+i], elbowJoint=p[13+i]
+      const torsoQ=new T.Quaternion().setFromRotationMatrix(rotation)
+      if(anchors){
+        const wrist=p[15+i]
+        let frame=torsoQ
         const segment=(name,start,end,rest,tip)=>{
           const axis=tip.clone().sub(rest)
           const direction=end.clone().sub(start)
@@ -267,9 +281,19 @@ export class WearableRenderer {
           const lateral=(axis.x**2+axis.z**2)*radius**2
           const length=Math.sqrt(Math.max(.001,direction.lengthSq()-lateral))/Math.abs(axis.y)
           const scale=vec(radius,T.MathUtils.clamp(length,.42,1.7),radius)
-          const local=direction.applyQuaternion(torsoQ.clone().invert()).normalize()
-          const swing=new T.Quaternion().setFromUnitVectors(axis.multiply(scale).normalize(),local)
-          const q=torsoQ.clone().multiply(swing)
+          // Transport sleeve roll through the elbow. For overhead reaches
+          // route the swing through the outer shoulder to avoid a 180° flip.
+          const local=direction.applyQuaternion(frame.clone().invert()).normalize()
+          const from=axis.multiply(scale).normalize()
+          const swing=new T.Quaternion().setFromUnitVectors(from,local)
+          if(frame===torsoQ && local.y>.2){
+            const pole=vec(s,0,0)
+            const raised=new T.Quaternion().setFromUnitVectors(pole,local)
+              .multiply(new T.Quaternion().setFromUnitVectors(from,pole))
+            swing.slerp(raised,T.MathUtils.smoothstep(local.y,.2,.78))
+          }
+          const q=frame.clone().multiply(swing)
+          frame=q
           apply(name,start,rest,new T.Matrix4().makeRotationFromQuaternion(q),scale)
         }
         segment(side+'arm',shoulderJoint,elbowJoint,armRest,elbowRest)
@@ -304,8 +328,28 @@ export class WearableRenderer {
       const exposedStart=shoulderJoint.clone().lerp(elbowJoint,.84)
       mask(i*3,exposedStart,elbowJoint,r*.075)
       mask(i*3+1,p[13+i],p[15+i],r*.085)
-      mask(i*3+2,p[15+i],p[19+i],r*.08)
+      // Index, pinky and thumb form a tapered palm. Only the portion
+      // beyond the cuff writes depth, and only if the hand is visible.
+      // Preserve the observed hand silhouette in screen space when a
+      // contact moves the virtual cuff. Only update its estimated depth.
+      const atDepth=j=>{
+        if(!anchors)return p[j+i]
+        const observed=this.filtered[j+i]
+        const dz=p[15+i].z-this.filtered[15+i].z
+        return observed.clone().multiplyScalar(Math.max(.1,-observed.z-dz)/-observed.z)
+      }
+      const wrist=atDepth(15),index=atDepth(19),pinky=atDepth(17),thumb=atDepth(21)
+      const reliable=tip=>points[tip+i].visibility>.45 && this.filtered[15+i].distanceTo(this.filtered[tip+i])<r*.54
+      const palm=anchors && reliable(17) ? mid(index,pinky) : index
+      const base=anchors ? wrist.clone().lerp(palm,.12) : wrist
+      mask(i*3+2,base,palm,r*.079)
+      const extra=9+2*i
+      mask(extra,base,index,r*.043)
+      mask(extra+1,base,thumb,r*.042)
+      this.masks[extra].visible=!!anchors && reliable(19) && points[15+i].visibility>.45
+      this.masks[extra+1].visible=!!anchors && reliable(21) && points[15+i].visibility>.45
       for(let k=0;k<3;k++)this.masks[i*3+k].visible=(!anchors || k===2) && points[[13,15,19][k]+i].visibility>.45
+      if(anchors)this.masks[i*3+2].visible=this.masks[extra].visible
     }
     // Depth-only neck and upper sternum: show the camera through the opening
     // while retaining cloth that is closer than the skin.
@@ -326,7 +370,7 @@ export class WearableRenderer {
       sternum.scale.set(shoulderWidth*.40,up.length()*.20,shoulderWidth*.245)
     }
     this.sun.position.copy(shoulder).add(vec(this.lightX ?? -1,2,1.5));this.sun.target.position.copy(shoulder)
-    this.cloth?.update(this.bones,performance.now(),this.lowQuality)
+    this.cloth?.update(this.bones,performance.now(),this.lowQuality,this.contacts)
     this.renderer.render(this.scene,this.camera)
     return 'Seguimiento activo'
   }
