@@ -19,7 +19,7 @@ export default function Checkout() {
     ? demoQuote({ items, code, fast })
     : {}
   return (
-    <main className="shop mx-auto max-w-5xl px-5 py-24">
+    <main className="shop edition-shell checkout edition-enter mx-auto max-w-5xl px-5 py-12">
       <Link href="/carrito">← Carrito</Link>
       <h1 className="text-4xl font-semibold my-6">Finalizar compra</h1>
       <form
@@ -113,7 +113,7 @@ export default function Checkout() {
           </label>
         </div>
         <aside className="grid gap-5 rounded-3xl border p-6 self-start">
-          <h2 className="text-xl font-semibold">03　Resumen de prueba</h2>
+          <h2 className="text-xl font-semibold">03　Tu selección</h2>
           {quote?.items.map((i) => (
             <p key={i.sku}>
               {i.qty} × {i.name} · {i.color} · {i.size}　

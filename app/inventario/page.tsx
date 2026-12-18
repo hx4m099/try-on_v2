@@ -388,8 +388,8 @@ export default function InventarioPage() {
     <AdminGuard>
       <div className="min-h-screen bg-background overflow-x-hidden">
 
-        <main className="container mx-auto max-w-7xl px-4 py-8 sm:px-6">
-          <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <main className="operations-edition container mx-auto max-w-7xl px-4 py-8 sm:px-6">
+          <div className="operations-heading edition-enter mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <div className="flex items-center gap-2 mb-3">
               <div className="h-1 w-8 bg-primary rounded-full" />
@@ -397,7 +397,7 @@ export default function InventarioPage() {
             </div>
             <h1 className="mb-2 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">Inventario</h1>
             <Manage mode="stock"/>
-            <p className="text-lg text-muted-foreground">Administra tu catálogo de productos y existencias</p>
+            <p className="text-lg text-muted-foreground">Catálogo, variantes y existencias por bodega.</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">

@@ -214,7 +214,7 @@ export function Receipts({ id }: { id?: string }) {
   const shown = id ? orders?.filter((o) => o.id === id) : orders
   const success = Boolean(id && shown?.length)
   return (
-    <main className={styles.page}>
+    <main className={`edition-shell ${styles.page}`}>
       <header className={styles.intro}>
         {success ? <SuccessMark /> : <History size={36} aria-hidden />}
         <h1>

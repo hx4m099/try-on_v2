@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card } from "@/components/ui/card"
 import { Eye, EyeOff, Lock } from "lucide-react"
+import { byKey } from "@/lib/assortment"
 import Image from "next/image"
 import { apiFetch } from "@/lib/api-client"
 import { useToast } from "@/hooks/use-toast"
@@ -122,7 +123,10 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+    <div className="account-access edition-enter">
+      <div className="access-print" aria-hidden="true">
+        <Image src={byKey("aviador")!.images[1]} alt="" fill sizes="55vw" />
+      </div>
       <Card className="w-full max-w-md p-8">
         {/* Logo */}
         <div className="flex justify-center mb-8">
@@ -132,7 +136,7 @@ function LoginForm() {
         {/* Título */}
         <div className="text-center mb-8">
           <h1 className="font-display text-3xl font-bold text-foreground mb-2">Bienvenido</h1>
-          <p className="text-muted-foreground">Ingresa tus credenciales para continuar</p>
+          <p className="text-muted-foreground">Accede a tu cuenta de TryOn</p>
         </div>
 
         {/* Formulario */}

@@ -26,8 +26,8 @@ export function DashboardShell({ context, activeSection, children }: DashboardSh
   return (
     <div className="min-h-screen overflow-x-hidden bg-background">
 
-      <main id="dashboard-export-area" className="container mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
-        <header className="space-y-4 rounded-3xl border bg-gradient-to-br from-card via-card to-muted px-5 py-6 shadow-sm sm:p-8">
+      <main id="dashboard-export-area" className="operations-edition container mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
+        <header className="operations-heading space-y-4 edition-enter">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <div className="flex items-center gap-2 mb-3">
@@ -36,7 +36,7 @@ export function DashboardShell({ context, activeSection, children }: DashboardSh
               </div>
               <h1 className="mb-2 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">Operaciones de inventario</h1>
               <p className="text-lg text-muted-foreground">
-                Observa la salud del inventario, el desempeño del probador virtual y las alertas clave en un solo lugar.
+                Existencias, uso del probador y alertas del período.
               </p>
             </div>
             <div className="flex flex-col items-start gap-3 text-xs text-muted-foreground md:items-end">

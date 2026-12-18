@@ -328,18 +328,20 @@ export function Bag() {
         </button>
       ))}
       <h2 className="text-xl font-semibold">Completa el look</h2>
-      {visibleProducts
+      <div className="pairings">{visibleProducts
         .filter(
           (p) =>
-            !p.draft &&
+            !p.draft && p.variants?.length &&
             !p.variants?.some((v) => items.some((l) => l.sku === v.sku)),
         )
         .slice(0, 2)
         .map((p) => (
           <Link key={p.id} href={"/productos/" + p.slug}>
-            {p.name} →
+            <Image src={p.images[0]} alt="" width={460} height={460} sizes="(max-width:768px) 42vw, 320px" />
+            <span>{p.name} ↗</span>
+            <small>{p.price.toLocaleString("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0})} COP</small>
           </Link>
-        ))}
+        ))}</div>
     </div>
   )
 }

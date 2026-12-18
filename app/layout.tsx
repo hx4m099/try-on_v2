@@ -7,6 +7,7 @@ import { Navbar } from "@/components/navbar"
 import "./globals.css"
 import "./season.css"
 import "./shop.css"
+import "./edition.css"
 import { Suspense } from "react"
 
 export const metadata: Metadata = {

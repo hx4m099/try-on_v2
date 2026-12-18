@@ -231,7 +231,7 @@ export default function ProductosPage() {
     <div className="min-h-screen bg-background">
 
       <main className="container mx-auto px-4 py-8">
-        <header className="catalog-masthead"><h1>{cameraOnly ? "Prendas con probador" : "Catálogo"}</h1><p>{cameraOnly ? "Selecciona una prenda y abre la cámara desde su ficha." : "Explora las prendas por categoría, color y precio."}</p></header>
+        <header className="catalog-masthead edition-enter"><div className="folio">TryOn &nbsp; / &nbsp; Colección</div><h1>{cameraOnly ? "Con cámara" : "Catálogo"}</h1><p>{cameraOnly ? "Elige una pieza y activa la cámara en su ficha." : "Prendas y accesorios para combinar a tu manera."}</p></header>
         <div className="flex flex-col lg:flex-row">
           {/* Sidebar Filters - Desktop */}
           <aside 
@@ -351,10 +351,9 @@ export default function ProductosPage() {
                   <AccordionContent>
                     <div className="flex flex-wrap gap-2 pt-1">
                       {availableSizes.map((size) => (
-                        <div 
-                          key={size}
+                        <button type="button" aria-pressed={selectedSizes.includes(size)} key={size}
                           className={cn(
-                            "flex items-center justify-center w-10 h-10 rounded-md border cursor-pointer transition-all",
+                            "flex items-center justify-center min-w-10 px-2 h-10 rounded-md border cursor-pointer transition-all",
                             selectedSizes.includes(size) 
                               ? "bg-black text-white border-black" 
                               : "bg-background hover:border-black"
@@ -362,7 +361,7 @@ export default function ProductosPage() {
                           onClick={() => toggleSize(size)}
                         >
                           <span className="text-sm font-medium">{size}</span>
-                        </div>
+                        </button>
                       ))}
                       {availableSizes.length === 0 && (
                         <p className="text-sm text-muted-foreground">No hay tallas disponibles</p>
@@ -376,8 +375,7 @@ export default function ProductosPage() {
                   <AccordionContent>
                     <div className="flex flex-wrap gap-2 pt-1">
                       {availableColors.map(({ code, name }) => (
-                        <div 
-                          key={code}
+                        <button type="button" aria-label={name} aria-pressed={selectedColors.includes(code)} key={code}
                           className={cn(
                             "w-8 h-8 rounded-full border cursor-pointer transition-all relative shadow-sm",
                             selectedColors.includes(code) 
@@ -518,10 +516,9 @@ export default function ProductosPage() {
                           <AccordionContent>
                             <div className="flex flex-wrap gap-2 pt-1">
                               {availableSizes.map((size) => (
-                                <div 
-                                  key={size}
+                                <button type="button" aria-pressed={selectedSizes.includes(size)} key={size}
                                   className={cn(
-                                    "flex items-center justify-center w-10 h-10 rounded-md border cursor-pointer transition-all",
+                                    "flex items-center justify-center min-w-10 px-2 h-10 rounded-md border cursor-pointer transition-all",
                                     selectedSizes.includes(size) 
                                       ? "bg-black text-white border-black" 
                                       : "bg-background hover:border-black"
@@ -529,7 +526,7 @@ export default function ProductosPage() {
                                   onClick={() => toggleSize(size)}
                                 >
                                   <span className="text-sm font-medium">{size}</span>
-                                </div>
+                                </button>
                               ))}
                               {availableSizes.length === 0 && (
                                 <p className="text-sm text-muted-foreground">No hay tallas disponibles</p>
@@ -543,8 +540,7 @@ export default function ProductosPage() {
                           <AccordionContent>
                             <div className="flex flex-wrap gap-2 pt-1">
                               {availableColors.map(({ code, name }) => (
-                                <div 
-                                  key={code}
+                                <button type="button" aria-label={name} aria-pressed={selectedColors.includes(code)} key={code}
                                   className={cn(
                                     "w-8 h-8 rounded-full border cursor-pointer transition-all relative shadow-sm",
                                     selectedColors.includes(code) 
@@ -635,12 +631,7 @@ export default function ProductosPage() {
                     onMouseLeave={() => setHoveredCard(null)}
                   >
                     <div
-                      className={`relative bg-card rounded-xl border border-border overflow-hidden transition-all duration-500 h-full flex flex-col ${
-                        hoveredCard === producto.id
-                          ? "shadow-xl scale-[1.02] -translate-y-1 border-primary/30"
-                          : "shadow-sm hover:shadow-md"
-                      }`}
-                    >
+                      className="catalog-piece h-full flex flex-col">
                       <div className="sku-visual relative overflow-hidden bg-accent aspect-[4/5]">
                         <ProductPhoto photos={catalogPhotos(producto.sku ?? producto.id, producto.metadata, true)} name={producto.nombre} sizes="(min-width: 1024px) 24vw, 48vw" />
                         
@@ -667,14 +658,14 @@ export default function ProductosPage() {
                         </div>
                       </div>
 
-                      <div className="p-4 flex flex-col flex-1">
+                      <div className="pt-4 flex flex-col flex-1">
                         <div className="mb-2">
                           <Badge variant="secondary" className="text-[10px] px-2 py-0.5 h-5">
                             {department(producto.categorias?.nombre)}
                           </Badge>
                         </div>
                         
-                        <h3 className="font-display text-lg font-bold text-foreground mb-1 break-words leading-snug group-hover:text-primary transition-colors">
+                        <h3 className="font-display text-lg font-bold text-foreground mb-1 break-words leading-snug group-hover:underline underline-offset-4">
                           {producto.nombre}
                         </h3>
                         

@@ -80,8 +80,8 @@ export function LiveFitting({ label = "Probarme con la cámara", src = poloGlb, 
   },[open])
   return <Dialog open={open} onOpenChange={value=>{setPhoto("");setOpen(value);setRunning(value);setChoiceId("");setMessage("Preparando la cámara…")}}>
     <DialogTrigger asChild><Button className="w-full"><Camera/> {label}</Button></DialogTrigger>
-    <DialogContent className="max-h-[95svh] overflow-auto">
-      <DialogTitle>Probador · {current.name}</DialogTitle>
+    <DialogContent className="fitting-room max-h-[95svh] overflow-auto">
+      <DialogTitle><span className="folio">Probador virtual</span>{current.name}</DialogTitle>
       {choices.length > 0 && <label className="grid gap-1">Prenda
         <select aria-label="Prenda" value={choiceId} className="rounded-md border bg-background p-2"
           onChange={event => { setChoiceId(event.target.value);setPhoto(""); setWidth(null) }}>
@@ -94,10 +94,10 @@ export function LiveFitting({ label = "Probarme con la cámara", src = poloGlb, 
         {devices.map((d,index)=><option key={d.id} value={d.id}>{d.label || `Cámara ${index+1}`}</option>)}
       </select></label>}
       <DialogDescription>{accessory?"Encuadra tu rostro.":"Encuadra los hombros y la cintura."} El ajuste es aproximado y el vídeo se procesa en tu dispositivo.</DialogDescription>
-      {running && engine && <div ref={listen}><Script type="module" src="/probador/camera.mjs" onError={()=>setMessage("No se pudo cargar el probador. Comprueba tu conexión.")}/>
+      {running && engine && <div className="viewfinder" ref={listen}><Script type="module" src="/probador/camera.mjs" onError={()=>setMessage("No se pudo cargar el probador. Comprueba tu conexión.")}/>
         {createElement("live-garment",{key:device+photo,"data-photo":photo,"data-fit":calibrate && current.src===src ? JSON.stringify(fit) : undefined,"data-ease":ease,"data-device":device,ref:(node: HTMLElement & {createRenderer?: (canvas: HTMLCanvasElement)=>unknown} | null)=>{if(node){node.createRenderer=canvas=>new engine.WearableRenderer(canvas);if(head)Object.assign(node,{createHead:(canvas:HTMLCanvasElement)=>new head.HeadRenderer(canvas)})}}, "data-src":accessory?"":current.src,"data-glasses":head?specs:"","data-hat":head?cap:""})}</div>}
       {!accessory && running && message==="Seguimiento activo" && <p className="text-sm">{width ? `Ancho estimado entre hombros: ${width} cm. ${sizes.length===1 ? "Talla orientativa según la tabla: "+sizes[0].size : "Sin equivalencia de talla confirmada para esta prenda."}` : "Mira de frente y mantén los hombros visibles para estimar su ancho."}</p>}
-      <p role="status">{running?message:"Cámara detenida."}</p>
+      <p className="fit-status" role="status">{running?message:"Cámara detenida."}</p>
       {running && <div className="flex items-center justify-between gap-2">
         {!accessory&&<label>Holgura <select className="bg-background" value={ease} onChange={event=>setEase(event.target.value)}>
           {["S","M","L","XL"].map((size,i)=><option key={size} value={String([.94,1,1.06,1.12][i])}>{size}</option>)}

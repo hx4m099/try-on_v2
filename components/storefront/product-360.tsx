@@ -5,9 +5,9 @@ import type { MotionValue } from "framer-motion"
 import { compactFrame, decodeFrame } from "./orbit-images"
 import { useReducedMotion } from "./use-reduced-motion"
 
-type Props = { image:string; alt:string; frames:string[]; priority?:boolean; progress?:MotionValue<number> }
+type Props = { image:string; alt:string; frames:string[]; priority?:boolean; onAngle?:(angle:number)=>void; progress?:MotionValue<number> }
 
-export function Product360({image,alt,frames,priority=false,progress}:Props) {
+export function Product360({image,alt,frames,priority=false,onAngle,progress}:Props) {
   const root=useRef<HTMLDivElement>(null)
   const canvas=useRef<HTMLCanvasElement>(null)
   const reduced=useReducedMotion()
@@ -38,6 +38,7 @@ export function Product360({image,alt,frames,priority=false,progress}:Props) {
         ctx.drawImage(bitmap,0,0,surface.width,surface.height)
         node.dataset.painted=String(index!==0)
         surface.dataset.frame=String(index*stride)
+        onAngle?.(Math.round(index*stride*360/frames.length))
         node.setAttribute("aria-valuenow",String(index*stride*360/frames.length))
         void decodeFrame(path(index+direction)).catch(()=>{})
       }).catch(()=>{if(live && ticket===version)requested=-1})
@@ -94,7 +95,7 @@ export function Product360({image,alt,frames,priority=false,progress}:Props) {
       node.removeEventListener("lostpointercapture",release);node.removeEventListener("keydown",key)
       document.removeEventListener("visibilitychange",resume)
     }
-  },[frames,progress,reduced])
+  },[frames,progress,reduced,onAngle])
   return <div ref={root} className="hero-photo orbit-stage" data-interactive={frames.length>1}
     role="slider" tabIndex={0} aria-label={alt+". Arrastra o usa las flechas para girar."}
     aria-valuemin={0} aria-valuemax={360-360/frames.length} aria-valuenow={0}>

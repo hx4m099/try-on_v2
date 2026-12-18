@@ -1,0 +1,540 @@
+@font-face {
+  font-family: Bodoni;
+  src: url(/fonts/bodoni-moda.woff2) format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Bodoni;
+  src: url(/fonts/italic.woff2) format("woff2");
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: DM;
+  src: url(/fonts/dm-sans.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --font-sans: DM, Arial, sans-serif;
+  --editorial: Bodoni, Georgia, serif;
+  --ease-outfit: cubic-bezier(0.2, 0.8, 0.25, 1);
+  --page-edge: clamp(20px, 5vw, 100px);
+  --hair: color-mix(in srgb, currentColor 22%, transparent);
+}
+body.font-sans {
+  font-family: var(--font-sans);
+}
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+@keyframes enter-page {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-heading :is(.folio, h1 span, h1 em, .gallery-actions),
+  .hero-note,
+  .plate,
+  .guide-example,
+  .edition-enter {
+    animation: enter-page 0.7s var(--ease-outfit) backwards;
+  }
+  .gallery-heading h1 em {
+    animation-delay: 0.1s;
+  }
+  .gallery-heading .gallery-actions,
+  .plate {
+    animation-delay: 0.2s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+.folio,
+.plate,
+.store-home :is(#rack-title, #collection-title, #guide-title)::before {
+  font: 550 0.69rem/1.5 var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+.folio,
+.store-home :is(#rack-title, #collection-title, #guide-title)::before {
+  display: block;
+  margin-bottom: 1.5rem;
+}
+.folio:before {
+  content: "";
+  display: inline-block;
+  width: 2.8rem;
+  border-top: 2px solid var(--copper);
+  vertical-align: middle;
+  margin-right: 1rem;
+}
+.store-home .gallery-room {
+  background: radial-gradient(
+    ellipse at 68% 38%,
+    var(--bone) 34%,
+    color-mix(in srgb, var(--bone) 60%, var(--stone))
+  );
+  grid-template-columns: 46% 54%;
+  padding-bottom: 4rem;
+}
+.store-home .gallery-heading {
+  padding: 0 0 0 var(--page-edge);
+}
+.gallery-heading h1 span,
+.gallery-heading h1 em {
+  display: inline-block;
+}
+.store-home .gallery-heading h1,
+.store-home .gallery-heading h1 em {
+  font: 400 min(9.3vw, 15svh)/0.99 var(--editorial);
+  letter-spacing: -0.065em;
+}
+.store-home .gallery-heading h1 em {
+  font-style: italic;
+  margin-left: 0.16em;
+}
+.store-home .gallery-heading p {
+  font-size: clamp(1rem, 1.23vw, 1.28rem);
+  min-height: 3em;
+  max-width: 27ch;
+}
+.store-home .gallery-actions .gallery-primary,
+.store-home .camera-cta {
+  background: var(--coal);
+  color: var(--bone);
+  border-radius: 2px;
+  padding: 0.95rem 1.45rem;
+}
+.gallery-actions a:last-child {
+  border-bottom: 1px solid;
+}
+.gallery-actions svg,
+.plate svg {
+  transition: transform 0.3s var(--ease-outfit);
+}
+.gallery-room a:hover svg {
+  transform: translate(3px, -3px);
+}
+.store-home .gallery-piece {
+  height: min(78svh, 65vw);
+}
+.plate {
+  position: absolute;
+  bottom: 0;
+  inset-inline: var(--page-edge);
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--hair);
+  padding: 1.25rem 0;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+}
+.plate a {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.store-home :is(#rack-title, #collection-title, #featured-title, #guide-title),
+.store-footer .store-signature {
+  font: 400 clamp(2.55rem, 6vw, 7rem)/1.03 var(--editorial);
+  letter-spacing: -0.06em;
+}
+#rack-title::before {
+  content: "02   /   Selección";
+}
+#collection-title::before {
+  content: "03   /   Catálogo";
+}
+#guide-title::before {
+  content: "05   /   Probador virtual";
+}
+.store-home .rack-link {
+  border: 0;
+  border-bottom: 1px solid;
+  border-radius: 0;
+  padding: 0.5rem 0;
+}
+.store-home .look-stage {
+  background: var(--coal);
+}
+.store-home .look-story {
+  padding: 0;
+  background: transparent;
+}
+.look-story > p:first-child {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+}
+.look-story > p:first-child:before {
+  content: "04  /  ";
+}
+.store-home .camera-guide,
+.store-home .store-footer {
+  margin: 0;
+  max-width: none;
+  padding: 5vw var(--page-edge);
+  border-radius: 0;
+}
+.store-home .camera-guide {
+  border-top: 1px solid var(--hair);
+  align-items: center;
+}
+.store-home .camera-guide figure,
+.store-home .camera-guide .guide-example {
+  border-radius: 0;
+  background: var(--bone);
+  object-fit: contain;
+  padding: 10%;
+}
+.store-home .camera-cta {
+  color: var(--coal);
+  background: var(--bone);
+}
+@media (max-width: 800px) {
+  .store-home .gallery-room {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    min-height: 41rem;
+    padding: 1.5rem 0 3.5rem;
+    align-items: stretch;
+  }
+  .store-home .gallery-heading h1,
+  .store-home .gallery-heading h1 em {
+    font-size: min(12vw, 8.5svh);
+  }
+  .store-home .gallery-heading h1 br,
+  .plate span {
+    display: none;
+  }
+  .store-home .gallery-heading p {
+    margin: 0.8rem 0;
+    min-height: 3em;
+  }
+  .store-home .gallery-piece {
+    height: 100%;
+    min-height: 0;
+  }
+  .gallery-heading .folio {
+    margin-bottom: 0.9rem;
+  }
+  .store-home .gallery-actions {
+    gap: 1rem;
+  }
+  .store-home .gallery-actions a {
+    font-size: 0.82rem;
+    padding: 0.65rem 0;
+  }
+  .store-home .gallery-actions .gallery-primary {
+    padding: 0.7rem 0.85rem;
+  }
+  .store-home .photo-rack header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .store-home .camera-guide {
+    padding-block: 3rem;
+  }
+  .store-home .store-footer nav {
+    gap: 1rem;
+  }
+}
+.catalog-masthead.catalog-masthead {
+  background: transparent;
+  color: inherit;
+  padding: clamp(1rem, 4vw, 4rem) 0 2rem;
+  border-bottom: 1px solid var(--hair);
+}
+.catalog-masthead.catalog-masthead p {
+  color: var(--muted-foreground);
+}
+.catalog-masthead h1,
+.product-studio h1,
+.edition-title,
+.edition-shell h1 {
+  font: 400 clamp(2.7rem, 6.4vw, 7rem)/1.09 var(--editorial);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.product-studio h1 {
+  font-size: clamp(2.3rem, 4vw, 4.6rem);
+}
+.product-studio h1 + p {
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+.catalog-piece .sku-visual,
+.store-home .collection-image {
+  border-radius: 0;
+  background: color-mix(in srgb, var(--bone) 72%, var(--stone));
+}
+.catalog-piece .sku-visual + div > div:first-child span {
+  padding: 0;
+  background: none;
+  color: var(--muted-foreground);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.catalog-piece :is(h3, .font-display) {
+  font-family: var(--font-sans);
+  font-size: clamp(0.95rem, 1.25vw, 1.2rem);
+  font-weight: 550;
+}
+.catalog-piece .mt-auto span:first-child {
+  font-size: 0.94rem;
+  font-weight: 450;
+}
+.catalog-piece .mt-auto span:last-child:after {
+  content: " ↗";
+}
+.product-studio .shop button,
+.product-studio .shop input {
+  border-radius: 2px;
+}
+.product-studio .shop button.primary {
+  background: var(--foreground);
+  color: var(--background);
+  border-color: var(--foreground);
+}
+.fitting-room[role="dialog"] {
+  border: 0;
+  border-radius: 3px;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  gap: 0.8rem;
+  overscroll-behavior: contain;
+}
+.fitting-room [data-slot="dialog-title"] {
+  font: 400 2rem/1.12 var(--editorial);
+  letter-spacing: -0.045em;
+  padding-right: 1.2rem;
+}
+.fitting-room .folio {
+  margin-bottom: 0.45rem;
+}
+.fitting-room select {
+  border-radius: 2px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.55rem;
+  font: 500 0.94rem var(--font-sans);
+}
+.fitting-room label {
+  font-size: 0.85rem;
+}
+.viewfinder {
+  position: relative;
+  isolation: isolate;
+  background: var(--coal);
+}
+.viewfinder::after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  pointer-events: none;
+  --mark: linear-gradient(var(--bone), var(--bone));
+  background:
+    var(--mark) left top,
+    var(--mark) left bottom,
+    var(--mark) right top,
+    var(--mark) right bottom,
+    var(--mark) left top,
+    var(--mark) left bottom,
+    var(--mark) right top,
+    var(--mark) right bottom;
+  background-size:
+    20px 1px,
+    20px 1px,
+    20px 1px,
+    20px 1px,
+    1px 20px,
+    1px 20px,
+    1px 20px,
+    1px 20px;
+  background-repeat: no-repeat;
+}
+.fit-status {
+  font-size: 0.85rem;
+}
+.fit-status:before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--copper);
+  margin-right: 0.65rem;
+}
+.fitting-room summary {
+  padding: 0.9rem 0;
+  border-block: 1px solid var(--hair);
+  cursor: pointer;
+  font-weight: 550;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .viewfinder::after {
+    animation: focus-frame 0.65s var(--ease-outfit);
+  }
+  @keyframes focus-frame {
+    from {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+.edition-shell h1 {
+  font-size: clamp(2.5rem, 5vw, 5rem);
+}
+.edition-shell .shop h2,
+.checkout h2 {
+  font: 400 clamp(1.55rem, 2.5vw, 2rem)/1.2 var(--editorial);
+  letter-spacing: -0.045em;
+}
+.edition-shell .shop h2 {
+  border-top: 1px solid var(--hair);
+  padding-top: 2rem;
+  margin-top: 1rem;
+}
+.pairings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.shop .pairings a {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  text-decoration: none;
+}
+.pairings img {
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: var(--bone);
+  padding: 8%;
+  transition: transform 0.45s var(--ease-outfit);
+}
+.pairings a:hover img {
+  transform: translateY(-5px);
+}
+.pairings small {
+  color: var(--muted-foreground);
+}
+.checkout form {
+  border-top: 1px solid var(--hair);
+  padding-top: 2rem;
+}
+.checkout aside {
+  background: var(--muted);
+  border: 0;
+  border-radius: 2px;
+}
+.checkout :is(input, select, button) {
+  border-radius: 2px;
+}
+.edition-shell .shop .primary,
+.checkout button.primary {
+  background: var(--foreground);
+  color: var(--background);
+  border-radius: 2px;
+  border: none;
+}
+.account-access {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+}
+.account-access > [data-slot="card"] {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.account-access h1 {
+  font: 400 2.7rem/1.1 var(--editorial);
+  letter-spacing: -0.05em;
+}
+.account-access input,
+.account-access button {
+  border-radius: 2px;
+}
+.access-print {
+  display: none;
+}
+@media (min-width: 900px) {
+  .account-access {
+    grid-template-columns: 53% 47%;
+  }
+  .access-print {
+    display: block;
+    position: relative;
+    background: var(--stone);
+    width: 100%;
+    height: 100%;
+  }
+  .access-print img {
+    object-fit: contain;
+    padding: 6%;
+  }
+}
+.operations-heading {
+  padding-block: 1.4rem 2rem;
+  border-bottom: 1px solid var(--hair);
+}
+.operations-heading h1 {
+  font: 400 clamp(2.5rem, 4.3vw, 4.5rem)/1.09 var(--editorial);
+  letter-spacing: -0.055em;
+}
+.operations-heading p.uppercase {
+  letter-spacing: 0.14em;
+  font-size: 0.69rem;
+}
+.operations-heading p.text-lg {
+  font-size: 1rem;
+}
+.operations-edition
+  :is([data-slot="card"], .operations-glass, .rounded-xl.border) {
+  border-radius: 4px;
+  box-shadow: none;
+  background-image: none;
+}
+.operations-edition :is(table, [data-slot="card"]) {
+  font-variant-numeric: tabular-nums;
+}
+.operations-edition th {
+  font-size: 0.73rem;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+.operations-edition tbody tr:hover {
+  background: var(--muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .operations-edition tbody tr:nth-child(-n + 8) {
+    animation: enter-page 0.38s var(--ease-outfit) backwards;
+  }
+  .operations-edition tbody tr:nth-child(n + 3):nth-child(-n + 8) {
+    animation-delay: 0.07s;
+  }
+  .operations-edition tbody tr:nth-child(n + 6):nth-child(-n + 8) {
+    animation-delay: 0.13s;
+  }
+}
