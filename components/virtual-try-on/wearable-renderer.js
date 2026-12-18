@@ -57,6 +57,13 @@ export class WearableRenderer {
       this.scene.add(lining)
       return lining
     })
+    // A flexible inner gusset under each split sleeve follows both panels.
+    this.gussets=this.linings.map(lining=>{
+      const insert=new T.Mesh(new T.CapsuleGeometry(1,1,6,20),lining.material)
+      insert.visible=false
+      this.scene.add(insert)
+      return insert
+    })
     this.maskMaterial=new T.MeshBasicMaterial({colorWrite:false})
     this.maskGeometry=new T.SphereGeometry(1,16,12)
     this.masks=Array.from({length:9},()=>{
@@ -97,7 +104,7 @@ export class WearableRenderer {
   }
   disposeMesh(root){root.traverse(n=>{if(n.isMesh){n.material.map?.dispose();n.geometry.dispose();n.material.dispose();n.skeleton?.dispose()}})}
   clearGarment(){if(this.root){this.scene.remove(this.root);this.disposeMesh(this.root);this.root=null}}
-  clear(){this.renderer.clear();this.filtered=null;this.distance=null}
+  clear(){this.renderer.clear();this.filtered=null;this.distance=null;this.frontWidth=null}
   draw(points,world,src,width,height,fit){
     this.select(src)
     if(!this.root){this.clear();return this.error || 'Cargando prenda…'}
@@ -142,9 +149,38 @@ export class WearableRenderer {
       const inferred=p[near].clone().add(real[far].clone().sub(real[near]))
       p[far].lerp(inferred,1-confidence)
     }
+    const anchors=this.config?.anchors
+    const hoodie=this.key==='/probador/ropa/piedra.glb'
+    const shoulderAxis=p[11].clone().sub(p[12]),hipAxis=p[23].clone().sub(p[24])
+    if(anchors){
+      // Learn the wearer's span while both shoulders are visible. In profile
+      // the projected span can collapse, so keep the nearer endpoint pinned.
+      const observed=shoulderAxis.length()
+      const profile=T.MathUtils.smoothstep(Math.abs(shoulderAxis.z)/Math.max(.01,observed),.4,.92)
+      const trust=T.MathUtils.smoothstep(Math.min(points[11].visibility,points[12].visibility),.38,.8)
+      const torso=mid(p[11],p[12]).distanceTo(mid(p[23],p[24]))
+      const reference=this.frontWidth ?? T.MathUtils.clamp(observed,torso*.68,torso*.94)
+      const weight=(1-profile)*trust
+      this.frontWidth=T.MathUtils.lerp(reference,T.MathUtils.clamp(observed,reference*.88,reference*1.12),weight*.12)
+      const span=T.MathUtils.lerp(this.frontWidth,observed,weight*.45)
+      const near=p[11].z>p[12].z ? 11 : 12
+      if(observed<span*.6){
+        const fallback=hipAxis.clone().setLength(span)
+        shoulderAxis.lerp(fallback,1-T.MathUtils.smoothstep(observed/span,.2,.6))
+      }
+      if(shoulderAxis.length()<.04){this.clear();return 'Encuadra hombros y cintura'}
+      shoulderAxis.setLength(span)
+      const center=mid(p[11],p[12])
+      const pinned=p[near].clone().addScaledVector(shoulderAxis,near===11?-.5:.5)
+      center.lerp(pinned,(1-trust)*profile)
+      p[11].copy(center).addScaledVector(shoulderAxis,.5)
+      p[12].copy(center).addScaledVector(shoulderAxis,-.5)
+      // A hidden hip must not flip the hem independently of the shoulders.
+      const hipTrust=T.MathUtils.smoothstep(Math.min(points[23].visibility,points[24].visibility),.3,.8)
+      hipAxis.lerp(shoulderAxis.clone().multiplyScalar(.7),1-hipTrust*(1-.7*profile))
+    }
     this.filtered=p.map(v=>v.clone())
     const waist=mid(p[23],p[24]), shoulder=mid(p[11],p[12]),up=shoulder.clone().sub(waist)
-    const shoulderAxis=p[11].clone().sub(p[12]),hipAxis=p[23].clone().sub(p[24])
     const rotation=basis(shoulderAxis,up)
     const apply=(name,origin,rest,orient,scale)=>{
       const bone=this.bones[name]
@@ -157,10 +193,12 @@ export class WearableRenderer {
         bone.quaternion.slerp(prev,.22)
         bone.scale.lerp(scaleBefore,.22)
       }
+      // Smoothing must pivot around the tracked joint. Retaining the old
+      // translation after a rotation makes the seam slide during fast turns.
+      if(anchors)bone.position.copy(origin).sub(rest.clone().multiply(bone.scale).applyQuaternion(bone.quaternion))
       bone.userData.ready=true
     }
     const shoulderWidth=shoulderAxis.length()
-    const anchors=this.config?.anchors
     const ease=(fit?.scale??1)*(this.ease??1)
     const span=anchors ? anchors.leftShoulder[0]-anchors.rightShoulder[0] : .365
     const size=vec(shoulderWidth*ease/span,up.length()/(anchors?.leftShoulder[1]??.48),shoulderWidth*ease/.4)
@@ -169,8 +207,14 @@ export class WearableRenderer {
       const shift=vec(0,fit.offsetY,fit.offsetZ).applyMatrix4(rotation)
       for(const joint of [shoulder,waist,p[11],p[12],p[13],p[14],p[15],p[16]])joint.add(shift)
     }
+    // Independent ease across the ribs and through the back, not along the arms.
+    if(anchors){
+      size.x*=hoodie?1.065:1.035
+      size.z*=hoodie?1.16:1.10
+    }
     const hipSize=size.clone()
     hipSize.x=T.MathUtils.clamp(hipAxis.length()/.255,size.x*.85,size.x*1.22)
+    if(anchors)hipSize.x=Math.max(hipSize.x,size.x*(hoodie?1:.96))
     apply('hip',waist,vec(0,0,0),basis(hipAxis,up),hipSize)
     apply('chest',shoulder,vec(0,.48,0),rotation,size)
     apply('head',mid(p[2],p[5]),vec(0,0,0),basis(p[2].clone().sub(p[5]),up),vec(1,1,1).multiplyScalar(p[2].distanceTo(p[5])/.068))
@@ -180,39 +224,75 @@ export class WearableRenderer {
       mesh.quaternion.setFromUnitVectors(vec(0,1,0),axis.normalize())
     }
     for(const [side,s,i] of [['L',1,0],['R',-1,1]]){
-      const shoulderJoint=p[11+i], elbowJoint=p[13+i]
       const armRest=anchors ? vec(...(i?anchors.rightShoulder:anchors.leftShoulder)) : vec(s*.20,.48,0)
-      const hoodie=this.key==='/probador/ropa/piedra.glb'
       const elbowRest=hoodie ? vec(s*.245,.174,-.035) : anchors ? vec(s*.224,.174,0) : vec(s*.32,.26,0)
-      const restDirection=elbowRest.clone().sub(armRest)
-      const armDirection=elbowJoint.clone().sub(shoulderJoint)
+      const shoulderJoint=p[11+i], elbowJoint=p[13+i]
       const torsoQ=new T.Quaternion().setFromRotationMatrix(rotation)
-      const localDirection=armDirection.clone().applyQuaternion(torsoQ.clone().invert())
-      const swing=new T.Quaternion().setFromUnitVectors(restDirection.clone().normalize(),localDirection.normalize())
-      // A hidden elbow should not twist the sleeve across the torso.
-      swing.slerp(new T.Quaternion(),1-T.MathUtils.smoothstep(points[13+i].visibility,.18,.65))
-      const sleeveFrame=new T.Matrix4().makeRotationFromQuaternion(torsoQ.multiply(swing))
       if(anchors){
+        const outward=vec(s,0,0).applyQuaternion(torsoQ)
+        const vertical=vec(0,1,0).applyQuaternion(torsoQ)
+        // Start the sleeve on the scaled chest seam, not on the bare joint.
+        const seam=shoulder.clone().addScaledVector(outward,Math.abs(armRest.x)*size.x)
+        shoulderJoint.lerp(seam,.8).addScaledVector(vertical,shoulderWidth*(hoodie ? -.018 : .008))
+        const lift=T.MathUtils.smoothstep(elbowJoint.clone().sub(shoulderJoint).dot(vertical)/shoulderWidth,-.65,.12)
+        shoulderJoint.addScaledVector(outward,-lift*shoulderWidth*.058)
+        shoulderJoint.addScaledVector(vertical,lift*shoulderWidth*(hoodie ? .015 : -.021))
+        const wrist=p[15+i]
+        for(const [idx,start,end] of [[13+i,shoulderJoint,elbowJoint],[15+i,elbowJoint,wrist]]){
+          const confidence=T.MathUtils.smoothstep(points[idx].visibility,.18,.7)
+          const metric=real[idx].clone().sub(real[idx-2])
+          const expected=shoulderWidth*(idx<15 ? .78 : .69)
+          if(metric.length()<.02)metric.copy(vertical).negate()
+          metric.clampLength(expected*.78,expected*1.15)
+          end.lerp(start.clone().add(metric),1-confidence)
+          const direction=end.clone().sub(start)
+          if(direction.length()<.01)direction.copy(metric)
+          end.copy(start).add(direction.clampLength(expected*.66,expected*1.32))
+        }
+        // Leave room for the sleeve beside the rib cage when arms hang down.
+        const delta=elbowJoint.clone().sub(shoulder)
+        const front=vec(0,0,1).applyQuaternion(torsoQ)
+        const clearance=1-T.MathUtils.smoothstep(Math.abs(delta.dot(front))/shoulderWidth,.18,.55)
+        const gap=shoulderWidth*(hoodie ? .65 : .62)-delta.dot(outward)
+        elbowJoint.addScaledVector(outward,T.MathUtils.clamp(gap,0,shoulderWidth*.16)*clearance)
         const segment=(name,start,end,rest,tip)=>{
           const axis=tip.clone().sub(rest)
           const direction=end.clone().sub(start)
-          const q=new T.Quaternion().setFromRotationMatrix(rotation)
-          const local=direction.clone().applyQuaternion(q.clone().invert())
-          q.multiply(new T.Quaternion().setFromUnitVectors(axis.clone().normalize(),local.normalize()))
-          apply(name,start,rest,new T.Matrix4().makeRotationFromQuaternion(q),
-            vec(size.x,T.MathUtils.clamp(direction.length()/axis.length(),.45,1.65),size.z))
+          const radius=shoulderWidth*ease/span*(hoodie ? 1.12 : 1.10)
+          // Match the length of the oblique rest vector *after* scaling.
+          const lateral=(axis.x**2+axis.z**2)*radius**2
+          const length=Math.sqrt(Math.max(.001,direction.lengthSq()-lateral))/Math.abs(axis.y)
+          const scale=vec(radius,T.MathUtils.clamp(length,.42,1.7),radius)
+          const local=direction.applyQuaternion(torsoQ.clone().invert()).normalize()
+          const swing=new T.Quaternion().setFromUnitVectors(axis.multiply(scale).normalize(),local)
+          const q=torsoQ.clone().multiply(swing)
+          apply(name,start,rest,new T.Matrix4().makeRotationFromQuaternion(q),scale)
         }
         segment(side+'arm',shoulderJoint,elbowJoint,armRest,elbowRest)
-        segment(side+'forearm',elbowJoint,p[15+i],elbowRest,hoodie ? vec(s*.27,-.11,0) : vec(s*.24,-.155,0))
-      }else apply(side+'arm',shoulderJoint,armRest,sleeveFrame,size)
+        segment(side+'forearm',elbowJoint,wrist,elbowRest,hoodie ? vec(s*.27,-.11,0) : vec(s*.24,-.155,0))
+      }else{
+        const local=elbowJoint.clone().sub(shoulderJoint).applyQuaternion(torsoQ.clone().invert())
+        const swing=new T.Quaternion().setFromUnitVectors(elbowRest.sub(armRest).normalize(),local.normalize())
+        swing.slerp(new T.Quaternion(),1-T.MathUtils.smoothstep(points[13+i].visibility,.18,.65))
+        apply(side+'arm',shoulderJoint,armRest,new T.Matrix4().makeRotationFromQuaternion(torsoQ.multiply(swing)),size)
+      }
       const lining=this.linings[i]
-      lining.visible=Boolean(anchors)
+      const gusset=this.gussets[i]
+      gusset.visible=lining.visible=Boolean(anchors)
       if(anchors){
-        const axis=armDirection.clone().normalize()
-        lining.position.copy(shoulderJoint).addScaledVector(axis,shoulderWidth*.11)
-        lining.position.addScaledVector(up.clone().normalize(),-shoulderWidth*.055)
-        lining.quaternion.setFromUnitVectors(vec(0,1,0),axis)
-        lining.scale.set(.165,.34,.15).multiplyScalar(shoulderWidth*ease)
+        // The lining follows the armhole, even when the elbow rises overhead.
+        lining.position.copy(vec(s*.138,-.085,0).multiply(size).applyQuaternion(torsoQ).add(shoulder))
+        lining.quaternion.copy(torsoQ)
+        lining.scale.set(hoodie ? .041 : .049,.103,.078).multiply(size)
+        const start=vec(s*.143,-.066,0).multiply(size).applyQuaternion(torsoQ).add(shoulder)
+        const end=shoulderJoint.clone().lerp(elbowJoint,.26)
+        const axis=end.clone().sub(start)
+        const raised=T.MathUtils.smoothstep(elbowJoint.clone().sub(shoulderJoint).dot(up.clone().normalize())/shoulderWidth,-.68,-.12)
+        const thickness=shoulderWidth*(hoodie ? .09 : .145)*ease*raised
+        gusset.visible=raised>.05
+        gusset.position.copy(mid(start,end))
+        gusset.scale.set(thickness,(axis.length()+thickness*1.25)/3,thickness)
+        gusset.quaternion.setFromUnitVectors(vec(0,1,0),axis.normalize())
       }
       const r=shoulderWidth
       // The shoulder and upper arm are inside the polo. Only the exposed
@@ -245,5 +325,5 @@ export class WearableRenderer {
     this.renderer.render(this.scene,this.camera)
     return 'Seguimiento activo'
   }
-  dispose(){this.disposed=true;this.clearGarment();this.linings.forEach(lining=>this.disposeMesh(lining));this.maskGeometry.dispose();this.maskMaterial.dispose();this.sun.shadow.dispose();this.environment.dispose();this.renderer.dispose();this.renderer.forceContextLoss()}
+  dispose(){this.disposed=true;this.clearGarment();this.linings.forEach(lining=>this.disposeMesh(lining));this.gussets.forEach(mesh=>mesh.geometry.dispose());this.maskGeometry.dispose();this.maskMaterial.dispose();this.sun.shadow.dispose();this.environment.dispose();this.renderer.dispose();this.renderer.forceContextLoss()}
 }
