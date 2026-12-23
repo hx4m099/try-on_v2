@@ -76,6 +76,19 @@ export class HeadFit {
     const frame = new Vector3(0, clamp(eyes.y, -0.009, -0.002), 0.009)
     this.hat = reset ? band : this.hat.lerp(band, response(96))
     this.glasses = reset ? frame : this.glasses.lerp(frame, response(76))
+    // Face Landmarker stops at the temples. Estimate the upper ear and
+    // the part of the skull behind it from each side independently.
+    this.ears ??= [new Vector3(), new Vector3()]
+    for (let i = 0; i < 2; i++) {
+      const side = i === 0 ? -1 : 1
+      const temple = local(point(i === 0 ? 127 : 356))
+      const ear = new Vector3(
+        side * clamp(Math.abs(temple.x), .067, .073),
+        clamp(temple.y, -.023, -.018),
+        clamp(temple.z - .042, -.12, -.112),
+      )
+      this.ears[i].lerp(ear, response(110))
+    }
     return this
   }
 }

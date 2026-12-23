@@ -1,3 +1,4 @@
+import { HairFit, prepareCrown, seatHat } from "./hair-fit"
 import { HandOccluder } from "./hand-occluder"
 import { LensReflection } from "./lens-reflection"
 import { HeadLight } from "./head-light"
@@ -76,6 +77,7 @@ export class HeadRenderer {
     this.scene.add(this.hands)
     this.head = new T.Group()
     this.fit = new HeadFit()
+    this.hair = new HairFit()
     this.lighting = new HeadLight()
     this.reflection = new LensReflection()
     this.renderer.shadowMap.enabled = true
@@ -92,7 +94,7 @@ export class HeadRenderer {
       mask.position.set(x, y, z)
       mask.renderOrder = -1
       this.head.add(mask)
-      if (!receive) return
+      if (!receive) return mask
       // Only the nearest visible skin surface receives the projected shadow.
       const receiver = new T.Mesh(mask.geometry, this.shadow)
       receiver.receiveShadow = true
@@ -101,9 +103,9 @@ export class HeadRenderer {
     }
     occlude(0, -.025, -.073, .068, .095, .067)
     occlude(0, .002, -.097, .071, .096, .088)
-    for (const side of [-1, 1]) {
-      occlude(side * .068, -.026, -.112, .009, .023, .018, false)
-    }
+    this.ears = [-1, 1].map(side =>
+      occlude(side * .071, -.02, -.116, .013, .033, .033, false)
+    )
     this.fill = new T.HemisphereLight(0xffffff, 0xcfc9bf, 2)
     this.scene.add(this.head, this.fill)
     const light = new T.DirectionalLight(0xffffff, 3)
@@ -136,11 +138,14 @@ export class HeadRenderer {
           dispose(scene)
           return
         }
-        scene.traverse(node => finishMaterial(node, this.reflection))
+        if (slot === "hat") prepareCrown(scene)
+        scene.traverse(node => {
+          finishMaterial(node, this.reflection)
+          if (slot === "glasses" && node.isMesh && node.material.name !== "Smoke") {
+            this.hair.attachArm(node.material)
+          }
+        })
         part.object = scene
-        if (slot === "hat") {
-          scene.scale.set(.91, .89, 1)
-        }
         this.head.add(scene)
       },
       undefined,
@@ -193,7 +198,10 @@ export class HeadRenderer {
       })
       this.camera.updateProjectionMatrix()
     }
-    if (!this.ready) this.fit = new HeadFit()
+    if (!this.ready) {
+      this.fit = new HeadFit()
+      this.hair.reset()
+    }
     const pose = this.fit.update(pts, matrix.data, w, h, now)
     if (!pose) {
       this.reflection.clear()
@@ -206,10 +214,13 @@ export class HeadRenderer {
     this.head.position.copy(pose.position)
     this.head.scale.setScalar(pose.scale)
     this.parts.glasses?.object?.position.copy(pose.glasses)
-    this.parts.hat?.object?.position.copy(pose.hat)
+    this.ears.forEach((ear, i) => ear.position.copy(pose.ears[i]))
     this.bridge = pts[168]
     this.lastPose = now
     this.hands.update(hands, w, h, pose, this.camera)
+    this.hair.update(frame, pose, now, this.hands.visible)
+    const hatModel = this.parts.hat?.object
+    if (hatModel) seatHat(hatModel, pose.hat, this.hair.width, this.hair.height)
     this.lighting.update(this, now)
     if (glasses) this.reflection.update(frame, pts, now)
     else this.reflection.clear()
@@ -234,6 +245,7 @@ export class HeadRenderer {
     this.dead = true
     this.reflection.clear()
     this.hands.dispose()
+    this.hair.dispose()
     this.keyLight.shadow.dispose()
     dispose(this.head)
     this.panorama?.dispose()

@@ -53,3 +53,22 @@ test("Se vuelve a fijar al rostro tras una interrupción", () => {
   sample(fit, 0, 0)
   assert.equal(sample(fit, 1, 600, 1, 200).position.x, -120)
 })
+
+test("Las dos orejas cubren el extremo curvado de las patillas en perfil", () => {
+  for (const yaw of [-1.4, 0, 1.4]) {
+    const fit = sample(new HeadFit(), yaw, 0)
+    for (const [i, side] of [-1, 1].entries()) {
+      const ear = fit.ears[i]
+      const radii = new Vector3(0.013, 0.033, 0.033)
+      const depth = (z, y) =>
+        new Vector3(side * 0.07, y, z)
+          .add(fit.glasses)
+          .sub(ear)
+          .divide(radii)
+          .length()
+      assert.ok(depth(-0.14, -0.013) < 1)
+      assert.ok(depth(-0.12, 0.006) < 1)
+      assert.ok(depth(-0.055, 0.01) > 1)
+    }
+  }
+})
