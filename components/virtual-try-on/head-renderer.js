@@ -1,3 +1,4 @@
+import { HeadLight } from "./head-light"
 import { HeadFit } from "./head-fit"
 import { finishFabric } from "./fabric"
 import * as T from "three"
@@ -8,6 +9,8 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 function finishMaterial(node) {
   if (!node.isMesh) return
   const material = node.material
+  node.castShadow = material.name !== "Smoke"
+  node.receiveShadow = true
   if (material.name === "Smoke") {
     material.side = T.DoubleSide
     material.transparent = true
@@ -68,9 +71,13 @@ export class HeadRenderer {
     this.camera.position.z = 2000
     this.head = new T.Group()
     this.fit = new HeadFit()
+    this.lighting = new HeadLight()
+    this.renderer.shadowMap.enabled = true
+    this.renderer.shadowMap.type = T.PCFShadowMap
+    this.shadow = new T.ShadowMaterial({ opacity: .16, depthWrite: false })
     // Depth only. Separate the brow and skull so the far arm of the
     // glasses disappears without cutting through the near lens.
-    const occlude = (x, y, z, rx, ry, rz) => {
+    const occlude = (x, y, z, rx, ry, rz, receive = true) => {
       const mask = new T.Mesh(
         new T.SphereGeometry(1, 32, 24),
         new T.MeshBasicMaterial({ colorWrite: false }),
@@ -79,19 +86,31 @@ export class HeadRenderer {
       mask.position.set(x, y, z)
       mask.renderOrder = -1
       this.head.add(mask)
+      if (!receive) return
+      // Only the nearest visible skin surface receives the projected shadow.
+      const receiver = new T.Mesh(mask.geometry, this.shadow)
+      receiver.receiveShadow = true
+      receiver.renderOrder = -2
+      mask.add(receiver)
     }
     occlude(0, -.025, -.073, .068, .095, .067)
     occlude(0, .002, -.097, .071, .096, .088)
     for (const side of [-1, 1]) {
-      occlude(side * .068, -.026, -.112, .009, .023, .018)
+      occlude(side * .068, -.026, -.112, .009, .023, .018, false)
     }
-    this.scene.add(this.head, new T.HemisphereLight(0xffffff, 0xcfc9bf, 2))
+    this.fill = new T.HemisphereLight(0xffffff, 0xcfc9bf, 2)
+    this.scene.add(this.head, this.fill)
     const light = new T.DirectionalLight(0xffffff, 3)
     light.position.set(1, 2, 3)
     this.keyLight = light
-    this.scene.add(light)
+    light.castShadow = true
+    light.shadow.mapSize.set(256, 256)
+    light.shadow.bias = -.0006
+    light.shadow.radius = 2.4
+    this.scene.add(light, light.target)
     const rim = new T.DirectionalLight(0xfff4dc, 1.15)
     rim.position.set(-2,1,-2)
+    this.rim = rim
     this.scene.add(rim)
     this.parts = {}
   }
@@ -164,12 +183,28 @@ export class HeadRenderer {
     this.head.scale.setScalar(pose.scale)
     this.parts.glasses?.object?.position.copy(pose.glasses)
     this.parts.hat?.object?.position.copy(pose.hat)
+    this.bridge = pts[168]
+    this.lighting.update(this, performance.now())
+    const {x = 0, y = 0} = this.lighting.current ?? {}
+    const light = this.keyLight
+    const extent = pose.scale * .25
+    light.target.position.copy(pose.position)
+    light.position.set(1.65*x, .85+1.45*y, 1.55).normalize()
+      .multiplyScalar(extent*2).add(pose.position)
+    // Keep shadow texel density constant as the face moves closer.
+    Object.assign(light.shadow.camera, {
+      left: -extent, right: extent, bottom: -extent, top: extent,
+      near: extent*.5, far: extent*3.5,
+    })
+    light.shadow.normalBias = extent*.005
+    light.shadow.camera.updateProjectionMatrix()
     this.ready = true
     this.renderer.render(this.scene, this.camera)
     return "Seguimiento activo"
   }
   dispose() {
     this.dead = true
+    this.keyLight.shadow.dispose()
     dispose(this.head)
     this.panorama?.dispose()
     this.studio.dispose()
