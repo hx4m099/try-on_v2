@@ -84,9 +84,13 @@ npm run dev
 
 ### Cámara con seguimiento local
 
-Desde la ficha, **Probarme con la cámara** abre la cámara y carga el modelo texturizado. El seguimiento con MediaPipe se ejecuta en el navegador. El polo es la única prenda habilitada para la cámara.
+Desde la ficha, **Probarme con la cámara** abre la cámara y carga el modelo texturizado. El seguimiento con MediaPipe se ejecuta en el navegador. La ficha de cada producto indica si admite esta función.
 
-Three.js proyecta la malla con una cámara de perspectiva y usa los puntos de imagen y la profundidad estimada por MediaPipe para orientar los huesos. Volúmenes invisibles de brazos y manos escriben en el búfer de profundidad para dejar ver el vídeo cuando pasan delante. La oclusión es aproximada; las extremidades ocultas, los cruces y los giros rápidos pueden degradar el seguimiento. No hay simulación de tela ni validación de talla.
+Para las prendas de torso, Three.js usa la pose y la profundidad estimada para orientar los huesos. El blazer y el buzo incluyen una simulación aproximada de la tela. El probador no valida la talla.
+
+Al elegir gafas o gorra se carga [MediaPipe Hand Landmarker, versión 1](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task) desde `public/pose/hand.task` (7,8 MB). Los 21 puntos de cada mano detectada forman una máscara invisible en el búfer de profundidad. El probador deja ver el vídeo en la palma y los dedos, también al capturar una foto. El cálculo se realiza en el dispositivo. Si el detector falla, el seguimiento facial sigue activo.
+
+La cámara monocular no mide la distancia absoluta entre mano y cara. El probador trata las manos visibles de tamaño suficiente que se superponen a los accesorios como si estuvieran delante. Puede haber errores con movimientos rápidos, dedos ocultos o manos detrás de la cabeza. Si la mano tapa los ojos, el probador intenta mantener la última pose facial durante un máximo de 180 ms.
 
 El **Polo de rayas** del probador usa la geometría, las UV y la textura de “T-shirt” de Hyperrealitystudio. Adaptamos su escala y añadimos pesos para cadera, pecho y brazos. [Modelo original](https://sketchfab.com/3d-models/t-shirt-7c8a4dede482474fa5a74f24c6fc5e81) · [Licencia CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 

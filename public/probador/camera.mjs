@@ -1,4 +1,4 @@
-import { FilesetResolver, PoseLandmarker, FaceLandmarker } from '/pose/vision_bundle.mjs'
+import { FilesetResolver, PoseLandmarker, FaceLandmarker, HandLandmarker } from '/pose/vision_bundle.mjs'
 
 async function detector(mode) {
   const files=await FilesetResolver.forVisionTasks('/pose/wasm')
@@ -23,7 +23,37 @@ class LiveGarment extends HTMLElement {
       this.headCanvas=document.createElement('canvas')
       this.append(this.headCanvas)
       this.headView=this.createHead(this.headCanvas)
+      this.startHands(files)
     }catch{this.headFailed=true}
+  }
+  async startHands(files){
+    try{
+      const detector=await HandLandmarker.createFromOptions(files,{
+        baseOptions:{modelAssetPath:'/pose/hand.task',delegate:'CPU'},
+        runningMode:'VIDEO',numHands:2,
+        minHandDetectionConfidence:.48,minHandPresenceConfidence:.48
+      })
+      if(this.cancelled){detector.close();return}
+      this.hands=detector
+    }catch{this.disableHands()}
+  }
+  disableHands(){
+    this.hands?.close()
+    this.hands=null
+    this.dispatchEvent(new CustomEvent('hands-unavailable',{bubbles:true}))
+  }
+  detectHands(frame,now){
+    // Scan at a lower rate when idle. Once detected, track every frame
+    // so the silhouette and the displayed fingers stay in sync.
+    if(!this.hands || now<this.nextHandScan)return []
+    try{
+      const {landmarks}=this.hands.detectForVideo(frame,now)
+      this.nextHandScan=landmarks.length ? now : now+80
+      return landmarks
+    }catch{
+      this.disableHands()
+      return []
+    }
   }
   connectedCallback() {
     this.cancelled=false
@@ -88,7 +118,7 @@ class LiveGarment extends HTMLElement {
           if(slow>=12){view.renderer.shadowMap.enabled=false;view.lowQuality=true}
           lastFrame=performance.now()
           previous=video.currentTime
-          const head = (this.dataset.glasses || this.dataset.hat) && this.headView
+          const head = (this.dataset.glasses || this.dataset.hat) ? this.headView : null
           const checkExposure = lastFrame-lastSample>=500
           if(pixels && (checkExposure || (head && lastFrame-lastLight>=150))){
             pixels.drawImage(video,0,0,16,12)
@@ -130,15 +160,18 @@ class LiveGarment extends HTMLElement {
               faceStatus=this.headFailed?'Seguimiento facial no disponible':'Preparando seguimiento facial…'
             }else{
               this.headCanvas.style.visibility='visible'
-              const face=this.face.detectForVideo(captured,performance.now())
-              faceStatus=this.headView.draw(face,glasses,hat,captured.width,captured.height,captured)
+              const now=performance.now()
+              const face=this.face.detectForVideo(captured,now)
+              const hands=this.detectHands(captured,now)
+              faceStatus=this.headView.draw(face,glasses,hat,captured.width,captured.height,captured,hands)
             }
           }else if(this.headCanvas){
             this.headCanvas.style.visibility='hidden'
             this.headView?.reflection?.clear()
           }
           if(!src){
-            canvas.style.visibility=captured.style.visibility='hidden'
+            canvas.style.visibility='hidden'
+            captured.style.visibility=head?.hands?.visible?'visible':'hidden'
             this.report(faceStatus||'Selecciona un accesorio')
             schedule();return
           }
@@ -148,7 +181,8 @@ class LiveGarment extends HTMLElement {
             view.fit=this.dataset.fit ? JSON.parse(this.dataset.fit) : undefined
             view.ease=Number(this.dataset.ease || 1)
             const status=view.draw(pts,world,this.dataset.src,video.videoWidth,video.videoHeight)
-            captured.style.visibility=canvas.style.visibility=status==='Seguimiento activo'?'visible':'hidden'
+            canvas.style.visibility=status==='Seguimiento activo'?'visible':'hidden'
+            captured.style.visibility=(status==='Seguimiento activo'||head?.hands?.visible)?'visible':'hidden'
             canvas.style.opacity='1'
             const [left,right]=[world[11],world[12]]
             const width=Math.hypot(left.x-right.x,left.y-right.y,left.z-right.z)*100
@@ -161,7 +195,7 @@ class LiveGarment extends HTMLElement {
             }else this.widths=[]
             this.report(status==="Seguimiento activo"&&faceStatus?faceStatus:status)
           }else {
-            captured.style.visibility='hidden'
+            captured.style.visibility=head?.hands?.visible?'visible':'hidden'
             canvas.style.opacity='0'
             view.filtered=null
             view.cloth?.reset()
@@ -229,7 +263,24 @@ class LiveGarment extends HTMLElement {
     const link=document.createElement('a')
     link.href=out.toDataURL('image/jpeg',.93);link.download='TryOn.jpg';link.click()
   }
-  release(){this.face?.close();this.headView?.dispose();this.observer?.disconnect();cancelAnimationFrame(this.raf);this.video?.cancelVideoFrameCallback?.(this.callback);this.view?.dispose();this.view=null;cancelAnimationFrame(this.raf);this.stream?.getTracks().forEach(t=>t.stop());this.model?.close();this.model=null;this.replaceChildren()}
+  release(){
+    this.cancelled=true
+    this.hands?.close()
+    this.hands=null
+    this.face?.close()
+    this.face=null
+    this.headView?.dispose()
+    this.headView=null
+    this.observer?.disconnect()
+    cancelAnimationFrame(this.raf)
+    this.video?.cancelVideoFrameCallback?.(this.callback)
+    this.view?.dispose()
+    this.view=null
+    this.stream?.getTracks().forEach(t=>t.stop())
+    this.model?.close()
+    this.model=null
+    this.replaceChildren()
+  }
   disconnectedCallback(){this.cancelled=true;this.release()}
 }
 customElements.define('live-garment',LiveGarment)

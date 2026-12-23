@@ -55,11 +55,15 @@ export function LiveFitting({ label = "Probarme con la cámara", src = poloGlb, 
   const specs=selectedProduct?.category==="Gafas"?current.src:glasses
   const cap=selectedProduct?.category==="Gorras"?current.src:hat
   const sizes=width && Array.isArray(current.chart) ? current.chart.filter(row=>row && typeof row.size==="string" && width>=row.min_cm && width<=row.max_cm) : []
+  const [handError,setHandError]=useState(false)
   const [device,setDevice]=useState("")
   const [activeDevice,setActiveDevice]=useState("")
   const listen = useCallback((node: HTMLDivElement | null) => {
     if (!node) return
     setWidth(null)
+    setHandError(false)
+    const unavailable=()=>setHandError(true)
+    node.addEventListener("hands-unavailable",unavailable)
     const measure=(event:Event)=>setWidth((event as CustomEvent<number>).detail)
     node.addEventListener("shoulder-width",measure)
     const status = (event: Event) => setMessage((event as CustomEvent<string>).detail)
@@ -70,7 +74,7 @@ export function LiveFitting({ label = "Probarme con la cámara", src = poloGlb, 
       setActiveDevice(detail.active || "")
     }
     node.addEventListener("camera-list",list)
-    return () => {node.removeEventListener("shoulder-width",measure);node.removeEventListener("pose-status",status);node.removeEventListener("camera-list",list)}
+    return () => {node.removeEventListener("hands-unavailable",unavailable);node.removeEventListener("shoulder-width",measure);node.removeEventListener("pose-status",status);node.removeEventListener("camera-list",list)}
   }, [])
   const [head,setHead]=useState<typeof import("./head-renderer")>()
   useEffect(()=>{if(open&&visibleProducts.some(p=>p.faceModel))import("./head-renderer").then(setHead)},[open])
@@ -97,6 +101,7 @@ export function LiveFitting({ label = "Probarme con la cámara", src = poloGlb, 
       {running && engine && <div className="viewfinder" ref={listen}><Script type="module" src="/probador/camera.mjs" onError={()=>setMessage("No se pudo cargar el probador. Comprueba tu conexión.")}/>
         {createElement("live-garment",{key:device+photo,"data-photo":photo,"data-fit":calibrate && current.src===src ? JSON.stringify(fit) : undefined,"data-ease":ease,"data-device":device,ref:(node: HTMLElement & {createRenderer?: (canvas: HTMLCanvasElement)=>unknown} | null)=>{if(node){node.createRenderer=canvas=>new engine.WearableRenderer(canvas);if(head)Object.assign(node,{createHead:(canvas:HTMLCanvasElement)=>new head.HeadRenderer(canvas)})}}, "data-src":accessory?"":current.src,"data-glasses":head?specs:"","data-hat":head?cap:""})}</div>}
       {!accessory && running && message==="Seguimiento activo" && <p className="text-sm">{width ? `Ancho estimado entre hombros: ${width} cm. ${sizes.length===1 ? "Talla orientativa según la tabla: "+sizes[0].size : "Sin equivalencia de talla confirmada para esta prenda."}` : "Mira de frente y mantén los hombros visibles para estimar su ancho."}</p>}
+      {running && !photo && (specs || cap) && handError && <p role="status">El seguimiento de manos no está disponible. Los accesorios pueden cubrir tus dedos.</p>}
       <p className="fit-status" role="status">{running?message:"Cámara detenida."}</p>
       {running && <div className="flex items-center justify-between gap-2">
         {!accessory&&<label>Holgura <select className="bg-background" value={ease} onChange={event=>setEase(event.target.value)}>

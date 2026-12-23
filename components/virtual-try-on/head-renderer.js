@@ -1,3 +1,4 @@
+import { HandOccluder } from "./hand-occluder"
 import { LensReflection } from "./lens-reflection"
 import { HeadLight } from "./head-light"
 import { HeadFit } from "./head-fit"
@@ -71,6 +72,8 @@ export class HeadRenderer {
     room.dispose()
     this.camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 4000)
     this.camera.position.z = 2000
+    this.hands = new HandOccluder()
+    this.scene.add(this.hands)
     this.head = new T.Group()
     this.fit = new HeadFit()
     this.lighting = new HeadLight()
@@ -146,14 +149,29 @@ export class HeadRenderer {
       },
     )
   }
-  draw(result, glasses, hat, w, h, frame) {
+  draw(result, glasses, hat, w, h, frame, hands) {
     this.load("glasses", glasses)
     this.load("hat", hat)
     const pts = result.faceLandmarks[0],
       matrix = result.facialTransformationMatrixes[0]
     const active = Object.values(this.parts).filter((p) => p.url)
-    if (!pts || !matrix || !active.every((p) => p.object)) {
+    const now = performance.now()
+    const loaded = active.every(p => p.object)
+    // A palm over the eyes can briefly hide facial landmarks. Hold the last
+    // pose only during nearby hand contact, never a previous video frame.
+    if (
+      (!pts || !matrix) && loaded && this.ready && now - this.lastPose < 180 &&
+      w === this.fit.width && h === this.fit.height
+    ) {
+      this.hands.update(hands, w, h, this.fit, this.camera)
+      if (this.hands.visible) {
+        this.renderer.render(this.scene, this.camera)
+        return "Seguimiento activo"
+      }
+    }
+    if (!pts || !matrix || !loaded) {
       this.reflection.clear()
+      this.hands.visible = false
       this.renderer.clear()
       this.ready = false
       return active.some((p) => p.failed)
@@ -176,9 +194,10 @@ export class HeadRenderer {
       this.camera.updateProjectionMatrix()
     }
     if (!this.ready) this.fit = new HeadFit()
-    const pose = this.fit.update(pts, matrix.data, w, h, performance.now())
+    const pose = this.fit.update(pts, matrix.data, w, h, now)
     if (!pose) {
       this.reflection.clear()
+      this.hands.visible = false
       this.renderer.clear()
       this.ready = false
       return "Encuadra tu rostro"
@@ -189,7 +208,8 @@ export class HeadRenderer {
     this.parts.glasses?.object?.position.copy(pose.glasses)
     this.parts.hat?.object?.position.copy(pose.hat)
     this.bridge = pts[168]
-    const now = performance.now()
+    this.lastPose = now
+    this.hands.update(hands, w, h, pose, this.camera)
     this.lighting.update(this, now)
     if (glasses) this.reflection.update(frame, pts, now)
     else this.reflection.clear()
@@ -213,6 +233,7 @@ export class HeadRenderer {
   dispose() {
     this.dead = true
     this.reflection.clear()
+    this.hands.dispose()
     this.keyLight.shadow.dispose()
     dispose(this.head)
     this.panorama?.dispose()
