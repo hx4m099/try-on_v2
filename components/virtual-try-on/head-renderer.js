@@ -1,3 +1,4 @@
+import { LensReflection } from "./lens-reflection"
 import { HeadLight } from "./head-light"
 import { HeadFit } from "./head-fit"
 import { finishFabric } from "./fabric"
@@ -6,12 +7,13 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
 
 // Soften the lenses against the live image and add more tint at the brow.
-function finishMaterial(node) {
+function finishMaterial(node, reflection) {
   if (!node.isMesh) return
   const material = node.material
   node.castShadow = material.name !== "Smoke"
   node.receiveShadow = true
   if (material.name === "Smoke") {
+    reflection.attach(material)
     material.side = T.DoubleSide
     material.transparent = true
     material.depthWrite = false
@@ -72,6 +74,7 @@ export class HeadRenderer {
     this.head = new T.Group()
     this.fit = new HeadFit()
     this.lighting = new HeadLight()
+    this.reflection = new LensReflection()
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = T.PCFShadowMap
     this.shadow = new T.ShadowMaterial({ opacity: .16, depthWrite: false })
@@ -130,7 +133,7 @@ export class HeadRenderer {
           dispose(scene)
           return
         }
-        scene.traverse(finishMaterial)
+        scene.traverse(node => finishMaterial(node, this.reflection))
         part.object = scene
         if (slot === "hat") {
           scene.scale.set(.91, .89, 1)
@@ -143,13 +146,14 @@ export class HeadRenderer {
       },
     )
   }
-  draw(result, glasses, hat, w, h) {
+  draw(result, glasses, hat, w, h, frame) {
     this.load("glasses", glasses)
     this.load("hat", hat)
     const pts = result.faceLandmarks[0],
       matrix = result.facialTransformationMatrixes[0]
     const active = Object.values(this.parts).filter((p) => p.url)
     if (!pts || !matrix || !active.every((p) => p.object)) {
+      this.reflection.clear()
       this.renderer.clear()
       this.ready = false
       return active.some((p) => p.failed)
@@ -174,6 +178,7 @@ export class HeadRenderer {
     if (!this.ready) this.fit = new HeadFit()
     const pose = this.fit.update(pts, matrix.data, w, h, performance.now())
     if (!pose) {
+      this.reflection.clear()
       this.renderer.clear()
       this.ready = false
       return "Encuadra tu rostro"
@@ -184,7 +189,10 @@ export class HeadRenderer {
     this.parts.glasses?.object?.position.copy(pose.glasses)
     this.parts.hat?.object?.position.copy(pose.hat)
     this.bridge = pts[168]
-    this.lighting.update(this, performance.now())
+    const now = performance.now()
+    this.lighting.update(this, now)
+    if (glasses) this.reflection.update(frame, pts, now)
+    else this.reflection.clear()
     const {x = 0, y = 0} = this.lighting.current ?? {}
     const light = this.keyLight
     const extent = pose.scale * .25
@@ -204,6 +212,7 @@ export class HeadRenderer {
   }
   dispose() {
     this.dead = true
+    this.reflection.clear()
     this.keyLight.shadow.dispose()
     dispose(this.head)
     this.panorama?.dispose()

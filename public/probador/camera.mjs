@@ -131,9 +131,12 @@ class LiveGarment extends HTMLElement {
             }else{
               this.headCanvas.style.visibility='visible'
               const face=this.face.detectForVideo(captured,performance.now())
-              faceStatus=this.headView.draw(face,glasses,hat,captured.width,captured.height)
+              faceStatus=this.headView.draw(face,glasses,hat,captured.width,captured.height,captured)
             }
-          }else if(this.headCanvas)this.headCanvas.style.visibility='hidden'
+          }else if(this.headCanvas){
+            this.headCanvas.style.visibility='hidden'
+            this.headView?.reflection?.clear()
+          }
           if(!src){
             canvas.style.visibility=captured.style.visibility='hidden'
             this.report(faceStatus||'Selecciona un accesorio')
