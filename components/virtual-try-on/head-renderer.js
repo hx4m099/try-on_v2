@@ -1,3 +1,4 @@
+import { HeadFit } from "./head-fit"
 import { finishFabric } from "./fabric"
 import * as T from "three"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
@@ -66,14 +67,24 @@ export class HeadRenderer {
     this.camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 4000)
     this.camera.position.z = 2000
     this.head = new T.Group()
-    const mask = new T.Mesh(
-      new T.SphereGeometry(1, 32, 24),
-      new T.MeshBasicMaterial({ colorWrite: false }),
-    )
-    mask.scale.set(0.068, 0.1, 0.082)
-    mask.position.set(0, 0.006, -0.093)
-    mask.renderOrder = -1
-    this.head.add(mask)
+    this.fit = new HeadFit()
+    // Depth only. Separate the brow and skull so the far arm of the
+    // glasses disappears without cutting through the near lens.
+    const occlude = (x, y, z, rx, ry, rz) => {
+      const mask = new T.Mesh(
+        new T.SphereGeometry(1, 32, 24),
+        new T.MeshBasicMaterial({ colorWrite: false }),
+      )
+      mask.scale.set(rx, ry, rz)
+      mask.position.set(x, y, z)
+      mask.renderOrder = -1
+      this.head.add(mask)
+    }
+    occlude(0, -.025, -.073, .068, .095, .067)
+    occlude(0, .002, -.097, .071, .096, .088)
+    for (const side of [-1, 1]) {
+      occlude(side * .068, -.026, -.112, .009, .023, .018)
+    }
     this.scene.add(this.head, new T.HemisphereLight(0xffffff, 0xcfc9bf, 2))
     const light = new T.DirectionalLight(0xffffff, 3)
     light.position.set(1, 2, 3)
@@ -103,8 +114,7 @@ export class HeadRenderer {
         scene.traverse(finishMaterial)
         part.object = scene
         if (slot === "hat") {
-          scene.position.set(0, 0.059, -0.091)
-          scene.scale.y = 0.89
+          scene.scale.set(.91, .89, 1)
         }
         this.head.add(scene)
       },
@@ -142,18 +152,18 @@ export class HeadRenderer {
       })
       this.camera.updateProjectionMatrix()
     }
-    const q = new T.Quaternion()
-      .setFromRotationMatrix(new T.Matrix4().fromArray(matrix.data))
-      .normalize()
-    const point = (i) =>
-      new T.Vector3((pts[i].x - 0.5) * w, (0.5 - pts[i].y) * h, -pts[i].z * w)
-    const bridge = point(168)
-    bridge.z = 0
-    const scale = point(234).distanceTo(point(454)) / 0.143
-    const t = this.ready ? 0.46 : 1
-    this.head.quaternion.slerp(q, t)
-    this.head.position.lerp(bridge, t)
-    this.head.scale.lerp(new T.Vector3().setScalar(scale), t)
+    if (!this.ready) this.fit = new HeadFit()
+    const pose = this.fit.update(pts, matrix.data, w, h, performance.now())
+    if (!pose) {
+      this.renderer.clear()
+      this.ready = false
+      return "Encuadra tu rostro"
+    }
+    this.head.quaternion.copy(pose.rotation)
+    this.head.position.copy(pose.position)
+    this.head.scale.setScalar(pose.scale)
+    this.parts.glasses?.object?.position.copy(pose.glasses)
+    this.parts.hat?.object?.position.copy(pose.hat)
     this.ready = true
     this.renderer.render(this.scene, this.camera)
     return "Seguimiento activo"
