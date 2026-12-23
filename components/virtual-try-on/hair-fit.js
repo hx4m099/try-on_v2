@@ -1,3 +1,4 @@
+import { hairCrop } from "./fringe.js"
 import {
   Box3,
   DataTexture,
@@ -126,30 +127,6 @@ export class HairFit {
   height = 0
   target = { width: 0, height: 0 }
 
-  attachArm(material) {
-    // Only the temples can be behind side hair. Leave the bridge,
-    // reflective lenses and the hat in front of the scalp.
-    material.onBeforeCompile = (shader) => {
-      shader.uniforms.hairMask = this.mask
-      shader.uniforms.hairMatrix = this.projection
-      shader.uniforms.hasHairMask = this.active
-      shader.vertexShader =
-        "uniform mat4 hairMatrix; varying vec3 hairUV;\n" +
-        shader.vertexShader.replace(
-          "#include <begin_vertex>",
-          `#include <begin_vertex>
-        hairUV=vec3((hairMatrix*vec4(position,1.)).xy,position.z);`,
-        )
-      shader.fragmentShader =
-        "uniform sampler2D hairMask; uniform bool hasHairMask; varying vec3 hairUV;\n" +
-        shader.fragmentShader.replace(
-          "#include <clipping_planes_fragment>",
-          `#include <clipping_planes_fragment>
-        if(hasHairMask && hairUV.z < -.032 && texture2D(hairMask,hairUV.xy).r > .6) discard;`,
-        )
-    }
-  }
-
   start() {
     try {
       this.worker = new Worker("/probador/hair-worker.js")
@@ -169,7 +146,7 @@ export class HairFit {
 
   accept(data, sample) {
     const { bytes, width, height } = data
-    const { projection, glasses, rotation } = sample
+    const { projection, rotation } = sample
     if (
       Math.abs(projection.elements[10]) > 0.85 &&
       Math.abs(projection.elements[6]) < 0.4
@@ -184,9 +161,7 @@ export class HairFit {
       this.mask.value = texture
     } else old.image.data = bytes
     this.mask.value.needsUpdate = true
-    this.projection.value
-      .copy(projection)
-      .multiply(new Matrix4().makeTranslation(glasses))
+    this.projection.value.copy(projection)
     this.orientation = rotation
     this.updated = performance.now()
   }
@@ -206,24 +181,18 @@ export class HairFit {
     this.height = lerp(this.height, this.target.height, blend)
     if (!frame || this.disabled || blocked) return
     if (!this.worker) this.start()
-    if (!this.ready || now - this.last < 160) return
+    const turning =
+      this.orientation && this.orientation.angleTo(pose.rotation) > 0.08
+    if (!this.ready || now - this.last < (turning ? 58 : 95)) return
     this.last = now
     this.ready = false
-    this.pending = {
-      projection: headProjection(pose),
-      glasses: pose.glasses.clone(),
-      rotation: pose.rotation.clone(),
-    }
-    const ratio = 256 / Math.max(frame.width, frame.height)
+    const { x, y, size, projection } = hairCrop(pose, headProjection(pose))
+    this.pending = { projection, rotation: pose.rotation.clone() }
     try {
-      this.canvas ??= new OffscreenCanvas(1, 1)
-      const w = Math.round(frame.width * ratio),
-        h = Math.round(frame.height * ratio)
-      if (this.canvas.width !== w || this.canvas.height !== h) {
-        this.canvas.width = w
-        this.canvas.height = h
-      }
-      this.canvas.getContext("2d").drawImage(frame, 0, 0, w, h)
+      this.canvas ??= new OffscreenCanvas(320, 320)
+      this.canvas
+        .getContext("2d")
+        .drawImage(frame, x, y, size, size, 0, 0, 320, 320)
       const bitmap = this.canvas.transferToImageBitmap()
       this.worker.postMessage(bitmap, [bitmap])
     } catch {

@@ -1,3 +1,5 @@
+import { createFringe, hairCrop } from "../components/virtual-try-on/fringe.js"
+import { refineHair } from "../public/probador/hair-edge.mjs"
 import test from "node:test"
 import assert from "node:assert/strict"
 import { BoxGeometry, Mesh, Group, Quaternion, Vector3 } from "three"
@@ -107,4 +109,59 @@ test("La copa corta gana altura sin bajar el borde del sombrero", () => {
   assert.ok(Math.abs(bounds.min.y + 0.02) < 1e-6)
   hat.geometry.dispose()
   hat.material.dispose()
+})
+
+test("El recorte no desplaza el flequillo al girar junto al borde", () => {
+  for (const yaw of [0, 0.8, -0.8]) {
+    const pose = head()
+    pose.position.set(160, -30, 0)
+    pose.rotation.setFromAxisAngle(new Vector3(0, 1, 0), yaw)
+    const full = headProjection(pose)
+    const crop = hairCrop(pose, full)
+    const strand = new Vector3(0.038, 0.014, 0.019)
+    const video = strand.clone().applyMatrix4(full)
+    const local = strand.clone().applyMatrix4(crop.projection)
+    assert.ok(
+      Math.abs(local.x * crop.size + crop.x - video.x * pose.width) < 1e-5,
+    )
+    assert.ok(
+      Math.abs(local.y * crop.size + crop.y - video.y * pose.height) < 1e-5,
+    )
+  }
+})
+
+test("La máscara solo escribe profundidad por delante de los cristales y detrás de la visera", () => {
+  const hair = new HairFit()
+  const mesh = createFringe(hair, true)
+  assert.ok(mesh.material.depthWrite && !mesh.material.colorWrite)
+  assert.equal(mesh.material.uniforms.hairMask, hair.mask)
+  const points = mesh.geometry.attributes.position
+  for (let i = 0; i < points.count; i++) {
+    if (Math.abs(points.getX(i)) < 0.065) {
+      assert.ok(points.getZ(i) > 0.012)
+      assert.ok(points.getZ(i) < 0.04)
+    }
+  }
+  mesh.geometry.dispose()
+  mesh.material.dispose()
+})
+
+test("El borde sigue pelo claro y oscuro sin rellenar huecos ni borrar píxeles seguros", () => {
+  const w = 31,
+    h = 31
+  const index = 15 * w + 15
+  for (const hairColor of [30, 220]) {
+    const confidence = new Float32Array(w * h)
+    const rgba = new Uint8ClampedArray(w * h * 4)
+    for (let i = 0; i < w * h; i++) {
+      const hair = i % w <= 15
+      confidence[i] = hair ? 1 : 0
+      rgba.fill(hair ? hairColor : 250 - hairColor, 4 * i, 4 * i + 3)
+    }
+    confidence[index] = confidence[index + 1] = 0.5
+    const refined = refineHair(confidence, rgba, w, h)
+    assert.ok(refined[index] > 175 && refined[index + 1] < 80)
+    assert.equal(refined[index - 3], 255)
+    assert.equal(refined[index + 3], 0)
+  }
 })

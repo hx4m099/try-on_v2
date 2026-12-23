@@ -169,9 +169,11 @@ class LiveGarment extends HTMLElement {
             this.headCanvas.style.visibility='hidden'
             this.headView?.reflection?.clear()
           }
+          // Composite occlusions against the same frame used to track the face.
+          const syncHead = head?.ready && (head.hands.visible || head.hair.active.value)
           if(!src){
             canvas.style.visibility='hidden'
-            captured.style.visibility=head?.hands?.visible?'visible':'hidden'
+            captured.style.visibility=syncHead?'visible':'hidden'
             this.report(faceStatus||'Selecciona un accesorio')
             schedule();return
           }
@@ -182,7 +184,7 @@ class LiveGarment extends HTMLElement {
             view.ease=Number(this.dataset.ease || 1)
             const status=view.draw(pts,world,this.dataset.src,video.videoWidth,video.videoHeight)
             canvas.style.visibility=status==='Seguimiento activo'?'visible':'hidden'
-            captured.style.visibility=(status==='Seguimiento activo'||head?.hands?.visible)?'visible':'hidden'
+            captured.style.visibility=(status==='Seguimiento activo'||syncHead)?'visible':'hidden'
             canvas.style.opacity='1'
             const [left,right]=[world[11],world[12]]
             const width=Math.hypot(left.x-right.x,left.y-right.y,left.z-right.z)*100
@@ -195,7 +197,7 @@ class LiveGarment extends HTMLElement {
             }else this.widths=[]
             this.report(status==="Seguimiento activo"&&faceStatus?faceStatus:status)
           }else {
-            captured.style.visibility=head?.hands?.visible?'visible':'hidden'
+            captured.style.visibility=syncHead?'visible':'hidden'
             canvas.style.opacity='0'
             view.filtered=null
             view.cloth?.reset()

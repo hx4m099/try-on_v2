@@ -1,3 +1,4 @@
+import { createFringe } from "./fringe"
 import { HairFit, prepareCrown, seatHat } from "./hair-fit"
 import { HandOccluder } from "./hand-occluder"
 import { LensReflection } from "./lens-reflection"
@@ -78,6 +79,8 @@ export class HeadRenderer {
     this.head = new T.Group()
     this.fit = new HeadFit()
     this.hair = new HairFit()
+    this.fringe = createFringe(this.hair, this.renderer.getContext().getContextAttributes()?.antialias)
+    this.head.add(this.fringe)
     this.lighting = new HeadLight()
     this.reflection = new LensReflection()
     this.renderer.shadowMap.enabled = true
@@ -139,11 +142,11 @@ export class HeadRenderer {
           return
         }
         if (slot === "hat") prepareCrown(scene)
+        // Paint the cap first, then the depth-only fringe, then the glasses.
+        // This keeps the solid visor intact even where it dips below the band.
         scene.traverse(node => {
           finishMaterial(node, this.reflection)
-          if (slot === "glasses" && node.isMesh && node.material.name !== "Smoke") {
-            this.hair.attachArm(node.material)
-          }
+          if (node.isMesh && slot === "glasses") node.renderOrder = 2
         })
         part.object = scene
         this.head.add(scene)
@@ -221,6 +224,8 @@ export class HeadRenderer {
     this.hair.update(frame, pose, now, this.hands.visible)
     const hatModel = this.parts.hat?.object
     if (hatModel) seatHat(hatModel, pose.hat, this.hair.width, this.hair.height)
+    this.fringe.visible = this.hair.active.value
+    this.fringe.material.uniforms.band.value = hatModel ? hatModel.position.y + .003 : .055
     this.lighting.update(this, now)
     if (glasses) this.reflection.update(frame, pts, now)
     else this.reflection.clear()
