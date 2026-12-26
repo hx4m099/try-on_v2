@@ -2,7 +2,7 @@ import { byKey, hiddenProductIds, visibleCategories, initialProducts } from "@/l
 import { NextRequest, NextResponse } from "next/server"
 
 import { ensureAdmin, getAuthenticatedUser } from "@/lib/auth/session"
-import { getSupabaseAdminClient } from "@/lib/supabase/server"
+import { getSupabaseAdminClient, previewCatalog } from "@/lib/supabase/server"
 import { productPayloadSchema } from "@/lib/schemas/product"
 import { resolveInventoryLocation } from "./location-helpers"
 import { syncLensAsset, syncLensAssets } from "./lens-helpers"
@@ -28,6 +28,8 @@ export const runtime = "nodejs"
 export async function GET(request: NextRequest) {
   const search = request.nextUrl.searchParams.get("search")?.trim()
   const categoryId = request.nextUrl.searchParams.get("categoryId")?.trim()
+  const localCatalog = () => NextResponse.json({ data: initialProducts.filter(p => (!categoryId || p.categoria_id === categoryId) && (!search || p.nombre.toLowerCase().includes(search.toLowerCase()))) })
+  if (previewCatalog) return localCatalog()
   const supabase = getSupabaseAdminClient()
 
   let query = supabase.from("prendas").select(PRODUCT_SELECT.replace("categorias:categoria_id (", "categorias:categoria_id!inner (")).in("categorias.nombre", visibleCategories.map(c => c.name)).order("nombre")
@@ -41,7 +43,7 @@ export async function GET(request: NextRequest) {
 
   const { data, error } = await query
   if (error) {
-    return NextResponse.json({ data: initialProducts.filter(p => (!categoryId || p.categoria_id === categoryId) && (!search || p.nombre.toLowerCase().includes(search.toLowerCase()))) })
+    return localCatalog()
   }
 
   const products = (data ?? []).map(mapProduct).filter(row => !hiddenProductIds.has(row.id))

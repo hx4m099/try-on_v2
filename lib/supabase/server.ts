@@ -15,3 +15,7 @@ export const getSupabaseAdminClient = () => {
   }
   return supabaseInstance
 }
+
+// Only the public, read-only collection can be previewed without credentials.
+export const previewCatalog = process.env.NODE_ENV === "development"
+  && !process.env.NEXT_PUBLIC_SUPABASE_URL && !process.env.SUPABASE_URL

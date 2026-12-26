@@ -43,7 +43,7 @@ export function HomeCatalog() {
     return () => { carousel.off("select", update).off("reInit", update) }
   }, [carousel, category, visible.length])
   return <section id="coleccion" className="store-collection" aria-labelledby="collection-title">
-    <header className="collection-heading"><h2 id="collection-title">La colección.</h2>
+    <header className="collection-heading"><h2 id="collection-title">La <em>colección.</em></h2>
       <div className="collection-arrows" role="group" aria-label="Recorrer las prendas">
         <button disabled={edge.start} onClick={() => carousel?.scrollPrev(Boolean(reduced))} aria-label="Prenda anterior"><ArrowLeft size={18}/></button>
         <button disabled={edge.end} onClick={() => carousel?.scrollNext(Boolean(reduced))} aria-label="Prenda siguiente"><ArrowRight size={18}/></button>

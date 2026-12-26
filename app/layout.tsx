@@ -8,6 +8,7 @@ import "./globals.css"
 import "./season.css"
 import "./shop.css"
 import "./edition.css"
+import "./studio.css"
 import { Suspense } from "react"
 
 export const metadata: Metadata = {
@@ -31,6 +32,19 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es" suppressHydrationWarning>
+      <head>
+        {/* Decide before first paint. Without JS the store is visible immediately. */}
+        <script dangerouslySetInnerHTML={{ __html: `
+          try {
+            if (location.pathname === "/" && !location.hash &&
+              (new URLSearchParams(location.search).get("intro") === "1" ||
+               !sessionStorage.getItem("tryon.studio.entry"))) {
+              document.documentElement.dataset.entry = String(performance.now())
+              setTimeout(() => delete document.documentElement.dataset.entry, 2500)
+            }
+          } catch {}
+        ` }} />
+      </head>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <CartProvider><SiteMotion><Suspense>

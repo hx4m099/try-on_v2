@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 
 import { getAuthenticatedUser } from "@/lib/auth/session"
 import { productEventSchema } from "@/lib/schemas/analytics"
-import { getSupabaseAdminClient } from "@/lib/supabase/server"
+import { getSupabaseAdminClient, previewCatalog } from "@/lib/supabase/server"
 
 export const runtime = "nodejs"
 
@@ -17,6 +17,7 @@ export async function POST(request: NextRequest) {
 
   const { productId, eventType, metadata } = result.data
 
+  if (previewCatalog) return new NextResponse(null, { status: 204 })
   const supabase = getSupabaseAdminClient()
   const user = await getAuthenticatedUser()
 

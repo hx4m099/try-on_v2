@@ -2,10 +2,15 @@ import { DeferredCollection } from "@/components/storefront/deferred-collection"
 import Link from "next/link"
 import { Hero } from "@/components/storefront/hero"
 
+import { StudioEntry } from "@/components/storefront/studio-entry"
+import { turntable } from "@/lib/assortment"
+
+const intro = turntable("blazer-cruzado")
 
 export default function HomePage() {
   return (
     <main className="store-home">
+      {intro && <StudioEntry frames={intro.frames}/>}
       <Hero />
       <DeferredCollection />
 

@@ -113,7 +113,7 @@ export function PhotoRack() {
     return row ? [{...product,name:row.nombre,price:row.valor_unitario??product.price}] : []
   })
   return <section id="perchero" data-debug={debug} className="photo-rack" aria-labelledby="rack-title">
-    <header><h2 id="rack-title">El perchero.</h2><Link className="rack-link" href="/productos?perchero=1">Explorar la sala <ArrowUpRight size={15}/></Link></header>
+    <header><h2 id="rack-title">El <em>perchero.</em></h2><Link className="rack-link" href="/productos?perchero=1">Explorar la sala <ArrowUpRight size={15}/></Link></header>
     <div className="atelier-rail">{[0,2].map(start=><div key={start} className="rail-bay">
       <Bracket/><Bracket end/>{garments.slice(start,start+2).map((product,i)=><RackPiece key={product.id} product={product} index={start+i}/>)}
     </div>)}</div>

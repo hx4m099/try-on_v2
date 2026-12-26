@@ -2,7 +2,7 @@ import { byKey, hiddenProductIds, visibleCategories, productRow } from "@/lib/as
 import { NextRequest, NextResponse } from "next/server"
 
 import { ensureAdmin, getAuthenticatedUser } from "@/lib/auth/session"
-import { getSupabaseAdminClient } from "@/lib/supabase/server"
+import { getSupabaseAdminClient, previewCatalog } from "@/lib/supabase/server"
 import { productUpdateSchema } from "@/lib/schemas/product"
 import { syncLensAsset, syncLensAssets } from "../lens-helpers"
 import { resolveInventoryLocation } from "../location-helpers"
@@ -31,6 +31,7 @@ export async function GET(_request: NextRequest, { params }: { params: ProductPa
   const { id } = await params
   const entry = byKey(id)
   if ((!entry && !/^[a-f0-9-]{36}$/i.test(id)) || hiddenProductIds.has(id)) return NextResponse.json({ message: "Producto no disponible" }, {status:404})
+  if (previewCatalog && entry) return NextResponse.json({ data: productRow(entry) })
   const supabase = getSupabaseAdminClient()
   const { data, error } = await supabase
     .from("prendas")

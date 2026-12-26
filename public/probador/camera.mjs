@@ -9,6 +9,19 @@ async function detector(mode) {
 }
 
 class LiveGarment extends HTMLElement {
+  // A face-only fitting needs neither the pose model nor its WebGL context.
+  async startTorso(canvas){
+    if(this.poseLoading || this.poseFailed || this.view)return
+    this.poseLoading=true
+    try{
+      const model=await detector('VIDEO')
+      if(this.cancelled){model.close();return}
+      this.model=model
+      this.view=this.createRenderer(canvas)
+    }catch{
+      this.poseFailed=true
+    }
+  }
   async startHead(){
     if(this.headLoading||this.face||this.headFailed)return
     this.headLoading=true
@@ -60,6 +73,7 @@ class LiveGarment extends HTMLElement {
     this.start().catch(error=>{
       if(this.cancelled)return
       this.release()
+      this.dispatchEvent(new Event('camera-error',{bubbles:true}))
       const messages={NotAllowedError:'Permite el acceso a la cámara para probar la prenda.',NotFoundError:'No se encontró una cámara.',NotReadableError:'La cámara está ocupada o no se puede abrir.'}
       this.report(messages[error.name] || 'No se pudo iniciar el seguimiento. Revisa la conexión y la compatibilidad del navegador.')
     })
@@ -81,18 +95,19 @@ class LiveGarment extends HTMLElement {
         devices:devices.filter(d=>d.kind==='videoinput').map(d=>({id:d.deviceId,label:d.label}))
       }}))
     }).catch(()=>{})
-    track.onended=()=>{if(!this.cancelled)this.report('La cámara se desconectó. Selecciona otra o vuelve a iniciarla.')}
+    track.onended=()=>{
+      if(this.cancelled)return
+      this.release()
+      this.dispatchEvent(new Event('camera-error',{bubbles:true}))
+      this.report('La cámara se desconectó. Selecciona otra o vuelve a iniciarla.')
+    }
     const video=document.createElement('video'),canvas=document.createElement('canvas')
     canvas.style.visibility="hidden"
     video.autoplay=true;video.playsInline=true;video.muted=true;video.srcObject=stream
     this.replaceChildren(video,canvas)
     await video.play()
     if(this.cancelled)return
-    this.report('Preparando el seguimiento corporal…')
-    const model=await detector('VIDEO')
-    if(this.cancelled){model.close();return}
-    this.model=model
-    const view=this.view=this.createRenderer(canvas)
+    if(this.dataset.src)this.startTorso(canvas)
     const captured=document.createElement('canvas')
     const capture=captured.getContext('2d',{alpha:false})
     captured.style.visibility='hidden'
@@ -113,9 +128,10 @@ class LiveGarment extends HTMLElement {
     const frame=()=>{
       if(this.cancelled)return
       try{
-        if(!document.hidden && video.readyState>=2 && video.currentTime-previous>=.03){
+        if(!document.hidden && !this.dataset.preview && video.readyState>=2 && video.currentTime-previous>=.03){
           slow=performance.now()-lastFrame>50 ? slow+1 : 0
-          if(slow>=12){view.renderer.shadowMap.enabled=false;view.lowQuality=true}
+          const view=this.view
+          if(view && slow>=12){view.renderer.shadowMap.enabled=false;view.lowQuality=true}
           lastFrame=performance.now()
           previous=video.currentTime
           const head = (this.dataset.glasses || this.dataset.hat) ? this.headView : null
@@ -130,14 +146,14 @@ class LiveGarment extends HTMLElement {
             if(checkExposure){
               lastSample=lastFrame
               const mean=rgba.reduce((sum,value,i)=>sum+(i%4===3?0:value),0)/(16*12*3*255)
-              view.sun.intensity=1.1+mean*1.8
+              if(view)view.sun.intensity=1.1+mean*1.8
               // Use the existing tiny, local exposure sample for both renderers.
               let contrast=0
               for(let i=0;i<rgba.length;i+=4){
                 contrast+=((i/4)%16<8?-1:1)*(rgba[i]+rgba[i+1]+rgba[i+2])
               }
               const direction=Math.max(-1,Math.min(1,contrast/(96*3*100)))
-              view.lightX=direction*1.6-.55
+              if(view)view.lightX=direction*1.6-.55
               const dark=!rgba.some((value,index)=>index%4!==3 && value>12)
               darkFrames=dark ? darkFrames+1 : 0
             }
@@ -177,7 +193,12 @@ class LiveGarment extends HTMLElement {
             this.report(faceStatus||'Selecciona un accesorio')
             schedule();return
           }
-          const result=model.detectForVideo(captured,performance.now())
+          if(!view){
+            this.startTorso(canvas)
+            this.report(this.poseFailed?'Seguimiento corporal no disponible. Prueba con otro navegador.':'Preparando el seguimiento corporal…')
+            schedule();return
+          }
+          const result=this.model.detectForVideo(captured,performance.now())
           const pts=result.landmarks[0],world=result.worldLandmarks[0]
           if(pts && world && Math.max(pts[11].visibility,pts[12].visibility)>.45 && Math.max(pts[23].visibility,pts[24].visibility)>.4){
             view.fit=this.dataset.fit ? JSON.parse(this.dataset.fit) : undefined
@@ -204,12 +225,12 @@ class LiveGarment extends HTMLElement {
             this.report('Encuadra hombros y cintura')
           }
         }
-        if(performance.now()-lastFrame>3500){
+        if(!this.dataset.preview && performance.now()-lastFrame>3500){
           captured.style.visibility=canvas.style.visibility="hidden"
           this.report('No llegan imágenes de la cámara. Selecciona otra cámara o vuelve a iniciarla.')
         }
         schedule()
-      }catch{this.release();this.report('Se interrumpió el seguimiento. Detén y vuelve a iniciar la cámara.')}
+      }catch{this.release();this.dispatchEvent(new Event('camera-error',{bubbles:true}));this.report('Se interrumpió el seguimiento. Detén y vuelve a iniciar la cámara.')}
     }
     frame()
   }
@@ -253,7 +274,7 @@ class LiveGarment extends HTMLElement {
     const ctx=out.getContext('2d')
     ctx.save();if(!this.dataset.photo){ctx.translate(out.width,0);ctx.scale(-1,1)}
     ctx.drawImage(this.capture,0,0)
-    if(this.dataset.src){
+    if(this.dataset.src && this.view){
       this.view.renderer.render(this.view.scene,this.view.camera)
       ctx.drawImage(this.output,0,0,out.width,out.height)
     }
@@ -262,8 +283,7 @@ class LiveGarment extends HTMLElement {
       ctx.drawImage(this.headCanvas,0,0,out.width,out.height)
     }
     ctx.restore();ctx.font='bold 18px sans-serif';ctx.fillStyle='white';ctx.fillText('TryOn',15,out.height-15)
-    const link=document.createElement('a')
-    link.href=out.toDataURL('image/jpeg',.93);link.download='TryOn.jpg';link.click()
+    return out.toDataURL("image/jpeg",.93)
   }
   release(){
     this.cancelled=true

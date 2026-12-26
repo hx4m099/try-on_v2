@@ -2,31 +2,70 @@
 
 import { useRef, useState } from "react"
 import Link from "next/link"
-import { motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion"
+import { ZoomIn, ZoomOut } from "lucide-react"
+import { useScroll } from "framer-motion"
 import { byKey, publicPath, turntable } from "@/lib/assortment"
+import { wearableUrl } from "@/lib/wearable"
+import { LiveFitting } from "@/components/virtual-try-on/live-fitting"
+import { Product360 } from "./product-360"
 
 const slug = "buzo-oversize-piedra"
 const hoodie = turntable(slug)
-import { Product360 } from "./product-360"
-import { useReducedMotion } from "./use-reduced-motion"
+const item = byKey(slug)
+const camera = wearableUrl(null, item?.sku)
+const descriptions = [
+  "Felpa de algodón y capucha amplia.",
+  "La manga cae desde el hombro.",
+  "La capucha descansa sobre la espalda.",
+  "El volumen del corte lateral.",
+]
 
 export function FeaturedLook() {
   const ref = useRef<HTMLElement>(null)
-  const { scrollYProgress } = useScroll({target: ref, offset: ["start start", "end end"]})
-  const {scrollYProgress:arrival}=useScroll({target:ref,offset:["start end","start start"]})
-  const roomOpacity=useTransform(arrival,[.12,.85],[0,1])
-  const reduced = useReducedMotion()
-  const [view, setView] = useState(0)
-  useMotionValueEvent(scrollYProgress, "change", value => setView(Math.round(value * 4)))
-  if (!hoodie || !byKey(slug)) return null
-  return <section id="buzo-piedra" className="featured-look" ref={ref} aria-labelledby="featured-title">
-    <div className="look-stage"><motion.div className="look-backdrop" aria-hidden style={{opacity:reduced?1:roomOpacity}}/>
-      <div className="look-story"><p>Buzos / Corte oversize</p>
-        <h2 id="featured-title">Buzo <br/><em>piedra.</em></h2>
-        <p key={reduced ? "static" : view} className="look-angle">{reduced ? "Arrastra para explorar el corte." : ["Algodón gris piedra y capucha recogida.", "La manga cae desde el hombro.", "La capucha descansa sobre la espalda.", "El volumen, de lado.", "Vista frontal del buzo."][view]}</p>
-        <Link href={publicPath(slug)}>Ver en el catálogo ↗</Link>
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] })
+  const [angle, setAngle] = useState(0)
+  const [zoom, setZoom] = useState(false)
+  const side = Math.round(angle / 90) % 4
+  if (!hoodie || !item) return null
+  return (
+    <section id="buzo-piedra" className="featured-look" ref={ref} aria-labelledby="featured-title">
+      <div className="look-stage">
+        <div className="look-story">
+          <p>Buzos / Corte oversize</p>
+          <h2 id="featured-title">
+            Buzo <br />
+            <em>piedra.</em>
+          </h2>
+          <p key={side} className="look-angle">
+            {descriptions[side]}
+          </p>
+          <div className="look-actions">
+            {camera && <LiveFitting src={camera} name={item.name} label="Probar con cámara" />}
+            <Link href={publicPath(slug)}>Ver en el catálogo ↗</Link>
+          </div>
+        </div>
+        <div
+          className="look-photo"
+          data-zoom={zoom}
+          onPointerMove={(event) => {
+            if (!zoom || event.pointerType !== "mouse") return
+            const node = event.currentTarget
+            const rect = node.getBoundingClientRect()
+            node.style.setProperty(
+              "--focus",
+              (100 * (event.clientX - rect.left)) / rect.width +
+                "% " +
+                (100 * (event.clientY - rect.top)) / rect.height +
+                "%",
+            )
+          }}
+        >
+          <Product360 {...hoodie} onAngle={setAngle} progress={scrollYProgress} />
+          <button className="study-zoom" type="button" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
+            {zoom ? <ZoomOut size={17} /> : <ZoomIn size={17} />} {zoom ? "Vista completa" : "Ver de cerca"}
+          </button>
+        </div>
       </div>
-      <div className="look-photo"><Product360 {...hoodie} progress={scrollYProgress}/></div>
-    </div>
-  </section>
+    </section>
+  )
 }

@@ -13,7 +13,7 @@ export function PointerEffects() {
       active = null
     }
     function move(event: PointerEvent) {
-      const element = (event.target as Element).closest<HTMLElement>(".collection-image,.gallery-actions a,.gallery-piece")
+      const element = (event.target as Element).closest<HTMLElement>(".collection-image,.gallery-actions a,.gallery-piece,.studio-object")
       if (active !== element) reset()
       if (!element) return
       active = element

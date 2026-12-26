@@ -8,7 +8,7 @@ import { isSeedProduct } from "@/lib/studio-collection"
 import { TransitionLink as Link } from "@/components/storefront/transition-link"
 import { useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { Camera, ChevronDown, SlidersHorizontal } from "lucide-react"
+import { ArrowUpRight, Camera, ChevronDown, SlidersHorizontal } from "lucide-react"
 
 import { apiFetch } from "@/lib/api-client"
 import { LiveFitting } from "@/components/virtual-try-on/live-fitting"
@@ -231,7 +231,15 @@ export default function ProductosPage() {
     <div className="min-h-screen bg-background">
 
       <main className="container mx-auto px-4 py-8">
-        <header className="catalog-masthead edition-enter"><div className="folio">TryOn &nbsp; / &nbsp; Colección</div><h1>{cameraOnly ? "Con cámara" : "Catálogo"}</h1><p>{cameraOnly ? "Elige una pieza y activa la cámara en su ficha." : "Prendas y accesorios para combinar a tu manera."}</p></header>
+        <header className="catalog-masthead edition-enter studio-banner">
+          <div>
+            <h1>{cameraOnly ? <>Con <em>cámara</em></> : <>La <em>colección</em></>}</h1>
+            <p>{cameraOnly ? "Prueba una pieza o combina varias en el probador." : "Prendas y accesorios para combinar a tu manera."}</p>
+          </div>
+          <button type="button" aria-pressed={cameraOnly} onClick={()=>setCameraOnly(!cameraOnly)}>
+            <Camera size={18}/>{cameraOnly ? "Ver todo el catálogo" : "Solo con cámara"}
+          </button>
+        </header>
         <div className="flex flex-col lg:flex-row">
           {/* Sidebar Filters - Desktop */}
           <aside 
@@ -622,9 +630,10 @@ export default function ProductosPage() {
               </div>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-                {allProducts.map((producto) => (
+                {allProducts.map((producto) => {
+                  const camera = wearableUrl(producto.metadata, producto.sku)
+                  return <article className="piece-wrapper" key={producto.id}>
                   <Link
-                    key={producto.id}
                     href={publicPath(producto.id)}
                     className="group block min-w-0 h-full"
                     onMouseEnter={() => setHoveredCard(producto.id)}
@@ -648,11 +657,6 @@ export default function ProductosPage() {
                           {producto.nuevo && !producto.destacado && (
                             <Badge className="bg-primary text-primary-foreground border-0 shadow-lg text-[10px] md:text-xs">
                               Nuevo
-                            </Badge>
-                          )}
-                          {wearableUrl(producto.metadata, producto.sku) && (
-                            <Badge className="border-transparent bg-foreground text-background text-[10px] md:text-xs">
-                              <Camera className="mr-1 h-3 w-3" /> Con cámara
                             </Badge>
                           )}
                         </div>
@@ -691,13 +695,15 @@ export default function ProductosPage() {
                             {formatCurrency(producto.valor_unitario)}
                           </span>
                           <span className="text-sm text-muted-foreground">
-                            Ver
+                            <ArrowUpRight size={18} aria-hidden />
                           </span>
                         </div>
                       </div>
                     </div>
                   </Link>
-                ))}
+                  {camera && <LiveFitting src={camera} name={producto.nombre} label="Con cámara" />}
+                  </article>
+                })}
               </div>
             )}
 
@@ -707,7 +713,7 @@ export default function ProductosPage() {
             {!loading && !loadError && allProducts.length === 0 && (
               <div className="text-center py-24">
                 <h3 className="font-display text-2xl font-bold text-foreground mb-2">No se encontraron productos</h3>
-                {cameraOnly ? <div className="space-y-4"><p>Esta selección todavía no tiene prendas preparadas para la cámara.</p><LiveFitting label="Probar la cámara con una muestra" /></div> : <p className="text-muted-foreground">Intenta ajustar los filtros de búsqueda</p>}
+                {cameraOnly ? <div className="space-y-4"><p>Esta selección todavía no tiene prendas preparadas para la cámara.</p><Button onClick={()=>setCameraOnly(false)}>Incluir piezas sin cámara</Button></div> : <p className="text-muted-foreground">Intenta ajustar los filtros de búsqueda</p>}
               </div>
             )}
           </div>

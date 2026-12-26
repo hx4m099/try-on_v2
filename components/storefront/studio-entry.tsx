@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { createPortal } from "react-dom"
 import Image from "next/image"
 import { compactFrame, decodeFrame } from "./orbit-images"
 
@@ -13,6 +12,7 @@ export function StudioEntry({ frames }: { frames: string[] }) {
 
   const startedHere = useRef(false)
   useEffect(() => {
+    if (location.hash) return
     const forced = new URLSearchParams(location.search).get("intro") === "1"
     try {
       if (!forced && !startedHere.current && sessionStorage.getItem(sessionKey)) return
@@ -27,7 +27,8 @@ export function StudioEntry({ frames }: { frames: string[] }) {
   useEffect(() => {
     if (!present) return
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
-    const start = performance.now()
+    const start = Number(document.documentElement.dataset.entry) || performance.now()
+    delete document.documentElement.dataset.entry
     const timers: number[] = []
     let active = true
     let opening = false
@@ -50,12 +51,15 @@ export function StudioEntry({ frames }: { frames: string[] }) {
     window.addEventListener("pointerdown", finish, true)
     window.addEventListener("keydown", finish, true)
     // Reveal even when the network stalls. The poster is already in the HTML.
-    later(reveal, reduce ? 250 : 1770)
-    const stride = matchMedia("(max-width: 700px)").matches ? 2 : 1
-    const first = [0, stride, stride * 2].map(i => decodeFrame(compactFrame(frames[i])))
-    Promise.all(first).then(() => {
-      if (active) later(reveal, Math.max(0, (reduce ? 120 : 1030) - (performance.now() - start)))
-    }).catch(() => { if (active) reveal() })
+    later(reveal, Math.max(0, (reduce ? 250 : 1770) - (performance.now() - start)))
+    const first = [2, 3, 1].map((i) => decodeFrame(compactFrame(frames[i])))
+    Promise.all(first)
+      .then(() => {
+        if (active) later(reveal, Math.max(0, (reduce ? 120 : 1030) - (performance.now() - start)))
+      })
+      .catch(() => {
+        if (active) reveal()
+      })
     return () => {
       active = false
       timers.forEach(clearTimeout)
@@ -64,10 +68,16 @@ export function StudioEntry({ frames }: { frames: string[] }) {
     }
   }, [present, frames])
 
-  if (!present) return null
-  return createPortal(<div className="studio-entry" data-phase={retracting ? "retracting" : "drawing"} aria-hidden="true">
-    <div className="entry-imprint">
-      <Image className="entry-logo" src="/logo.png" width={500} height={500} alt="" loading="eager"/>
+  return (
+    <div
+      className="studio-entry"
+      data-show={present}
+      data-phase={retracting ? "retracting" : "drawing"}
+      aria-hidden="true"
+    >
+      <div className="entry-imprint">
+        <Image className="entry-logo" src="/logo.png" width={500} height={500} alt="" loading="eager" />
+      </div>
     </div>
-  </div>, document.body)
+  )
 }

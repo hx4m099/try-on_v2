@@ -31,7 +31,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { LoginDialog } from "@/components/auth/login-dialog"
 import { AccountSelectionDialog } from "@/components/auth/account-selection-dialog"
 import {CartIcon} from "@/components/shop/cart"
@@ -240,11 +240,11 @@ export function Navbar() {
         <div className="flex items-center justify-between">
           {/* Logo */}
           <Link href={userRole === "admin" ? "/dashboard" : "/"} className="flex items-center gap-2" aria-label="TryOn" prefetch={true}>
-            <Image src="/logo.png" alt="Logo de TryOn" width={50} height={32} className="object-contain h-8 w-auto" priority />
+            <Image src="/logo.png" alt="Logo de TryOn" width={96} height={96} className="object-contain h-8 w-auto" priority />
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-6">
+          <div className="hidden lg:flex items-center gap-6 nav-links">
             {links.map((link) => (
               <Link
                 key={link.href}
@@ -398,8 +398,8 @@ export function Navbar() {
             )}
 
             {!userRole && (
-              <Link href="/login" prefetch={true}>
-                <Button className="rounded-full bg-primary px-5 text-primary-foreground hover:bg-primary/90">Acceder</Button>
+              <Link href="/login" className="nav-signin" prefetch={true}>
+                <User size={17} strokeWidth={1.65}/> Acceder
               </Link>
             )}
 
