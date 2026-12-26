@@ -1,9 +1,10 @@
-import { Manage } from "@/components/shop/manage"
-export default function Page() {
-  return (
-    <main className="mx-auto max-w-3xl px-5 py-28">
-      <h1 className="text-4xl">Pedidos</h1>
-      <Manage mode="admin" />
-    </main>
-  )
+import { redirect } from "next/navigation"
+import { getAuthenticatedUser } from "@/lib/auth/session"
+import { OrdersWorkspace } from "./orders-workspace"
+import "./orders.css"
+
+export default async function OrdersPage() {
+  const user = await getAuthenticatedUser()
+  if (user?.role !== "admin") redirect("/")
+  return <OrdersWorkspace />
 }

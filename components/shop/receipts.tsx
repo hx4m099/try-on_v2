@@ -13,20 +13,9 @@ import {
   Trash2,
 } from "lucide-react"
 import { demoLines } from "@/lib/demo-shop"
-import { money, type Quote } from "./cart"
+import { money } from "./cart"
+import { readReceipts, receiptsKey, type Receipt } from "@/lib/academic-receipts"
 import styles from "./receipts.module.css"
-
-type Receipt = Quote & { id: string; created: string }
-const key = "tryon:academic-receipts"
-
-function read(): Receipt[] {
-  const entries = JSON.parse(localStorage.getItem(key) ?? "[]")
-  return Array.isArray(entries) ? entries : []
-}
-
-export function saveReceipt(order: Receipt) {
-  localStorage.setItem(key, JSON.stringify([order, ...read()].slice(0, 30)))
-}
 
 function SuccessMark() {
   return (
@@ -155,6 +144,8 @@ function Ticket({ order, detail }: { order: Receipt; detail: boolean }) {
         </div>
         <div className={styles.totals}>
           <h2>Resumen</h2>
+          {order.status && <p>Estado simulado · {order.status}</p>}
+          {order.tracking && <p className="break-words">Guía de prueba · {order.tracking}</p>}
           <dl>
             <div>
               <dt>Subtotal</dt>
@@ -206,7 +197,7 @@ export function Receipts({ id }: { id?: string }) {
   const [orders, set] = useState<Receipt[]>()
   useEffect(() => {
     try {
-      set(read())
+      set(readReceipts())
     } catch {
       set([])
     }
@@ -258,7 +249,7 @@ export function Receipts({ id }: { id?: string }) {
                   "¿Borrar todos los comprobantes de prueba de este navegador?",
                 )
               ) {
-                localStorage.removeItem(key)
+                localStorage.removeItem(receiptsKey)
                 set([])
               }
             }}

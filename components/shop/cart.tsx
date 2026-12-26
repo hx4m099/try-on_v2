@@ -176,8 +176,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   )
 }
 export function CartIcon() {
-  const { show, items } = useCart(),
-    n = items.reduce((a, l) => a + l.qty, 0)
+  const { show, items } = useCart()
+  // La barra se hidrata por separado. El carrito puede haber leído el almacenamiento local antes.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  const n = mounted ? items.reduce((a, l) => a + l.qty, 0) : 0
   return (
     <button
       id="bag"

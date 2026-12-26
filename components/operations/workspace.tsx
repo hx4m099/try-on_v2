@@ -60,6 +60,9 @@ export function Metric({
   note,
   href,
   currency,
+  action,
+  active,
+  threads,
 }: {
   icon: LucideIcon
   label: string
@@ -67,10 +70,13 @@ export function Metric({
   note?: ReactNode
   href?: string
   currency?: boolean
+  action?: () => void
+  active?: boolean
+  threads?: boolean
 }) {
   const content = (
     <>
-      {currency && <Threads />}
+      {(threads || currency) && <Threads />}
       <span className="work-label">
         <Icon size={18} strokeWidth={1.6} />
         {label}
@@ -83,6 +89,12 @@ export function Metric({
       {note && <span className="work-note">{note}</span>}
     </>
   )
+  if (action)
+    return (
+      <button className="work-metric" type="button" aria-pressed={active} onClick={action}>
+        {content}
+      </button>
+    )
   if (href?.startsWith("#"))
     return (
       <a className="work-metric" href={href}>

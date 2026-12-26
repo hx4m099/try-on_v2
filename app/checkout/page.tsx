@@ -2,7 +2,7 @@
 import { useCart, money } from "@/components/shop/cart"
 import { demoQuote, makeReceipt } from "@/lib/demo-shop"
 import { useState } from "react"
-import { saveReceipt } from "@/components/shop/receipts"
+import { saveReceipt } from "@/lib/academic-receipts"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 const regions =

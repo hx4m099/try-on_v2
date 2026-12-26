@@ -1,14 +1,16 @@
 import { ensureAdmin, getAuthenticatedUser } from "@/lib/auth/session"
 import { getSupabaseAdminClient } from "@/lib/supabase/server"
+import { orderStates, priorStatus, validDispatch, type Order } from "@/lib/orders"
 import { z } from "zod"
 const fail = (message: string, status = 400) => Response.json({ message }, { status })
 export async function GET(req: Request) {
   const user = await getAuthenticatedUser()
   if (!user) return fail("Inicia sesión para consultar tus pedidos.", 401)
   const db = getSupabaseAdminClient()
-  const admin = new URL(req.url).searchParams.has("admin")
+  const params = new URL(req.url).searchParams
+  const admin = params.has("admin")
   if (admin && user.role !== "admin") return fail("Acceso restringido", 403)
-  const view = admin ? new URL(req.url).searchParams.get("view") : null
+  const view = admin ? params.get("view") : null
   // Las vistas de gestión no necesitan descargar los contactos ni las direcciones de pedidos.
   if (view === "settings") {
     const settings = await db.from("shop_settings").select("standard,express,shipping").single()
@@ -25,6 +27,42 @@ export async function GET(req: Request) {
     ])
     if (variants.error || products.error) return fail("Variantes no disponibles", 503)
     return Response.json({ orders: [], variants: variants.data, products: products.data })
+  }
+  if (view === "orders") {
+    const offset = Number(params.get("offset") ?? 0)
+    if (!Number.isSafeInteger(offset) || offset < 0) return fail("Página de pedidos inválida.")
+    const result = await db
+      .from("shop_orders")
+      .select("id,status,created,total,contact,tracking,items,shipping,discount", { count: "exact" })
+      .order("created", { ascending: false })
+      .order("id", { ascending: false })
+      .range(offset, offset + 79)
+    if (result.error) return fail("No pudimos consultar los pedidos de la tienda.", 503)
+
+    const orders = result.data.map((row) => ({ ...row, source: "shop" })) as Order[]
+    const skus = [...new Set(orders.flatMap((order) => order.items.map((item) => item.sku)))]
+    const locations: Record<string, string> = {}
+    let missingLocations = false
+    // Limitar el tamaño de la URL de PostgREST y no descargar el inventario completo.
+    for (let start = 0; start < skus.length; start += 50) {
+      const { data, error } = await db
+        .from("shop_variants")
+        .select("sku,inventario_items(ubicacion)")
+        .in("sku", skus.slice(start, start + 50))
+      if (error) {
+        missingLocations = true
+        break
+      }
+      for (const row of data) {
+        const linked = row.inventario_items as { ubicacion: string } | { ubicacion: string }[] | null
+        const location = Array.isArray(linked) ? linked[0]?.ubicacion : linked?.ubicacion
+        if (location) locations[row.sku] = location
+      }
+    }
+    return Response.json(
+      { orders, locations, missingLocations, total: result.count ?? orders.length },
+      { headers: { "Cache-Control": "private, no-store" } },
+    )
   }
   if (view === "dashboard") {
     const [orders, variants] = await Promise.all([
@@ -72,7 +110,9 @@ const schema = z.union([
   }),
   z.object({
     id: z.string().uuid(),
-    status: text,
+    status: z.enum(["En preparación", "Enviado", "Entregado"]),
+    from: z.enum(orderStates).optional(),
+    previousTracking: z.string().nullable().optional(),
     tracking: z.string().trim().max(120),
   }),
 ])
@@ -130,21 +170,20 @@ export async function POST(req: Request) {
       }
     }
   } else {
-    const prior: Record<string, string> = {
-      "En preparación": "Pagado",
-      Enviado: "En preparación",
-      Entregado: "Enviado",
-    }
-    if (!Object.hasOwn(prior, d.status) || (d.status === "Enviado" && !d.tracking))
-      return fail("Revisa el estado y la guía.")
-    const { error } = await db
+    const from = d.from ?? priorStatus[d.status]
+    if (!validDispatch(from, d.status, d.tracking)) return fail("Revisa el estado y la guía.")
+    let query = db
       .from("shop_orders")
       .update({ status: d.status, tracking: d.tracking })
       .eq("id", d.id)
-      .eq("status", prior[d.status])
-      .select("id")
-      .single()
-    if (error) return fail("Transición no permitida. Actualiza el pedido.")
+      .eq("status", from)
+    // Evita que dos gestores sobrescriban una guía editada en paralelo.
+    if (d.previousTracking === null) query = query.is("tracking", null)
+    else if (d.previousTracking !== undefined) query = query.eq("tracking", d.previousTracking)
+    const { data, error } = await query.select("id,status,tracking").maybeSingle()
+    if (error) return fail("No pudimos guardar el pedido. Vuelve a intentarlo.", 503)
+    if (!data) return fail("Otro usuario cambió este pedido. Actualiza la lista antes de continuar.", 409)
+    return Response.json({ ok: true, order: data })
   }
   return Response.json({ ok: true })
 }

@@ -31,23 +31,22 @@ const next: Record<string, string> = {
   Enviado: "Entregado",
 }
 const date = (iso: string) => new Date(iso).toLocaleDateString("sv-SE", { timeZone: "America/Bogota" })
-export function Manage({ mode }: { mode: "mine" | "admin" | "settings" | "dashboard" | "stock" }) {
+export function Manage({ mode }: { mode: "settings" | "dashboard" | "stock" }) {
   const [data, set] = useState<Data>(),
     [message, say] = useState(""),
     [filter, choose] = useState(""),
     [counter, reload] = useState(0),
     [sku, select] = useState("")
-  const admin = mode !== "mine"
   useEffect(() => {
     const controller = new AbortController()
-    fetch("/api/shop/manage" + (admin ? "?admin=1&view=" + mode : ""), { signal: controller.signal })
+    fetch("/api/shop/manage?admin=1&view=" + mode, { signal: controller.signal })
       .then((r) => r.json())
       .then((d) => (d.message ? say(d.message) : set(d)))
       .catch(() => {
         if (!controller.signal.aborted) say("No se pudo conectar.")
       })
     return () => controller.abort()
-  }, [admin, counter, mode])
+  }, [counter, mode])
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const res = await fetch("/api/shop/manage", {
@@ -57,7 +56,7 @@ export function Manage({ mode }: { mode: "mine" | "admin" | "settings" | "dashbo
     say((await res.json()).message || "Cambios guardados")
     if (res.ok) reload((n) => n + 1)
   }
-  if (!data && admin)
+  if (!data)
     return (
       <div className="work-sub" role="status">
         {message || "Consultando la tienda…"}{" "}
@@ -73,12 +72,6 @@ export function Manage({ mode }: { mode: "mine" | "admin" | "settings" | "dashbo
           </button>
         )}
       </div>
-    )
-  if (!data)
-    return (
-      <p role="status">
-        {message || "Consultando…"} {message && !admin && <Link href="/login">Iniciar sesión</Link>}
-      </p>
     )
   const { orders, settings } = data
   const variants = data.variants ?? []
@@ -157,7 +150,7 @@ export function Manage({ mode }: { mode: "mine" | "admin" | "settings" | "dashbo
       </div>
     )
   return (
-    <section className={admin && mode !== "admin" ? "shop work-sheet" : "shop grid gap-4 py-5 min-w-0"}>
+    <section className="shop work-sheet">
       {message && (
         <p role="status" className="mb-3">
           {message}
@@ -180,7 +173,7 @@ export function Manage({ mode }: { mode: "mine" | "admin" | "settings" | "dashbo
           </label>
           <button>Guardar tarifas</button>
         </form>
-      ) : mode === "stock" ? (
+      ) : (
         <details>
           <summary>Stock por variante · {low.length} alertas</summary>
           <form key={filter} onSubmit={save} className="grid md:grid-cols-2 gap-3 py-4">
@@ -256,69 +249,6 @@ export function Manage({ mode }: { mode: "mine" | "admin" | "settings" | "dashbo
             <button>Guardar variante</button>
           </form>
         </details>
-      ) : (
-        <>
-          <label>
-            Estado
-            <select value={filter} onChange={(e) => choose(e.target.value)}>
-              <option value="">Todos</option>
-              {[...new Set(orders.map((o) => o.status))].map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-          </label>
-          {!orders.length && <p>Aún no tienes pedidos.</p>}
-          {orders
-            .filter((o) => !filter || filter === o.status)
-            .map((o) => (
-              <article className="rounded-2xl p-5 border grid gap-3 break-words" key={o.id}>
-                <strong>
-                  {date(o.created)} · {o.status} · {money(o.total)}
-                </strong>
-                <small>{o.id}</small>
-                {o.items.map((i) => (
-                  <div key={i.sku}>
-                    {i.qty} × {i.name} · {i.color} · {i.size} · {money(i.price * i.qty)}
-                    {admin && (
-                      <p>
-                        Ubicación de prendas ·{" "}
-                        {variants.find((v) => v.sku === i.sku)?.inventario_items?.ubicacion}
-                      </p>
-                    )}
-                  </div>
-                ))}
-                <p>
-                  {o.contact.name} · {o.contact.address}, {o.contact.city} · {o.contact.phone}
-                </p>
-                {o.tracking && <p>Guía de envío · {o.tracking}</p>}
-                {admin && next[o.status] && (
-                  <form className="grid gap-2 print:hidden" onSubmit={save}>
-                    <input type="hidden" name="id" value={o.id} />
-                    <input type="hidden" name="status" value={next[o.status]} />
-                    <input
-                      aria-label="Guía"
-                      name="tracking"
-                      placeholder="Transportadora y guía"
-                      required={o.status === "En preparación"}
-                      defaultValue={o.tracking || ""}
-                    />
-                    <button>Pasar a {next[o.status]}</button>
-                  </form>
-                )}
-                <button
-                  className="print:hidden"
-                  onClick={(e) => {
-                    const a = e.currentTarget.closest("article")!
-                    a.classList.add("print-order")
-                    window.print()
-                    a.classList.remove("print-order")
-                  }}
-                >
-                  Imprimir resumen
-                </button>
-              </article>
-            ))}
-        </>
       )}
     </section>
   )
