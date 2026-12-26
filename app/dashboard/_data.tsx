@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react"
 import { Banknote, Boxes, Eye } from "lucide-react"
+import { ensureAdmin } from "@/lib/auth/session"
 import { redirect } from "next/navigation"
 
 import type { DashboardExportData } from "@/components/dashboard/dashboard-export-sheet"
@@ -7,20 +8,6 @@ import type { DashboardFiltersInput, DemandTrendPoint, InventoryFlowPoint, Produ
 import { getDashboardOverview, getReportsOverview } from "@/lib/services/analytics.server"
 
 const COMMON_TIMEZONE: Intl.DateTimeFormatOptions["timeZone"] = "America/Bogota"
-
-export const DASHBOARD_SECTION_ITEMS = [
-  { id: "resumen", label: "Resumen", href: "/dashboard" },
-  { id: "analytics", label: "Analítica", href: "/dashboard/analytics" },
-  { id: "probador", label: "Probador", href: "/dashboard/probador" },
-  { id: "inventario", label: "Inventario", href: "/dashboard/inventario" },
-  { id: "demanda", label: "Demanda", href: "/dashboard/demanda" },
-  { id: "catalogo", label: "Catálogo", href: "/dashboard/catalogo" },
-  { id: "alertas", label: "Alertas", href: "/dashboard/alertas" },
-  { id: "operaciones", label: "Operaciones", href: "/dashboard/operaciones" },
-] as const
-
-export type DashboardSectionLink = typeof DASHBOARD_SECTION_ITEMS[number]
-export type DashboardSectionId = DashboardSectionLink["id"]
 
 export type DashboardPageSearchParams = Record<string, string | string[] | undefined>
 
@@ -65,6 +52,7 @@ export const formatShortDate = (value: string) => {
   return new Intl.DateTimeFormat("es-CO", {
     day: "numeric",
     month: "short",
+    timeZone: "UTC",
   }).format(date)
 }
 
@@ -109,46 +97,6 @@ export const parseFiltersFromSearchParams = (searchParams?: DashboardPageSearchP
   return filters
 }
 
-const FALLBACK_INVENTORY_FLOW: InventoryFlowPoint[] = [
-  { date: "2024-01-05", inbound: 120, outbound: 80 },
-  { date: "2024-01-12", inbound: 150, outbound: 90 },
-  { date: "2024-01-19", inbound: 140, outbound: 110 },
-  { date: "2024-01-26", inbound: 160, outbound: 120 },
-  { date: "2024-02-02", inbound: 170, outbound: 115 },
-  { date: "2024-02-09", inbound: 180, outbound: 130 },
-  { date: "2024-02-16", inbound: 190, outbound: 140 },
-  { date: "2024-02-23", inbound: 210, outbound: 150 },
-]
-
-const FALLBACK_TRYON_TREND: TryOnTrendPoint[] = [
-  { date: "2024-01-05", sessions: 45, items: 110 },
-  { date: "2024-01-12", sessions: 52, items: 118 },
-  { date: "2024-01-19", sessions: 60, items: 130 },
-  { date: "2024-01-26", sessions: 66, items: 145 },
-  { date: "2024-02-02", sessions: 70, items: 152 },
-  { date: "2024-02-09", sessions: 74, items: 160 },
-  { date: "2024-02-16", sessions: 79, items: 172 },
-  { date: "2024-02-23", sessions: 83, items: 185 },
-]
-
-const FALLBACK_DEMAND_TREND: DemandTrendPoint[] = [
-  { date: "2024-01-05", views: 820, tryons: 210 },
-  { date: "2024-01-12", views: 860, tryons: 225 },
-  { date: "2024-01-19", views: 910, tryons: 240 },
-  { date: "2024-01-26", views: 950, tryons: 255 },
-  { date: "2024-02-02", views: 980, tryons: 265 },
-  { date: "2024-02-09", views: 1010, tryons: 278 },
-  { date: "2024-02-16", views: 1050, tryons: 292 },
-  { date: "2024-02-23", views: 1085, tryons: 304 },
-]
-
-const FALLBACK_PRODUCT_TRAFFIC: ProductTrafficItem[] = [
-  { type: "view", label: "Vistas", count: 5200 },
-  { type: "tryon", label: "Try-ons", count: 1480 },
-  { type: "favorite", label: "Favoritos", count: 640 },
-  { type: "share", label: "Compartidos", count: 320 },
-]
-
 export type OverviewCardDefinition = {
   id: "inventory-value" | "available-units" | "tryon"
   label: string
@@ -160,29 +108,12 @@ export type OverviewCardDefinition = {
   accent: string
 }
 
-export type SummaryHighlight = {
-  id: string
-  label: string
-  value: string
-  helper: string
-  variant: "primary" | "success" | "danger"
-}
-
-export type TrafficPalette = Record<string, { bg: string; text: string }>
-
 export type DashboardContext = {
   filters: DashboardFiltersInput
   overview: Awaited<ReturnType<typeof getDashboardOverview>>
   reportsOverview: Awaited<ReturnType<typeof getReportsOverview>>
-  panelClass: string
-  sectionNavItems: readonly DashboardSectionLink[]
   overviewCards: readonly OverviewCardDefinition[]
-  resumenHighlights: readonly SummaryHighlight[]
-  inventoryHighlights: readonly OverviewCardDefinition[]
-  analyticsHighlights: readonly OverviewCardDefinition[]
-  probadorHighlights: readonly OverviewCardDefinition[]
   quickTryOnStats: { id: string; label: string; value: string }[]
-  trafficColors: TrafficPalette
   demandTrendData: DemandTrendPoint[]
   productTrafficData: ProductTrafficItem[]
   tryOnSummary: Awaited<ReturnType<typeof getDashboardOverview>>["tryOn"]["summary"]
@@ -190,18 +121,13 @@ export type DashboardContext = {
   inventoryFlowData: InventoryFlowPoint[]
   inboundTotal: number
   outboundTotal: number
-  hasTryOnTrend: boolean
   conversionRate: number
   conversionRateLabel: string
   tryOnTrendData: TryOnTrendPoint[]
-  hasDemandTrend: boolean
-  hasProductTraffic: boolean
   stockHealth: number
   trafficTotal: number
   criticalAlerts: number
-  topProductPeak: number
   categoriesPreview: Awaited<ReturnType<typeof getDashboardOverview>>["categories"]
-  lowStockPreview: Awaited<ReturnType<typeof getDashboardOverview>>["inventory"]["lowStock"]
   inventoryStatusSummary: { label: string; value: number }[]
   locationDistribution: {
     label: string
@@ -240,6 +166,9 @@ export type DashboardContext = {
 export const loadDashboardContext = async (
   searchParams?: DashboardPageSearchParams | Promise<DashboardPageSearchParams>,
 ): Promise<DashboardContext> => {
+  // El layout y la página se pueden ejecutar en paralelo. Autorizar antes de leer las métricas.
+  const { user } = await ensureAdmin()
+  if (!user || user.role !== "admin") redirect("/")
   const resolvedSearchParams = await Promise.resolve(searchParams ?? {})
   const filters = parseFiltersFromSearchParams(resolvedSearchParams)
 
@@ -254,16 +183,12 @@ export const loadDashboardContext = async (
     throw error
   })
 
-  const panelClass = "operations-glass rounded-3xl border border-slate-100 dark:border-slate-800/70 bg-white dark:bg-slate-900/80 shadow-[0_25px_60px_-12px_rgba(15,23,42,0.18)] backdrop-blur-sm"
-  const hasInventoryFlow = overview.inventoryFlow.length > 0
-  const hasTryOnTrend = overview.tryOn.trend.length > 0
-  const hasDemandTrend = overview.demandTrend.length > 0
-  const hasProductTraffic = overview.productTraffic.length > 0
+  const hasInventoryFlow = overview.inventoryFlow.some(point => point.inbound || point.outbound)
 
-  const inventoryFlowData = hasInventoryFlow ? overview.inventoryFlow : FALLBACK_INVENTORY_FLOW
-  const tryOnTrendData = hasTryOnTrend ? overview.tryOn.trend : FALLBACK_TRYON_TREND
-  const demandTrendData = hasDemandTrend ? overview.demandTrend : FALLBACK_DEMAND_TREND
-  const productTrafficData = hasProductTraffic ? overview.productTraffic : FALLBACK_PRODUCT_TRAFFIC
+  const inventoryFlowData = overview.inventoryFlow
+  const tryOnTrendData = overview.tryOn.trend
+  const demandTrendData = overview.demandTrend
+  const productTrafficData = overview.productTraffic
 
   const trafficTotal = productTrafficData.reduce((total, item) => total + item.count, 0)
   const totalViews = productTrafficData.find((item) => item.type === "view")?.count ?? 0
@@ -280,12 +205,6 @@ export const loadDashboardContext = async (
   const turnoverRate = overview.metrics.totalStockUnits > 0 ? (outboundTotal / overview.metrics.totalStockUnits) * 100 : 0
   const stockChangeRate = overview.metrics.totalStockUnits > 0 ? ((inboundTotal - outboundTotal) / overview.metrics.totalStockUnits) * 100 : 0
   const criticalAlerts = overview.inventory.lowStock.filter((item) => item.status === "critical").length
-  const topProductPeak = overview.topProducts.reduce((acc, product) => {
-    const total = product.views + product.tryons + product.favorites + product.shares
-    return total > acc ? total : acc
-  }, 0) || 1
-
-  const lowStockPreview = overview.inventory.lowStock.slice(0, 4)
   const categoriesPreview = overview.categories.slice(0, 5)
   const tryOnSummary = overview.tryOn.summary
   const reportsPreview = reportsOverview.recentReports.slice(0, 4)
@@ -344,47 +263,12 @@ export const loadDashboardContext = async (
     },
   ]
 
-  const inventoryHighlights = overviewCards.filter((card) => card.id === "inventory-value" || card.id === "available-units")
-  const probadorHighlights = overviewCards.filter((card) => card.id === "tryon")
-  const analyticsHighlights = [...probadorHighlights]
-
-  const resumenHighlights: SummaryHighlight[] = [
-    {
-      id: "traffic-total",
-      label: "Interacciones registradas",
-      value: formatNumber(trafficTotal),
-      helper: "Vistas + try-ons del periodo",
-      variant: "primary",
-    },
-    {
-      id: "conversion-rate",
-      label: "Tasa de conversión",
-      value: conversionRateLabel,
-      helper: "Relación try-ons vs vistas",
-      variant: "success",
-    },
-    {
-      id: "critical-alerts",
-      label: "Alertas críticas activas",
-      value: formatNumber(criticalAlerts),
-      helper: "Productos con stock crítico",
-      variant: "danger",
-    },
-  ]
-
   const quickTryOnStats = [
     { id: "sessions", label: "Sesiones", value: formatNumber(tryOnSummary.sessions) },
-    { id: "items", label: "Items escaneados", value: formatNumber(tryOnSummary.items) },
+    { id: "items", label: "Prendas probadas", value: formatNumber(tryOnSummary.items) },
     { id: "duration", label: "Duración promedio", value: formatDuration(tryOnSummary.averageDurationSeconds) },
     { id: "unique", label: "Productos únicos", value: formatNumber(tryOnSummary.uniqueProducts) },
   ]
-
-  const trafficColors: TrafficPalette = {
-    view: { bg: "bg-secondary", text: "text-secondary-foreground" },
-    tryon: { bg: "bg-secondary", text: "text-secondary-foreground" },
-    favorite: { bg: "bg-secondary", text: "text-secondary-foreground" },
-    share: { bg: "bg-secondary", text: "text-secondary-foreground" },
-  }
 
   const exportBadges: string[] = []
   const activeCategory = overview.context.filters.categoryId
@@ -519,7 +403,7 @@ export const loadDashboardContext = async (
       helper: card.helper,
       delta: card.delta,
       deltaTrend: card.deltaValue >= 0 ? "up" : "down",
-      periodLabel: "Mes en curso",
+      periodLabel: "Período seleccionado",
       source: cardSourceMap[card.id],
       progress: cardProgressMap[card.id],
       sparkline: sparklineMap[card.id],
@@ -588,15 +472,8 @@ export const loadDashboardContext = async (
     filters,
     overview,
     reportsOverview,
-    panelClass,
-    sectionNavItems: DASHBOARD_SECTION_ITEMS,
     overviewCards,
-    resumenHighlights,
-    inventoryHighlights,
-    analyticsHighlights,
-    probadorHighlights,
     quickTryOnStats,
-    trafficColors,
     demandTrendData,
     productTrafficData,
     tryOnSummary,
@@ -604,18 +481,13 @@ export const loadDashboardContext = async (
     inventoryFlowData,
     inboundTotal,
     outboundTotal,
-    hasTryOnTrend,
     conversionRate,
     conversionRateLabel,
     tryOnTrendData,
-    hasDemandTrend,
-    hasProductTraffic,
     stockHealth,
     trafficTotal,
     criticalAlerts,
-    topProductPeak,
     categoriesPreview,
-    lowStockPreview,
     inventoryStatusSummary,
     locationDistribution,
     locationAlerts,

@@ -1,10 +1,11 @@
-'use client'
+"use client"
 
-import type { ComponentType } from 'react'
+import { useReducedMotion } from "@/components/storefront/use-reduced-motion"
+import type { ComponentType } from "react"
 
-import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts'
+import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts"
 
-import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart'
+import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart"
 
 type DemandTrendChartPoint = {
   label: string
@@ -13,25 +14,27 @@ type DemandTrendChartPoint = {
 }
 
 type DemandTrendChartProps = {
+  hidden: string
   data: DemandTrendChartPoint[]
 }
 
 const COLORS = {
-  views: '#5f6fff',
-  tryons: '#a855f7',
+  views: "var(--chart-1)",
+  tryons: "var(--chart-2)",
 }
 
-export function DemandTrendChart({ data }: DemandTrendChartProps) {
+export function DemandTrendChart({ data, hidden }: DemandTrendChartProps) {
+  const reduced = useReducedMotion()
   const TooltipComponent = Tooltip as unknown as ComponentType<any>
   const tooltipProps: Record<string, unknown> = {}
-  tooltipProps['content'] = (props: unknown) => <ChartTooltipContent {...(props as any)} />
-  tooltipProps['cursor'] = { strokeDasharray: '4 4' }
+  tooltipProps["content"] = (props: unknown) => <ChartTooltipContent {...(props as any)} />
+  tooltipProps["cursor"] = { strokeDasharray: "4 4" }
 
   return (
     <ChartContainer
       config={{
-        views: { label: 'Vistas', color: COLORS.views },
-        tryons: { label: 'Try-on', color: COLORS.tryons },
+        views: { label: "Vistas", color: COLORS.views },
+        tryons: { label: "Pruebas", color: COLORS.tryons },
       }}
       className="h-[260px]"
     >
@@ -47,36 +50,32 @@ export function DemandTrendChart({ data }: DemandTrendChartProps) {
           </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 3" className="stroke-muted" vertical={false} />
-        <XAxis
-          dataKey="label"
-          tickLine={false}
-          axisLine={false}
-          minTickGap={24}
-        />
-        <YAxis
-          tickLine={false}
-          axisLine={false}
-          tickFormatter={(value) => `${value}`}
-          width={32}
-        />
+        <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={24} />
+        <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => `${value}`} width={32} />
         <TooltipComponent {...(tooltipProps as any)} />
         <Area
+          isAnimationActive={!reduced}
+          animationDuration={600}
           type="monotone"
+          hide={hidden === "views"}
           dataKey="views"
           stroke={COLORS.views}
-          strokeWidth={2}
+          strokeWidth={2.5}
           fill="url(#colorViews)"
-          dot={false}
+          dot={data.length === 1}
           name="Vistas"
         />
         <Area
+          isAnimationActive={!reduced}
+          animationDuration={600}
           type="monotone"
+          hide={hidden === "tryons"}
           dataKey="tryons"
           stroke={COLORS.tryons}
-          strokeWidth={2}
+          strokeWidth={2.5}
           fill="url(#colorTryons)"
-          dot={false}
-          name="Try-on"
+          dot={data.length === 1}
+          name="Pruebas"
         />
       </AreaChart>
     </ChartContainer>

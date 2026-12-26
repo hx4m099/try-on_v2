@@ -22,7 +22,7 @@ export function ProfileCard({ form, email, onChange }: ProfileCardProps) {
           </div>
           <div>
             <CardTitle>Perfil de usuario</CardTitle>
-            <CardDescription>Datos que usaremos en reportes y notificaciones</CardDescription>
+            <CardDescription>Información de contacto para reportes y avisos.</CardDescription>
           </div>
         </div>
       </CardHeader>
@@ -40,7 +40,7 @@ export function ProfileCard({ form, email, onChange }: ProfileCardProps) {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">Correo electrónico</Label>
             <Input id="email" value={email} disabled className="bg-muted text-muted-foreground" />
           </div>
         </div>
@@ -68,9 +68,6 @@ export function ProfileCard({ form, email, onChange }: ProfileCardProps) {
             />
           </div>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Los ajustes de notificaciones y apariencia se guardarán junto con tus datos de perfil.
-        </p>
       </CardContent>
     </Card>
   )

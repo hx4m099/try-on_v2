@@ -1,69 +1,42 @@
+import { formatISO } from "date-fns"
+import { Workspace } from "@/components/operations/workspace"
+import "./dashboard.css"
 import type { ReactNode } from "react"
 
-import type { DashboardContext, DashboardSectionId } from "@/app/dashboard/_data"
+import type { DashboardContext } from "@/app/dashboard/_data"
 import { DashboardFilters } from "@/components/dashboard/dashboard-filters"
 import { DashboardExportButton } from "@/components/dashboard/dashboard-export-button"
-import { DashboardSectionNav } from "@/components/dashboard/dashboard-section-nav"
 
 type DashboardShellProps = {
   context: DashboardContext
-  activeSection: DashboardSectionId
   children: ReactNode
 }
 
-export function DashboardShell({ context, activeSection, children }: DashboardShellProps) {
-  const {
-    overview,
-    exportData,
-    sectionNavItems,
-    activeCategory,
-    activeLocation,
-    statusLabel,
-    periodLabel,
-    updatedLabel,
-  } = context
+export function DashboardShell({ context, children }: DashboardShellProps) {
+  const { overview, exportData, activeCategory, activeLocation, statusLabel, periodLabel, updatedLabel } =
+    context
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-background">
-
-      <main id="dashboard-export-area" className="operations-edition container mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
-        <header className="operations-heading space-y-4 edition-enter">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <div className="h-1 w-8 bg-primary rounded-full" />
-                <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Panel ejecutivo</p>
-              </div>
-              <h1 className="mb-2 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">Operaciones de inventario</h1>
-              <p className="text-lg text-muted-foreground">
-                Existencias, uso del probador y alertas del período.
-              </p>
-            </div>
-            <div className="flex flex-col items-start gap-3 text-xs text-muted-foreground md:items-end">
-              <span className="rounded-full bg-card border border-border px-4 py-1.5 shadow-sm">Actualizado {updatedLabel}</span>
-              <DashboardExportButton exportData={exportData} />
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <span className="rounded-full bg-card border border-border px-4 py-1.5 shadow-sm">Periodo: {periodLabel}</span>
-            {activeCategory ? (
-              <span className="rounded-full bg-secondary px-4 py-1.5 text-secondary-foreground border border-border shadow-sm">Categoría: {activeCategory}</span>
-            ) : null}
-            {activeLocation ? (
-              <span className="rounded-full bg-secondary px-4 py-1.5 text-secondary-foreground border border-border shadow-sm">Ubicación: {activeLocation}</span>
-            ) : null}
-            {statusLabel ? (
-              <span className="rounded-full bg-secondary px-4 py-1.5 text-secondary-foreground border border-border shadow-sm">{statusLabel}</span>
-            ) : null}
-          </div>
-        </header>
-
-        <DashboardFilters filters={overview.context.filters} availableFilters={overview.context.availableFilters} />
-
-        <DashboardSectionNav items={sectionNavItems} activeSection={activeSection} />
-
-        {children}
-      </main>
-    </div>
+    <Workspace
+      id="dashboard-export-area"
+      title="Dashboard"
+      caption={<>{[periodLabel, activeCategory, activeLocation, statusLabel].filter(Boolean).join(" · ")}</>}
+      actions={
+        <>
+          <DashboardFilters
+            filters={{
+              ...overview.context.filters,
+              from: formatISO(new Date(overview.context.filters.from), { representation: "date" }),
+              to: formatISO(new Date(overview.context.filters.to), { representation: "date" }),
+            }}
+            availableFilters={overview.context.availableFilters}
+          />
+          <DashboardExportButton exportData={exportData} />
+        </>
+      }
+    >
+      <div className="dash-body work-reveal">{children}</div>
+      <p className="work-sub mt-6">Última actualización · {updatedLabel}</p>
+    </Workspace>
   )
 }

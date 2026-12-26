@@ -1,0 +1,215 @@
+.stock-controls .work-tools {
+  justify-content: start;
+  margin-block: 0 14px;
+}
+.stock-controls .work-search {
+  max-width: none;
+}
+.stock-controls .work-tools:last-child {
+  justify-content: space-between;
+  margin-bottom: 21px;
+}
+.stock-controls .stock-camera[aria-pressed="true"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.stock-table {
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.stock-head,
+.stock-table .stock-item {
+  display: grid;
+  grid-template-columns: minmax(210px, 2.5fr) 1fr 1fr 1fr 1fr 36px;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 22px;
+}
+.stock-item {
+  font-size: 0.87rem;
+}
+.stock-head {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  background: var(--soft);
+  color: var(--quiet);
+  padding-block: 15px;
+}
+.stock-table .stock-item {
+  border-top: 1px solid var(--line);
+}
+.stock-table .stock-item:focus-within,
+.stock-table .stock-item:hover {
+  background: var(--soft);
+}
+.stock-product,
+.stock-state,
+.stock-units {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.stock-product {
+  font-weight: 580;
+  letter-spacing: -0.016em;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+.stock-product:hover > span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.stock-product small {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 430;
+  color: var(--quiet);
+  letter-spacing: 0.02em;
+  margin-top: 4px;
+}
+.stock-product svg {
+  display: inline;
+  color: var(--ink-copper);
+  margin-right: 5px;
+}
+.stock-category {
+  color: var(--quiet);
+}
+.stock-state {
+  text-transform: capitalize;
+  gap: 7px;
+}
+.stock-units {
+  justify-self: start;
+  gap: 7px;
+  padding-block: 9px;
+  font-weight: 550;
+}
+.stock-units svg {
+  color: var(--quiet);
+  opacity: 0.65;
+}
+.stock-units:hover,
+.stock-units[data-empty="true"],
+.stock-state svg {
+  color: var(--ink-copper);
+}
+.stock-more {
+  border-radius: 50%;
+}
+.stock-price {
+  font-weight: 580;
+}
+.stock-grid > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(252px, 100%), 1fr));
+  gap: 18px;
+}
+.stock-grid .stock-item {
+  background: var(--paper);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  padding: 12px 12px 18px;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 7px 12px;
+  position: relative;
+  align-items: center;
+}
+.stock-grid .stock-product {
+  grid-column: 1/-1;
+  display: grid;
+  font-size: 1.04rem;
+}
+.stock-grid .work-thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.25;
+  padding: 20px;
+}
+.stock-grid .stock-more {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  background: var(--paper);
+}
+.stock-grid .stock-units,
+.stock-grid .stock-state {
+  justify-self: end;
+}
+.stock-variants {
+  margin-top: 20px;
+}
+@media (max-width: 940px) {
+  .stock-head {
+    display: none;
+  }
+  .stock-table .stock-item {
+    position: relative;
+    grid-template-columns: 1fr auto;
+    gap: 4px 9px;
+    padding: 16px;
+  }
+  .stock-table .stock-item:first-child {
+    border: 0;
+  }
+  .stock-table .stock-product {
+    grid-column: 1/-1;
+    margin-right: 33px;
+  }
+  .stock-table .stock-more {
+    position: absolute;
+    top: 18px;
+    right: 12px;
+  }
+  .stock-table .stock-state,
+  .stock-table .stock-units {
+    justify-self: end;
+  }
+  .stock-controls .work-search {
+    flex-basis: 100%;
+  }
+  .stock-controls .work-switch {
+    margin-left: auto;
+  }
+}
+@media (max-width: 610px) {
+  .stock-controls .work-tools {
+    gap: 8px;
+  }
+  .stock-controls .work-search input {
+    font-size: 0.89rem;
+  }
+  .stock-controls .work-select {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.8rem;
+    padding: 0 13px;
+  }
+  .stock-controls .work-select[aria-label="Bodega"] {
+    flex-basis: 100%;
+  }
+  .stock-controls .work-select span {
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .stock-controls .work-choices {
+    border-radius: 18px;
+    background: transparent;
+    border: none;
+    gap: 5px;
+    padding: 0;
+  }
+  .stock-controls .work-choices button {
+    background: var(--paper);
+    border: 1px solid var(--line);
+  }
+  .stock-controls .stock-camera {
+    min-height: 34px;
+    font-size: 0.8rem;
+  }
+}

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { parseISO } from "date-fns"
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib"
 import * as XLSX from "xlsx-js-style"
 
@@ -28,7 +29,7 @@ const plainDateFormatter = new Intl.DateTimeFormat("es-CO", {
 const formatNumber = (value: number) => numberFormatter.format(Math.round(value))
 const formatCurrency = (value: number) => currencyFormatter.format(Math.round(value))
 const formatDateTime = (value: string | Date) => dateTimeFormatter.format(new Date(value))
-const formatPlainDate = (value: string | Date) => plainDateFormatter.format(new Date(value))
+const formatPlainDate = (value: string | Date) => plainDateFormatter.format(typeof value === "string" ? parseISO(value) : value)
 
 const DEFAULT_FILE_BASENAME = "dashboard-tryon"
 

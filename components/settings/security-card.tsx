@@ -18,14 +18,18 @@ interface SecurityCardProps {
 
 export function SecurityCard({ form, onChange, onPasswordSubmit }: SecurityCardProps) {
   const [passwordForm, setPasswordForm] = useState<PasswordFormState>({ newPassword: "", confirmPassword: "" })
+  const [error,setError]=useState("")
   const [changingPassword, setChangingPassword] = useState(false)
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    setError("")
     setChangingPassword(true)
     try {
       await onPasswordSubmit(passwordForm)
       setPasswordForm({ newPassword: "", confirmPassword: "" })
+    } catch(e) {
+      setError(e instanceof Error ? e.message : "No pudimos actualizar tu contraseña.")
     } finally {
       setChangingPassword(false)
     }
@@ -50,7 +54,7 @@ export function SecurityCard({ form, onChange, onPasswordSubmit }: SecurityCardP
             <Label htmlFor="newPassword">Nueva contraseña</Label>
             <Input
               id="newPassword"
-              type="password"
+              required minLength={8} autoComplete="new-password" type="password"
               value={passwordForm.newPassword}
               onChange={(event) =>
                 setPasswordForm((current) => ({ ...current, newPassword: event.target.value }))
@@ -62,7 +66,7 @@ export function SecurityCard({ form, onChange, onPasswordSubmit }: SecurityCardP
             <Label htmlFor="confirmPassword">Confirmar contraseña</Label>
             <Input
               id="confirmPassword"
-              type="password"
+              required minLength={8} autoComplete="new-password" type="password"
               value={passwordForm.confirmPassword}
               onChange={(event) =>
                 setPasswordForm((current) => ({ ...current, confirmPassword: event.target.value }))
@@ -72,7 +76,7 @@ export function SecurityCard({ form, onChange, onPasswordSubmit }: SecurityCardP
           </div>
           <div className="md:col-span-2 flex items-center justify-between">
             <div className="text-sm text-muted-foreground">
-              Usa una contraseña de al menos 8 caracteres. Esta acción actualiza tu usuario en Supabase.
+              Usa una contraseña de al menos 8 caracteres.
             </div>
             <Button type="submit" disabled={changingPassword} variant="outline">
               {changingPassword ? (
@@ -84,16 +88,17 @@ export function SecurityCard({ form, onChange, onPasswordSubmit }: SecurityCardP
               )}
             </Button>
           </div>
+          {error&&<p className="text-sm md:col-span-2" role="alert">{error}</p>}
         </form>
 
         <div className="flex items-center justify-between">
           <div>
             <p className="font-medium text-foreground">Autenticación de dos factores</p>
             <p className="text-sm text-muted-foreground">
-              Habilita el registro de dispositivos confiables y notificaciones de acceso.
+              Guarda tu preferencia para cuando esté disponible.
             </p>
           </div>
-          <Switch
+          <Switch aria-label="Autenticación de dos factores"
             checked={form.security.twoFactor}
             onCheckedChange={(checked) =>
               onChange((current) =>
@@ -108,7 +113,7 @@ export function SecurityCard({ form, onChange, onPasswordSubmit }: SecurityCardP
           />
         </div>
         <p className="text-xs text-muted-foreground">
-          Próximamente enviaremos códigos de respaldo cuando actives esta opción.
+          Esta opción todavía no solicita un segundo factor al iniciar sesión.
         </p>
       </CardContent>
     </Card>

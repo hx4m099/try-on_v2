@@ -3,20 +3,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import {
-  Plus,
-  MoreVertical,
-  Package,
-  Pencil,
-  Trash2,
-  Loader2,
-  CheckCircle,
-  AlertCircle,
-} from "lucide-react"
+import { Plus, MoreVertical, Package, Pencil, Trash2, ArrowUpRight } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { Workspace, WorkspaceLoading } from "@/components/operations/workspace"
+import { Choices, SearchBox, ViewSwitch } from "@/components/operations/controls"
+import { PiecePhoto } from "@/components/operations/piece-photo"
+import { visibleProducts } from "@/lib/assortment"
+import "./categories.css"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -50,10 +44,31 @@ export default function CategoriasPage() {
   const [formState, setFormState] = useState<CategoryFormState>(getInitialCategoryForm())
   const [saving, setSaving] = useState(false)
 
+  const [search, setSearch] = useState("")
+  const [status, setStatus] = useState("Todas")
+  const [grid, setGrid] = useState(true)
+  const [failed, setFailed] = useState(false)
+  const filtered = categorias.filter(
+    (c) =>
+      (status === "Todas" || (status === "Activas") === (c.estado === "activa")) &&
+      c.nombre
+        .toLocaleLowerCase("es")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .includes(
+          search
+            .trim()
+            .toLocaleLowerCase("es")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, ""),
+        ),
+  )
+
   const isEditing = useMemo(() => formState.id !== null, [formState.id])
 
   const loadCategories = useCallback(async () => {
     setLoading(true)
+    setFailed(false)
     try {
       const data = await listCategories()
       setCategorias(data)
@@ -63,6 +78,7 @@ export default function CategoriasPage() {
         router.replace("/")
         return
       }
+      setFailed(true)
       toast({ title: "Error", description: message, variant: "destructive" })
     } finally {
       setLoading(false)
@@ -84,10 +100,7 @@ export default function CategoriasPage() {
       nombre: category.nombre,
       descripcion: category.descripcion ?? "",
       estado: category.estado,
-      icon:
-        category.icon && CATEGORY_ICON_MAP[category.icon as IconValue]
-          ? (category.icon as IconValue)
-          : "",
+      icon: category.icon && CATEGORY_ICON_MAP[category.icon as IconValue] ? (category.icon as IconValue) : "",
     })
     setDialogOpen(true)
   }
@@ -148,131 +161,120 @@ export default function CategoriasPage() {
 
   return (
     <AdminGuard>
-      <div className="min-h-screen bg-background">
-
-        <main className="container mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <div className="flex items-center gap-2 mb-3">
-              <div className="h-1 w-8 bg-primary rounded-full" />
-              <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Gestión de Categorías</p>
-            </div>
-            <h1 className="mb-2 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">Categorías</h1>
-            <p className="text-lg text-muted-foreground">Organiza tus productos por categorías</p>
-          </div>
-          <Button className="bg-primary text-primary-foreground hover:bg-primary/90" onClick={handleOpenDialog}>
-            <Plus className="mr-2 h-5 w-5" />
-            Nueva Categoría
+      <Workspace
+        title="Categorías"
+        caption={
+          loading || failed
+            ? "Organiza tu catálogo."
+            : `${categorias.length} categorías · ${categorias.reduce((sum, c) => sum + c.productCount, 0)} productos asociados`
+        }
+        actions={
+          <Button onClick={handleOpenDialog}>
+            <Plus />
+            Nueva categoría
           </Button>
+        }
+      >
+        <div className="work-tools category-tools">
+          <SearchBox value={search} label="Buscar categoría" onChange={setSearch} />
+          <Choices
+            label="Estado"
+            options={["Todas", "Activas", "Inactivas"]}
+            value={status}
+            change={setStatus}
+          />
+          <ViewSwitch grid={grid} change={setGrid} />
         </div>
-
         {loading ? (
-          <div className="flex items-center justify-center py-32 text-muted-foreground">
-            <Loader2 className="mr-2 h-6 w-6 animate-spin" />
-            Cargando categorías...
+          <WorkspaceLoading label="Cargando categorías" />
+        ) : failed ? (
+          <div className="work-sheet work-empty" role="alert">
+            No se pudieron cargar las categorías.<button onClick={loadCategories}>Reintentar</button>
           </div>
-        ) : categorias.length === 0 ? (
-          <Card className="border-dashed">
-            <CardContent className="flex flex-col items-center justify-center py-16">
-              <Package className="h-10 w-10 text-muted-foreground mb-4" />
-              <h3 className="text-xl font-semibold text-foreground mb-2">No hay categorías registradas</h3>
-              <p className="text-muted-foreground mb-6 text-center max-w-md">
-                Crea una categoría para comenzar a organizar tu catálogo.
-              </p>
-              <Button onClick={handleOpenDialog}>
-                <Plus className="mr-2 h-5 w-5" /> Nueva Categoría
-              </Button>
-            </CardContent>
-          </Card>
+        ) : !filtered.length ? (
+          <div className="work-sheet work-empty" role="status">
+            {categorias.length ? (
+              <>
+                No hay coincidencias.
+                <button
+                  onClick={() => {
+                    setSearch("")
+                    setStatus("Todas")
+                  }}
+                >
+                  Limpiar filtros
+                </button>
+              </>
+            ) : (
+              "Crea una categoría para organizar tu catálogo."
+            )}
+          </div>
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {categorias.map((categoria) => {
-              const isActive = categoria.estado === "activa"
-              const IconComponent = categoria.icon
-                ? CATEGORY_ICON_MAP[categoria.icon as IconValue]
-                : undefined
-
+          <div className={`work-stagger category-${grid ? "tiles" : "list"}`} key={String(grid) + status}>
+            {filtered.map((c) => {
+              const Icon = CATEGORY_ICON_MAP[c.icon as IconValue] ?? Package
+              const cover = visibleProducts.find((p) => p.category === c.nombre)
               return (
-                <Card key={categoria.id} className="hover:shadow-lg transition-all group flex flex-col h-full">
-                  <CardContent className="p-6 flex flex-col h-full">
-                    <div className="flex items-start justify-between mb-4">
-                      <div
-                        className="h-12 w-12 rounded-xl flex items-center justify-center text-white text-xl backdrop-blur-sm shadow-inner"
-                        style={{
-                          background: "linear-gradient(135deg, rgba(32, 163, 169, 0.65), rgba(13, 110, 123, 0.35))",
-                          border: "1px solid rgba(255, 255, 255, 0.25)",
-                          boxShadow: "0 10px 25px rgba(13, 110, 123, 0.15)",
-                        }}
+                <article key={c.id} className="category-tile">
+                  <Link href={`/categorias/${c.id}`} prefetch={false}>
+                    <div className="category-art">
+                      {cover ? <PiecePhoto sku={cover.sku} large /> : <Icon size={48} />}
+                    </div>
+                    <div className="category-info">
+                      <span className="work-tag" data-off={c.estado !== "activa"}>
+                        {c.estado === "activa" ? "Activa" : "Inactiva"}
+                      </span>
+                      <h2>{c.nombre}</h2>
+                      {c.descripcion && <p className="work-sub line-clamp-2">{c.descripcion}</p>}
+                      <p className="category-count">
+                        {c.productCount} {c.productCount === 1 ? "producto" : "productos"}{" "}
+                        <ArrowUpRight size={18} className="work-arrow" />
+                      </p>
+                    </div>
+                  </Link>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="category-menu"
+                        aria-label={`Acciones de ${c.nombre}`}
                       >
-                        {IconComponent ? <IconComponent className="h-6 w-6" /> : <Package className="h-6 w-6" />}
-                      </div>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8">
-                            <MoreVertical className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => handleEditCategory(categoria)}>
-                            <Pencil className="mr-2 h-4 w-4" /> Editar
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="text-red-600 focus:text-red-600" onClick={() => handleDelete(categoria)}>
-                            <Trash2 className="mr-2 h-4 w-4" /> Eliminar
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-
-                    <div className="flex items-start justify-between mb-2">
-                      <h3 className="font-display text-2xl font-semibold text-foreground group-hover:text-primary transition-colors">
-                        {categoria.nombre}
-                      </h3>
-                      <Badge variant={isActive ? "outline" : "destructive"} className="capitalize">
-                        {isActive ? (
-                          <span className="flex items-center gap-1">
-                            <CheckCircle className="h-3 w-3" /> Activa
-                          </span>
-                        ) : (
-                          <span className="flex items-center gap-1">
-                            <AlertCircle className="h-3 w-3" /> Inactiva
-                          </span>
-                        )}
-                      </Badge>
-                    </div>
-
-                    {categoria.descripcion && (
-                      <p className="text-muted-foreground mb-4 text-sm line-clamp-2">{categoria.descripcion}</p>
-                    )}
-
-                    <p className="text-sm text-muted-foreground mb-6">
-                      {categoria.productCount} producto{categoria.productCount === 1 ? "" : "s"}
-                    </p>
-
-                    <div className="mt-auto pt-4 border-t border-border">
-                      <Link href={`/categorias/${categoria.id}`}>
-                        <Button variant="outline" className="w-full bg-transparent">
-                          Ver productos
-                        </Button>
-                      </Link>
-                    </div>
-                  </CardContent>
-                </Card>
+                        <MoreVertical />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onSelect={() => handleEditCategory(c)}>
+                        <Pencil />
+                        Editar categoría
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href={`/inventario?categoria=${c.id}`}>
+                          <Package />
+                          Gestionar inventario
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem variant="destructive" onSelect={() => handleDelete(c)}>
+                        <Trash2 />
+                        Eliminar
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </article>
               )
             })}
           </div>
         )}
-      </main>
-
-        <CategoryDialog
-          open={dialogOpen}
-          onOpenChange={handleDialogChange}
-          formState={formState}
-          onFormChange={setFormState}
-          onSubmit={handleSubmit}
-          saving={saving}
-          isEditing={isEditing}
-        />
-      </div>
+      </Workspace>
+      <CategoryDialog
+        open={dialogOpen}
+        onOpenChange={handleDialogChange}
+        formState={formState}
+        onFormChange={setFormState}
+        onSubmit={handleSubmit}
+        saving={saving}
+        isEditing={isEditing}
+      />
     </AdminGuard>
   )
 }

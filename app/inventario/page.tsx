@@ -1,18 +1,23 @@
 "use client"
-import {Manage} from "@/components/shop/manage"
+import { Manage } from "@/components/shop/manage"
 
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from "react"
-import Image from "next/image"
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { Metric, Workspace, WorkspaceLoading } from "@/components/operations/workspace"
+import { PiecePhoto } from "@/components/operations/piece-photo"
+import { Choices, SearchBox, ViewSwitch } from "@/components/operations/controls"
+import "./inventory.css"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
   Plus,
-  Search,
+  Boxes,
+  Camera,
+  Package,
+  Wallet,
+  Star,
+  ArrowUpDown,
   Eye,
-  ShoppingBag,
   MoreVertical,
-  TrendingUp,
-  Loader2,
   Pencil,
   Trash2,
   Warehouse,
@@ -20,10 +25,12 @@ import {
 
 import { useToast } from "@/hooks/use-toast"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
   createProduct as createInventoryProduct,
@@ -38,16 +45,11 @@ import {
   updateProduct as updateInventoryProduct,
 } from "@/lib/services/inventory"
 
-import { MetricCard } from "@/components/inventory/metric-card"
 import { LocationDialog } from "@/components/inventory/location-dialog"
 import { ProductDialog } from "@/components/inventory/product-dialog"
 import { StockDialog } from "@/components/inventory/stock-dialog"
 import { type ProductFormState, type StockFormState } from "@/components/inventory/types"
-import {
-  getInitialProductForm,
-  getInitialStockForm,
-  buildProductMetadata,
-} from "@/components/inventory/utils"
+import { getInitialProductForm, getInitialStockForm, buildProductMetadata } from "@/components/inventory/utils"
 import { isWearableUrl, wearableUrl } from "@/lib/wearable"
 import { AdminGuard } from "@/components/auth/admin-guard"
 
@@ -59,6 +61,10 @@ export default function InventarioPage() {
   const [productos, setProductos] = useState<InventoryProduct[]>([])
   const [categorias, setCategorias] = useState<InventoryCategory[]>([])
   const [categoriaActiva, setCategoriaActiva] = useState<string>("Todos")
+  const [grid, setGrid] = useState(false)
+  const [cameraOnly, setCameraOnly] = useState(false)
+  const [sort, setSort] = useState("original")
+  const [failed, setFailed] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [locations, setLocations] = useState<InventoryLocation[]>([])
   const [locationFilterId, setLocationFilterId] = useState<string>(ALL_LOCATIONS_VALUE)
@@ -72,14 +78,19 @@ export default function InventarioPage() {
   const [productForm, setProductForm] = useState<ProductFormState>(getInitialProductForm())
   const [stockForm, setStockForm] = useState<StockFormState>(getInitialStockForm())
   const [locationDialogOpen, setLocationDialogOpen] = useState(false)
-  const [, setLocationDialogContext] = useState<{ onCreated?: (location: InventoryLocation) => void } | null>(null)
+  const [, setLocationDialogContext] = useState<{ onCreated?: (location: InventoryLocation) => void } | null>(
+    null,
+  )
 
   const fetchData = useCallback(async () => {
+    setFailed(false)
     setLoading(true)
     try {
       const { products, categories, locations: fetchedLocations } = await fetchInventoryOverview()
       setProductos(products)
       setCategorias(categories)
+      const requested = new URLSearchParams(window.location.search).get("categoria")
+      if (requested) setCategoriaActiva(categories.find((c) => c.id === requested)?.nombre ?? "Todos")
       setLocations(sortLocations(fetchedLocations))
       setLocationFilterId((current) => {
         if (current === ALL_LOCATIONS_VALUE) return current
@@ -91,6 +102,7 @@ export default function InventarioPage() {
         router.replace("/")
         return
       }
+      setFailed(true)
       toast({ title: "Error al cargar datos", description: message, variant: "destructive" })
     } finally {
       setLoading(false)
@@ -130,55 +142,57 @@ export default function InventarioPage() {
   }, [])
 
   const categoriasFiltro = useMemo(() => ["Todos", ...categorias.map((c) => c.nombre)], [categorias])
-  const MAX_VISIBLE_CATEGORIES = 6
-  const categoriasVisibles = useMemo(
-    () => categoriasFiltro.slice(0, MAX_VISIBLE_CATEGORIES),
-    [categoriasFiltro]
-  )
-  const categoriasOcultas = useMemo(
-    () => categoriasFiltro.slice(MAX_VISIBLE_CATEGORIES),
-    [categoriasFiltro]
-  )
-  const categoriaOcultaSeleccionada = useMemo(
-    () => categoriasOcultas.includes(categoriaActiva),
-    [categoriaActiva, categoriasOcultas]
-  )
-
   const effectiveLocationId = locationFilterId === ALL_LOCATIONS_VALUE ? undefined : locationFilterId
 
   const productosFiltrados = useMemo(() => {
-    return productos.filter((p) => {
-      const categoriaNombre = p.categorias?.nombre ?? "Sin categoría"
-      const matchCategoria = categoriaActiva === "Todos" || categoriaNombre === categoriaActiva
-      const query = searchQuery.trim().toLowerCase()
-      const matchSearch =
-        query.length === 0 ||
-        p.nombre.toLowerCase().includes(query) ||
-        (p.sku?.toLowerCase().includes(query) ?? false) ||
-        categoriaNombre.toLowerCase().includes(query)
-      const matchLocation =
-        !effectiveLocationId ||
-        (Array.isArray(p.inventario_items) &&
-          p.inventario_items.some(
-            (item) => item.bodega_id === effectiveLocationId || item.bodega?.id === effectiveLocationId
-          ))
-      return matchCategoria && matchSearch && matchLocation
-    })
-  }, [categoriaActiva, effectiveLocationId, productos, searchQuery])
+    return productos
+      .filter((p) => {
+        const categoriaNombre = p.categorias?.nombre ?? "Sin categoría"
+        const matchCategoria = categoriaActiva === "Todos" || categoriaNombre === categoriaActiva
+        const query = searchQuery.trim().toLowerCase()
+        const matchSearch =
+          query.length === 0 ||
+          p.nombre.toLowerCase().includes(query) ||
+          (p.sku?.toLowerCase().includes(query) ?? false) ||
+          categoriaNombre.toLowerCase().includes(query)
+        const matchLocation =
+          !effectiveLocationId ||
+          (Array.isArray(p.inventario_items) &&
+            p.inventario_items.some(
+              (item) => item.bodega_id === effectiveLocationId || item.bodega?.id === effectiveLocationId,
+            ))
+        return matchCategoria && matchSearch && matchLocation && (!cameraOnly || wearableUrl(p.metadata, p.sku))
+      })
+      .map((product) => ({ product, stock: sumStock(product.inventario_items, effectiveLocationId) }))
+      .sort((a, b) => {
+        if (sort === "name") return a.product.nombre.localeCompare(b.product.nombre, "es")
+        if (sort === "stock") return a.stock - b.stock
+        if (sort === "price") return (b.product.valor_unitario ?? 0) - (a.product.valor_unitario ?? 0)
+        return 0
+      })
+  }, [categoriaActiva, effectiveLocationId, productos, searchQuery, cameraOnly, sort])
 
-  const totalStock = useMemo(
-    () => productos.reduce((acc, p) => acc + sumStock(p.inventario_items, effectiveLocationId), 0),
-    [effectiveLocationId, productos]
+  const totalStock = productosFiltrados.reduce((sum, row) => sum + row.stock, 0)
+  const totalValor = productosFiltrados.reduce(
+    (sum, row) => sum + row.stock * (row.product.valor_unitario ?? 0),
+    0,
   )
+  const cameras = productosFiltrados.filter(({ product: p }) => wearableUrl(p.metadata, p.sku)).length
 
-  const totalValor = useMemo(
-    () =>
-      productos.reduce((acc, p) => {
-        const stock = sumStock(p.inventario_items, effectiveLocationId)
-        return acc + stock * (p.valor_unitario ?? 0)
-      }, 0),
-    [effectiveLocationId, productos]
-  )
+  const chooseCategory = (name: string) => {
+    setCategoriaActiva(name)
+    const url = new URL(window.location.href)
+    const category = categorias.find((c) => c.nombre === name)
+    if (category) url.searchParams.set("categoria", category.id)
+    else url.searchParams.delete("categoria")
+    window.history.replaceState(null, "", url)
+  }
+  const clearFilters = () => {
+    chooseCategory("Todos")
+    setSearchQuery("")
+    setCameraOnly(false)
+    setLocationFilterId(ALL_LOCATIONS_VALUE)
+  }
 
   const abrirModalNuevoProducto = () => {
     setProductoEnEdicion(null)
@@ -190,14 +204,18 @@ export default function InventarioPage() {
   const abrirModalEditarProducto = (producto: InventoryProduct) => {
     setProductoEnEdicion(producto)
     const metadataImageUrl = producto.metadata?.image_url
-    const primerItem = producto.inventario_items?.[0]
-    const fallbackLocationId =
-      primerItem?.bodega_id ?? primerItem?.bodega?.id ?? locations[0]?.id ?? ""
-    
-    const tallas = Array.isArray(producto.tallas) 
-      ? (producto.tallas as string[]).join(", ") 
-      : typeof producto.tallas === "string" 
-        ? producto.tallas 
+    const primerItem =
+      producto.inventario_items?.find(
+        (item) =>
+          effectiveLocationId &&
+          (item.bodega_id === effectiveLocationId || item.bodega?.id === effectiveLocationId),
+      ) ?? producto.inventario_items?.[0]
+    const fallbackLocationId = primerItem?.bodega_id ?? primerItem?.bodega?.id ?? locations[0]?.id ?? ""
+
+    const tallas = Array.isArray(producto.tallas)
+      ? (producto.tallas as string[]).join(", ")
+      : typeof producto.tallas === "string"
+        ? producto.tallas
         : ""
 
     const colores = Array.isArray(producto.colores)
@@ -207,11 +225,10 @@ export default function InventarioPage() {
         : ""
 
     // Map existing inventory items to form state
-    const inventory = (producto.inventario_items || []).map(item => ({
+    const inventory = (producto.inventario_items || []).map((item) => ({
       locationId: item.bodega_id || item.bodega?.id || "",
-      quantity: item.cantidad || 0
+      quantity: item.cantidad || 0,
     }))
-
 
     setProductForm({
       id: producto.id,
@@ -234,11 +251,14 @@ export default function InventarioPage() {
   }
 
   const abrirModalStock = (producto: InventoryProduct) => {
-    const primerItem = producto.inventario_items?.[0]
+    const primerItem =
+      producto.inventario_items?.find(
+        (item) =>
+          effectiveLocationId &&
+          (item.bodega_id === effectiveLocationId || item.bodega?.id === effectiveLocationId),
+      ) ?? producto.inventario_items?.[0]
     const defaultLocationId =
-      primerItem?.bodega_id ??
-      primerItem?.bodega?.id ??
-      (effectiveLocationId ?? locations[0]?.id ?? "")
+      primerItem?.bodega_id ?? primerItem?.bodega?.id ?? effectiveLocationId ?? locations[0]?.id ?? ""
     setProductoStock(producto)
     setStockForm({
       productId: producto.id,
@@ -262,15 +282,13 @@ export default function InventarioPage() {
       return
     }
 
-    // Validate inventory if adding new product
-    if (!productoEnEdicion && (!productForm.inventory || productForm.inventory.length === 0)) {
-       // Optional: Allow creating without stock? Yes, usually.
-    }
-
     setSavingProduct(true)
     const metadata = buildProductMetadata(productForm, productoEnEdicion?.metadata ?? null)
-    const tallas = productForm.tallas.split(",").map(t => t.trim()).filter(t => t.length > 0)
-    const colores = productForm.colores.split(",").filter(c => c.trim().length > 0)
+    const tallas = productForm.tallas
+      .split(",")
+      .map((t) => t.trim())
+      .filter((t) => t.length > 0)
+    const colores = productForm.colores.split(",").filter((c) => c.trim().length > 0)
 
     const basePayload = {
       nombre: productForm.nombre.trim(),
@@ -386,291 +404,231 @@ export default function InventarioPage() {
 
   return (
     <AdminGuard>
-      <div className="min-h-screen bg-background overflow-x-hidden">
-
-        <main className="operations-edition container mx-auto max-w-7xl px-4 py-8 sm:px-6">
-          <div className="operations-heading edition-enter mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <div className="flex items-center gap-2 mb-3">
-              <div className="h-1 w-8 bg-primary rounded-full" />
-              <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Gestión de Productos</p>
-            </div>
-            <h1 className="mb-2 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">Inventario</h1>
-            <Manage mode="stock"/>
-            <p className="text-lg text-muted-foreground">Catálogo, variantes y existencias por bodega.</p>
+      <Workspace
+        title="Inventario"
+        caption="Productos, variantes y existencias por bodega."
+        actions={
+          <>
+            <Button
+              className="work-button work-secondary"
+              onClick={() => openLocationDialog((location) => setLocationFilterId(location.id))}
+            >
+              <Warehouse />
+              Nueva bodega
+            </Button>
+            <Button onClick={abrirModalNuevoProducto}>
+              <Plus />
+              Nuevo producto
+            </Button>
+          </>
+        }
+      >
+        {loading ? (
+          <WorkspaceLoading label="Cargando inventario" />
+        ) : failed ? (
+          <div className="work-sheet work-empty" role="alert">
+            No pudimos cargar el inventario.<button onClick={fetchData}>Reintentar</button>
           </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <MetricCard label="Total Productos" value={productosFiltrados.length} />
-            <MetricCard label="Unidades en Stock" value={totalStock} />
-            <MetricCard label="Valor Total" value={`$${totalValor.toLocaleString()}`} />
-          </div>
-        </div>
-
-        <div className="bg-card border border-border rounded-xl p-6 mb-6">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Buscar por nombre, categoría o SKU..."
-                value={searchQuery}
-                onChange={(event: ChangeEvent<HTMLInputElement>) => setSearchQuery(event.target.value)}
-                className="pl-10 h-11 bg-background"
-              />
+        ) : (
+          <>
+            <section className="work-metrics" aria-label="Totales de la selección">
+              <Metric label="Valor en COP" icon={Wallet} value={totalValor} currency />
+              <Metric label="Productos" icon={Package} value={productosFiltrados.length} />
+              <Metric label="Unidades" icon={Boxes} value={totalStock} />
+              <Metric label="Con cámara" icon={Camera} value={cameras} />
+            </section>
+            <div className="stock-controls">
+              <div className="work-tools">
+                <SearchBox
+                  value={searchQuery}
+                  label="Buscar producto, categoría o SKU"
+                  onChange={setSearchQuery}
+                />
+                <Select value={locationFilterId} onValueChange={setLocationFilterId}>
+                  <SelectTrigger className="work-select" aria-label="Bodega">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL_LOCATIONS_VALUE}>Todas las bodegas</SelectItem>
+                    {locations.map((l) => (
+                      <SelectItem key={l.id} value={l.id}>
+                        {l.nombre}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={sort} onValueChange={setSort}>
+                  <SelectTrigger className="work-select" aria-label="Ordenar productos">
+                    <ArrowUpDown size={14} />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="original">Ordenar</SelectItem>
+                    <SelectItem value="name">Nombre A–Z</SelectItem>
+                    <SelectItem value="stock">Menor stock</SelectItem>
+                    <SelectItem value="price">Mayor precio</SelectItem>
+                  </SelectContent>
+                </Select>
+                <ViewSwitch grid={grid} change={setGrid} />
+              </div>
+              <div className="work-tools">
+                <Choices
+                  label="Categoría del producto"
+                  options={categoriasFiltro}
+                  value={categoriaActiva}
+                  change={chooseCategory}
+                />
+                <button
+                  aria-pressed={cameraOnly}
+                  className="work-button work-secondary stock-camera"
+                  onClick={() => setCameraOnly((v) => !v)}
+                >
+                  <Camera size={16} />
+                  Con cámara
+                </button>
+              </div>
             </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <Select value={locationFilterId} onValueChange={setLocationFilterId}>
-                <SelectTrigger className="w-[200px] bg-background">
-                  <SelectValue placeholder="Todas las bodegas" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ALL_LOCATIONS_VALUE}>Todas las bodegas</SelectItem>
-                  {locations.map((location) => (
-                    <SelectItem key={location.id} value={location.id}>
-                      {location.nombre}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Button
-                variant="outline"
-                className="gap-2 bg-transparent"
-                onClick={() =>
-                  openLocationDialog((location) => {
-                    setLocationFilterId((current) =>
-                      current === ALL_LOCATIONS_VALUE ? location.id : current
-                    )
-                  })
-                }
+            <p className="sr-only" role="status">
+              {productosFiltrados.length} productos
+            </p>
+            {!productosFiltrados.length ? (
+              <div className="work-sheet work-empty">
+                No encontramos productos para esta selección.
+                <button onClick={clearFilters}>Limpiar filtros</button>
+              </div>
+            ) : (
+              <section
+                aria-label="Productos del inventario"
+                className={grid ? "stock-grid" : "stock-table"}
+                key={String(grid) + categoriaActiva + sort}
               >
-                <Plus className="h-4 w-4" />
-                Nueva bodega
-              </Button>
-              <Button
-                className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
-                onClick={abrirModalNuevoProducto}
-              >
-                <Plus className="h-4 w-4" />
-                Nuevo Producto
-              </Button>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2 mt-4">
-            {categoriasVisibles.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setCategoriaActiva(cat)}
-                className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                  categoriaActiva === cat
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/80"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-            {categoriasOcultas.length > 0 ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={`px-4 py-1.5 h-auto rounded-lg text-sm font-medium transition-all bg-muted text-foreground gap-2 ${
-                      categoriaOcultaSeleccionada ? "border-primary/60 text-primary" : "hover:text-foreground hover:bg-muted/80"
-                    }`}
-                  >
-                    Más categorías
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="min-w-[12rem]">
-                  {categoriasOcultas.map((cat) => (
-                    <DropdownMenuItem
-                      key={cat}
-                      onSelect={() => setCategoriaActiva(cat)}
-                      className={categoriaActiva === cat ? "bg-primary/10 text-primary" : ""}
-                    >
-                      {cat}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="bg-card border border-border rounded-xl">
-          {loading ? (
-            <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
-              <Loader2 className="h-8 w-8 animate-spin mb-3" />
-              Cargando inventario...
-            </div>
-          ) : (
-            <div className="w-full overflow-x-auto">
-              <Table className="min-w-[780px]">
-                <TableHeader>
-                  <TableRow className="bg-muted/50 hover:bg-muted/50">
-                    <TableHead className="font-semibold">Producto</TableHead>
-                    <TableHead className="font-semibold">SKU</TableHead>
-                    <TableHead className="font-semibold">Categoría</TableHead>
-                    <TableHead className="font-semibold">Stock</TableHead>
-                    <TableHead className="font-semibold">Precio</TableHead>
-                    <TableHead className="font-semibold">Estado</TableHead>
-                    <TableHead className="text-right font-semibold">Acciones</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {productosFiltrados.map((producto) => {
-                    const stock = sumStock(producto.inventario_items, effectiveLocationId)
-                    const categoriaNombre = producto.categorias?.nombre ?? "Sin categoría"
-                    const precio = producto.valor_unitario ?? 0
-                    const rawImage = producto.metadata?.image_url
-                    const imagen = typeof rawImage === "string" && rawImage.length > 0 ? rawImage : "/placeholder.svg"
-                    const cameraReady = wearableUrl(producto.metadata)
-
+                {!grid && (
+                  <div className="stock-head" aria-hidden>
+                    <span>Producto</span>
+                    <span>Categoría</span>
+                    <span>Stock</span>
+                    <span>Precio</span>
+                    <span>Estado</span>
+                    <span />
+                  </div>
+                )}
+                <div className="work-stagger">
+                  {productosFiltrados.map(({ product: p, stock }) => {
+                    const camera = wearableUrl(p.metadata, p.sku)
                     return (
-                      <TableRow key={producto.id} className="hover:bg-muted/30">
-                        <TableCell>
-                          <div className="flex items-center gap-3">
-                            <div className="h-12 w-12 rounded-lg bg-muted overflow-hidden flex-shrink-0">
-                              <Image
-                                src={imagen}
-                                alt={producto.nombre}
-                                width={48}
-                                height={48}
-                                className="object-cover w-full h-full"
-                              />
-                            </div>
-                            <div>
-                              <p className="font-medium text-foreground">{producto.nombre}</p>
-                              {producto.destacado && (
-                                <Badge variant="secondary" className="mt-1 text-xs">
-                                  <TrendingUp className="h-3 w-3 mr-1" /> Destacado
-                                </Badge>
-                              )}
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <code className="text-sm text-muted-foreground font-mono">{producto.sku ?? "—"}</code>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="font-normal">
-                            {categoriaNombre}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <div className="flex-1 max-w-[120px]">
-                              <div className="h-2 bg-muted rounded-full overflow-hidden">
-                                <div
-                                  className={`h-full rounded-full ${
-                                    stock === 0 ? "bg-warning" : stock < 20 ? "bg-chart-3" : "bg-success"
-                                  }`}
-                                  style={{ width: `${Math.min(stock, 100)}%` }}
-                                />
-                              </div>
-                            </div>
-                            <span className={`text-sm font-medium ${stock < 20 ? "text-warning" : "text-foreground"}`}>
-                              {stock}
-                            </span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <span className="font-semibold text-foreground">
-                            {precio ? `$${precio.toFixed(2)}` : "—"}
+                      <article key={p.id} className="stock-item">
+                        <Link className="stock-product" href={`/productos/${p.id}`}>
+                          <span className="work-thumb">
+                            <PiecePhoto image={p.metadata?.image_url} sku={p.sku} large={grid} />
                           </span>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <Badge className="bg-success/10 text-success border-success/20 capitalize">{producto.estado}</Badge>
-                            {cameraReady ? (
-                              <Badge className="border-primary bg-secondary text-secondary-foreground">Con cámara</Badge>
-                            ) : null}
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                                <MoreVertical className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => abrirModalEditarProducto(producto)}>
-                                <Pencil className="h-4 w-4 mr-2" /> Editar producto
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => abrirModalStock(producto)}>
-                                <Warehouse className="h-4 w-4 mr-2" /> Gestionar stock
-                              </DropdownMenuItem>
-                              <DropdownMenuItem className="text-red-600" onClick={() => handleEliminarProducto(producto)}>
-                                <Trash2 className="h-4 w-4 mr-2" /> Eliminar
-                              </DropdownMenuItem>
-                              <DropdownMenuItem asChild>
-                                <Link href={`/productos/${producto.id}`} className="flex items-center">
-                                  <Eye className="h-4 w-4 mr-2" /> Ver detalles
-                                </Link>
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </TableCell>
-                      </TableRow>
+                          <span>
+                            {p.destacado && <Star aria-label="Destacado" size={14} />}
+                            {p.nombre}
+                            <small>{p.sku}</small>
+                          </span>
+                        </Link>
+                        <span className="stock-category">{p.categorias?.nombre ?? "Sin categoría"}</span>
+                        <button
+                          className="stock-units"
+                          data-empty={!stock}
+                          onClick={() => abrirModalStock(p)}
+                          aria-label={`Gestionar stock de ${p.nombre}, ${stock} unidades`}
+                        >
+                          {stock} uds.
+                          <Pencil size={13} />
+                        </button>
+                        <strong className="stock-price">
+                          {p.valor_unitario == null ? "—" : formatCOP.format(p.valor_unitario)}
+                        </strong>
+                        <span className="stock-state">
+                          <span className="work-tag" data-off={p.estado !== "disponible"}>
+                            {p.estado === "catalogo" ? "Catálogo" : p.estado}
+                          </span>
+                          {camera && <Camera size={15} aria-label="Con cámara" />}
+                        </span>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              className="stock-more"
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`Acciones de ${p.nombre}`}
+                            >
+                              <MoreVertical />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onSelect={() => abrirModalEditarProducto(p)}>
+                              <Pencil />
+                              Editar producto
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => abrirModalStock(p)}>
+                              <Warehouse />
+                              Gestionar stock
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild>
+                              <Link href={`/productos/${p.id}`}>
+                                <Eye />
+                                Ver detalles
+                              </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem variant="destructive" onSelect={() => handleEliminarProducto(p)}>
+                              <Trash2 />
+                              Eliminar
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </article>
                     )
                   })}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-          {!loading && productosFiltrados.length === 0 ? (
-            <div className="border-t border-border py-16 text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
-                <ShoppingBag className="h-8 w-8 text-muted-foreground" />
-              </div>
-              <h3 className="mb-2 text-xl font-semibold text-foreground">No se encontraron productos</h3>
-              <p className="mb-6 text-muted-foreground">
-                Intenta ajustar los filtros o agrega nuevos productos al inventario
-              </p>
-              <Button className="gap-2" onClick={abrirModalNuevoProducto}>
-                <Plus className="h-4 w-4" /> Agregar Producto
-              </Button>
-            </div>
-          ) : null}
+                </div>
+              </section>
+            )}
+          </>
+        )}
+        <div className="stock-variants">
+          <Manage mode="stock" />
         </div>
-      </main>
+        <ProductDialog
+          open={productDialogOpen}
+          onOpenChange={setProductDialogOpen}
+          categorias={categorias}
+          locations={locations}
+          productForm={productForm}
+          onFormChange={setProductForm}
+          onSubmit={handleGuardarProducto}
+          saving={savingProduct}
+          isEditing={Boolean(productoEnEdicion)}
+          onRequestNewLocation={() =>
+            openLocationDialog((location) => {
+              setProductForm((prev) => ({ ...prev, bodegaId: location.id }))
+            })
+          }
+        />
 
-      <ProductDialog
-        open={productDialogOpen}
-        onOpenChange={setProductDialogOpen}
-        categorias={categorias}
-        locations={locations}
-        productForm={productForm}
-        onFormChange={setProductForm}
-        onSubmit={handleGuardarProducto}
-        saving={savingProduct}
-        isEditing={Boolean(productoEnEdicion)}
-        onRequestNewLocation={() =>
-          openLocationDialog((location) => {
-            setProductForm((prev) => ({ ...prev, bodegaId: location.id }))
-          })
-        }
-      />
-
-      <StockDialog
-        open={stockDialogOpen}
-        onOpenChange={setStockDialogOpen}
-        product={productoStock}
-        locations={locations}
-        stockForm={stockForm}
-        onFormChange={setStockForm}
-        saving={savingStock}
-        onSubmit={handleGuardarStock}
-        onDelete={handleEliminarStock}
-        onRequestNewLocation={() =>
-          openLocationDialog((location) => {
-            setStockForm((prev) => ({ ...prev, bodegaId: location.id, itemId: prev.itemId ?? null }))
-          })
-        }
-      />
+        <StockDialog
+          open={stockDialogOpen}
+          onOpenChange={setStockDialogOpen}
+          product={productoStock}
+          locations={locations}
+          stockForm={stockForm}
+          onFormChange={setStockForm}
+          saving={savingStock}
+          onSubmit={handleGuardarStock}
+          onDelete={handleEliminarStock}
+          onRequestNewLocation={() =>
+            openLocationDialog((location) => {
+              setStockForm((prev) => ({
+                ...prev,
+                bodegaId: location.id,
+                itemId: null,
+                cantidad: "0",
+                cantidadMinima: "0",
+                estado: "ok",
+              }))
+            })
+          }
+        />
 
         <LocationDialog
           open={locationDialogOpen}
@@ -682,10 +640,18 @@ export default function InventarioPage() {
           }}
           onCreated={handleLocationCreated}
         />
-      </div>
+      </Workspace>
     </AdminGuard>
   )
-}function sortLocations(locations: InventoryLocation[]) {
+}
+
+const formatCOP = new Intl.NumberFormat("es-CO", {
+  style: "currency",
+  currency: "COP",
+  maximumFractionDigits: 0,
+})
+
+function sortLocations(locations: InventoryLocation[]) {
   return [...locations].sort((a, b) => a.nombre.localeCompare(b.nombre, "es", { sensitivity: "base" }))
 }
 
@@ -698,4 +664,3 @@ function sumStock(items: InventoryItem[], locationId?: string) {
     return acc + (item.cantidad ?? 0)
   }, 0)
 }
-

@@ -208,9 +208,10 @@ export function Navbar() {
     { href: "/configuracion", label: "Configuración", icon: Settings },
   ]
 
+  const section = adminLinks.find(link => pathname.startsWith(link.href + "/"))
   const category = searchParams.get("categoria")
   const activeHref = pathname === "/productos" && userRole !== "admin" && visibleCategories.some(c => c.name === category)
-    ? "/productos?categoria=" + encodeURIComponent(category!) : pathname
+    ? "/productos?categoria=" + encodeURIComponent(category!) : (section?.href ?? pathname)
   const links = userRole === "admin" ? adminLinks : publicLinks
 
   if (pathname === "/login" || pathname === "/registro") {

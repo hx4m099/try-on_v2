@@ -4,7 +4,7 @@ import { useReducedMotion } from "@/components/storefront/use-reduced-motion"
 
 import { useEffect } from "react"
 import { MotionConfig, motion, useScroll } from "framer-motion"
-import { RouteCommit } from "./transition-link"
+import { isWorkspace, RouteCommit } from "./transition-link"
 import { PointerEffects } from "./pointer-effects"
 import type Lenis from "lenis"
 import { usePathname } from "next/navigation"
@@ -15,7 +15,7 @@ export function SiteMotion({ children }: { children: React.ReactNode }) {
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll()
   useEffect(() => {
-    if (pathname === "/" || reduced || !matchMedia("(hover: hover) and (pointer: fine)").matches) return
+    if (pathname === "/" || isWorkspace(pathname) || reduced || !matchMedia("(hover: hover) and (pointer: fine)").matches) return
     let disposed = false
     let scroll: Lenis | undefined
     void import("lenis").then(({ default: SmoothScroll }) => {

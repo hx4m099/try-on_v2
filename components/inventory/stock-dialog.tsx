@@ -99,7 +99,12 @@ export function StockDialog({
               <Label>Bodega</Label>
               {locations.length > 0 ? (
                 <>
-                  <Select value={stockForm.bodegaId} onValueChange={(value: string) => handleChange("bodegaId", value)}>
+                  <Select value={stockForm.bodegaId} onValueChange={(value: string) => {
+                    const record=existingItems.find(item=>item.bodega_id===value || item.bodega?.id===value)
+                    onFormChange({...stockForm,bodegaId:value,itemId:record?.id??null,
+                      cantidad:String(record?.cantidad??0),cantidadMinima:String(record?.cantidad_minima??0),
+                      estado:record?.estado??"ok"})
+                  }}>
                     <SelectTrigger>
                       <SelectValue placeholder="Selecciona una bodega" />
                     </SelectTrigger>

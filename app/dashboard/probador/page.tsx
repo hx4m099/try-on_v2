@@ -1,15 +1,3 @@
-import { ProbadorSection } from "@/components/dashboard/dashboard-sections"
-import { DashboardShell } from "@/components/dashboard/dashboard-shell"
+import { dashboardAnchor } from "../_redirect"
 
-import { loadDashboardContext } from "@/app/dashboard/_data"
-import type { DashboardPageProps } from "@/app/dashboard/_data"
-
-export default async function DashboardProbadorPage({ searchParams }: DashboardPageProps) {
-  const context = await loadDashboardContext(searchParams)
-
-  return (
-    <DashboardShell context={context} activeSection="probador">
-      <ProbadorSection context={context} />
-    </DashboardShell>
-  )
-}
+export default dashboardAnchor("probador")

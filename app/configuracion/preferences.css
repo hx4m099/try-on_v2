@@ -1,0 +1,279 @@
+.preferences-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 27%) minmax(0, 1fr);
+  gap: clamp(22px, 3.6vw, 62px);
+  align-items: start;
+}
+.preferences-nav {
+  position: sticky;
+  top: 78px;
+}
+.preferences-id {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 26px;
+  border-radius: 18px;
+}
+.preferences-id > span {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--bone);
+  color: var(--coal);
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+}
+.preferences-id > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.preferences-id strong {
+  font-weight: 540;
+  font-size: 1.05rem;
+  letter-spacing: -0.025em;
+}
+.preferences-id p {
+  font-size: 0.78rem;
+  color: var(--stone);
+  margin-top: 2px;
+}
+.preferences-nav nav {
+  margin-top: 16px;
+  display: grid;
+  gap: 4px;
+}
+.preferences-nav a {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  position: relative;
+  padding: 12px 18px;
+  border-radius: 14px;
+  font-size: 0.92rem;
+  color: var(--quiet);
+  font-weight: 510;
+}
+.preferences-nav a[aria-current],
+.preferences-nav a:hover {
+  background: var(--paper);
+  color: var(--foreground);
+}
+.preferences-nav a[aria-current]::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  background: var(--copper);
+  margin-left: auto;
+}
+.preferences-nav svg {
+  transition: transform 0.26s var(--ease-outfit);
+}
+.preferences-nav a:hover svg {
+  transform: scale(1.12) rotate(-7deg);
+}
+.preferences-body {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.preferences-body > section {
+  scroll-margin-top: 78px;
+}
+.preferences-body [data-slot="card"] {
+  padding: clamp(18px, 2.2vw, 33px);
+}
+.preferences-body :is([data-slot="card-header"], [data-slot="card-content"]) {
+  padding: 0;
+}
+.preferences-body [data-slot="card-header"] .rounded-xl {
+  background: var(--soft);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.preferences-body [data-slot="card-header"] svg {
+  color: var(--ink-copper);
+}
+.preferences-body [data-slot="card-description"] {
+  margin-top: 5px;
+  font-size: 0.87rem;
+}
+.preferences-body [data-slot="input"] {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: none;
+  background: var(--soft);
+  min-height: 46px;
+  padding-inline: 14px;
+}
+.preferences-body [data-slot="input"]:disabled {
+  opacity: 1;
+  color: var(--quiet);
+}
+.preferences-body label {
+  font-weight: 540;
+  font-size: 0.84rem;
+}
+.preferences-body .justify-between {
+  gap: 18px;
+}
+.preferences-body [role="switch"][data-state="checked"] {
+  background: var(--ink-copper);
+}
+.preferences-body [role="switch"][data-state="unchecked"] {
+  background: color-mix(in srgb, var(--foreground) 38%, var(--paper));
+}
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.theme-options button {
+  display: grid;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  transition: transform 0.32s var(--ease-outfit);
+}
+.theme-options button:hover {
+  transform: translateY(-2px);
+}
+.theme-options button[aria-pressed="true"] {
+  border-color: var(--ink-copper);
+  box-shadow: inset 0 0 0 1px var(--ink-copper);
+}
+.theme-options button > span:last-child {
+  padding: 1px 6px 4px;
+  font-size: 0.84rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.theme-options svg {
+  color: var(--ink-copper);
+}
+.theme-preview {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 2.6fr;
+  grid-template-rows: 1fr 3fr;
+  gap: 7px;
+  height: clamp(70px, 7.3vw, 116px);
+  background: #e9e3db;
+  border-radius: 9px;
+  padding: 6%;
+  --preview: #fffaf4;
+}
+.theme-preview i {
+  border-radius: 4px;
+  background: var(--preview);
+}
+.theme-preview i:first-child {
+  grid-column: 1/-1;
+}
+.theme-preview i:nth-child(2) {
+  background: linear-gradient(var(--copper) 18%, var(--preview) 18%);
+}
+.theme-preview i:last-child {
+  background:
+    linear-gradient(150deg, transparent 40%, #c07a4b38),
+    repeating-linear-gradient(var(--preview) 0 19%, transparent 19% 21%);
+}
+.dark-sample {
+  background: #151413;
+  --preview: #393532;
+}
+.system-sample {
+  background: linear-gradient(90deg, #e9e3db 50%, #151413 50%);
+}
+.system-sample i:first-child {
+  background: linear-gradient(90deg, #fffaf4 50%, #393532 50%);
+}
+.system-sample i:last-child {
+  --preview: linear-gradient(90deg, #fffaf4 30%, #393532 30%);
+  background: var(--preview);
+}
+.preferences-body .preferences-save {
+  position: sticky;
+  z-index: 5;
+  bottom: 16px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: flex-end;
+  background: var(--paper);
+  padding: 12px 17px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 34px #29170f20;
+  font-size: 0.88rem;
+  animation-delay: 0s;
+}
+.preferences-save > span {
+  margin-right: auto;
+}
+.preferences-save > button:disabled {
+  opacity: 0.7;
+}
+@media (max-width: 880px), (max-height: 635px) {
+  .preferences-layout {
+    grid-template-columns: 100%;
+  }
+  .preferences-nav {
+    position: static;
+  }
+  .preferences-nav nav {
+    display: none;
+  }
+  .preferences-id {
+    padding: 16px 20px;
+  }
+  .preferences-id > span {
+    height: 42px;
+    width: 42px;
+  }
+}
+@media (max-width: 610px) {
+  .theme-options {
+    gap: 5px;
+  }
+  .theme-options button {
+    padding: 4px;
+    gap: 5px;
+  }
+  .theme-preview {
+    height: 57px;
+    gap: 4px;
+  }
+  .theme-options button > span:last-child {
+    font-size: 0.73rem;
+    padding-inline: 2px;
+  }
+  .theme-options svg {
+    width: 13px;
+  }
+  .preferences-body .preferences-save {
+    bottom: 5px;
+    gap: 10px;
+    font-size: 0.78rem;
+    flex-wrap: wrap;
+  }
+  .preferences-save > span {
+    width: 100%;
+  }
+  .preferences-body form > .justify-between {
+    flex-wrap: wrap;
+  }
+  .preferences-body .flex.items-center.gap-3 {
+    align-items: flex-start;
+  }
+}

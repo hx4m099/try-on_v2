@@ -1,12 +1,13 @@
 "use client"
 
-import { useCallback, useMemo, useRef, useState } from "react"
-import { BarChart3 } from "lucide-react"
+import { useRef, useState, type ReactElement } from "react"
+import { flushSync } from "react-dom"
+import { Download } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { useToast } from "@/hooks/use-toast"
-import { DashboardExportSheet, type DashboardExportData } from "./dashboard-export-sheet"
+import type { DashboardExportData } from "./dashboard-export-sheet"
 
 type DashboardExportButtonProps = {
   targetSelector?: string
@@ -14,25 +15,25 @@ type DashboardExportButtonProps = {
   fileName?: string
 }
 
-export function DashboardExportButton({ targetSelector, exportData, fileName = "dashboard-tryon" }: DashboardExportButtonProps) {
+export function DashboardExportButton({
+  targetSelector,
+  exportData,
+  fileName = "dashboard-tryon",
+}: DashboardExportButtonProps) {
   const { toast } = useToast()
   const [isExporting, setIsExporting] = useState(false)
-  const [isSheetVisible, setSheetVisible] = useState(false)
+  const [sheet, setSheet] = useState<ReactElement | null>(null)
   const sheetRef = useRef<HTMLDivElement | null>(null)
   const hasCustomSheet = Boolean(exportData)
 
-  const exportContent = useMemo(() => {
-    if (!exportData) return null
-    return <DashboardExportSheet data={exportData} />
-  }, [exportData])
-
-  const handleExport = useCallback(async () => {
+  const handleExport = async () => {
     if (isExporting) return
     setIsExporting(true)
 
     try {
-      if (hasCustomSheet) {
-        setSheetVisible(true)
+      if (exportData) {
+        const { DashboardExportSheet } = await import("./dashboard-export-sheet")
+        flushSync(() => setSheet(<DashboardExportSheet data={exportData} />))
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(null))))
         if ("fonts" in document) {
           try {
@@ -43,7 +44,11 @@ export function DashboardExportButton({ targetSelector, exportData, fileName = "
         }
       }
 
-      const element = hasCustomSheet ? sheetRef.current : targetSelector ? document.querySelector<HTMLElement>(targetSelector) : null
+      const element = hasCustomSheet
+        ? sheetRef.current
+        : targetSelector
+          ? document.querySelector<HTMLElement>(targetSelector)
+          : null
       if (!element) {
         throw new Error("No encontramos el panel para exportar")
       }
@@ -57,7 +62,7 @@ export function DashboardExportButton({ targetSelector, exportData, fileName = "
       const capturePromise = toPng(element, {
         cacheBust: true,
         pixelRatio,
-        backgroundColor: getComputedStyle(document.body).backgroundColor || "#f5f7ff",
+        backgroundColor: getComputedStyle(document.body).backgroundColor || "#F2EFE9",
         style: {
           transform: "scale(1)",
           transformOrigin: "top left",
@@ -92,33 +97,29 @@ export function DashboardExportButton({ targetSelector, exportData, fileName = "
         variant: "destructive",
       })
     } finally {
-      const element = hasCustomSheet ? sheetRef.current : targetSelector ? document.querySelector<HTMLElement>(targetSelector) : null
+      const element = hasCustomSheet
+        ? sheetRef.current
+        : targetSelector
+          ? document.querySelector<HTMLElement>(targetSelector)
+          : null
       element?.removeAttribute("data-exporting")
       if (hasCustomSheet) {
-        setSheetVisible(false)
+        setSheet(null)
       }
       setIsExporting(false)
     }
-  }, [fileName, hasCustomSheet, isExporting, targetSelector, toast])
+  }
 
   return (
     <>
       <Button size="sm" className="gap-2 rounded-full" onClick={handleExport} disabled={isExporting}>
-        {isExporting ? (
-          <Spinner className="h-4 w-4" />
-        ) : (
-          <BarChart3 className="h-4 w-4" />
-        )}
-        {isExporting ? "Exportando..." : "Exportar dashboard"}
+        {isExporting ? <Spinner className="h-4 w-4" /> : <Download className="h-4 w-4" />}
+        {isExporting ? "Exportando..." : "Exportar"}
       </Button>
-      {exportContent ? (
-        <div className="pointer-events-none fixed inset-0 z-50 flex items-start justify-center bg-transparent">
-          <div
-            className={`rounded-[24px] bg-white dark:bg-slate-900 shadow-[0_30px_80px_rgba(15,23,42,0.18)] transition-opacity duration-75 ${isSheetVisible ? "opacity-100" : "opacity-0"}`}
-          >
-            <div aria-hidden ref={sheetRef} className="select-none">
-              {exportContent}
-            </div>
+      {sheet ? (
+        <div aria-hidden className="pointer-events-none fixed left-0 top-0 -z-10 opacity-0">
+          <div ref={sheetRef} className="select-none">
+            {sheet}
           </div>
         </div>
       ) : null}

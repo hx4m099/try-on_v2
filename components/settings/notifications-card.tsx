@@ -20,7 +20,7 @@ export function NotificationsCard({ form, onChange }: NotificationsCardProps) {
           </div>
           <div>
             <CardTitle>Notificaciones</CardTitle>
-            <CardDescription>Define qué alertas enviaremos al equipo</CardDescription>
+            <CardDescription>Elige las alertas que te interesan.</CardDescription>
           </div>
         </div>
       </CardHeader>
@@ -29,10 +29,11 @@ export function NotificationsCard({ form, onChange }: NotificationsCardProps) {
           <div>
             <p className="font-medium text-foreground">Alertas de stock crítico</p>
             <p className="text-sm text-muted-foreground">
-              Enviamos un correo cuando la bodega llegue al mínimo configurado.
+              Cuando una bodega alcanza el mínimo configurado.
             </p>
           </div>
           <Switch
+            aria-label="Alertas de stock crítico"
             checked={form.notifications.stockAlerts}
             onCheckedChange={(checked) =>
               onChange((current) =>
@@ -54,6 +55,7 @@ export function NotificationsCard({ form, onChange }: NotificationsCardProps) {
             </p>
           </div>
           <Switch
+            aria-label="Resumen semanal"
             checked={form.notifications.weeklyReports}
             onCheckedChange={(checked) =>
               onChange((current) =>
@@ -69,12 +71,13 @@ export function NotificationsCard({ form, onChange }: NotificationsCardProps) {
         </div>
         <div className="flex items-center justify-between">
           <div>
-            <p className="font-medium text-foreground">Nuevos intentos AR</p>
+            <p className="font-medium text-foreground">Nuevas pruebas virtuales</p>
             <p className="text-sm text-muted-foreground">
-              Recibe una alerta cuando un cliente use el probador virtual.
+              Cuando un cliente usa el probador virtual.
             </p>
           </div>
           <Switch
+            aria-label="Nuevas pruebas virtuales"
             checked={form.notifications.newTryons}
             onCheckedChange={(checked) =>
               onChange((current) =>

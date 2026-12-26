@@ -1,10 +1,10 @@
 "use client"
 
-import { Palette } from "lucide-react"
+import { Check, Palette } from "lucide-react"
 import { useTheme } from "next-themes"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Switch } from "@/components/ui/switch"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { setMotionPreference } from "@/components/storefront/use-reduced-motion"
 import { type SettingsFormState } from "./types"
 
 interface AppearanceCardProps {
@@ -32,44 +32,51 @@ export function AppearanceCard({ form, onChange }: AppearanceCardProps) {
           </div>
           <div>
             <CardTitle>Apariencia</CardTitle>
-            <CardDescription>Sincronizamos el tema con tus preferencias</CardDescription>
+            <CardDescription>Elige el tema y previsualiza el resultado al instante.</CardDescription>
           </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="font-medium text-foreground">Tema visual</p>
-            <p className="text-sm text-muted-foreground">Elige cómo quieres ver la plataforma.</p>
-          </div>
-          <Select value={form.appearance.theme} onValueChange={handleThemeChange}>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Selecciona un tema" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="light">Claro</SelectItem>
-              <SelectItem value="dark">Oscuro</SelectItem>
-              <SelectItem value="system">Automático (Sistema)</SelectItem>
-            </SelectContent>
-          </Select>
+        <div className="theme-options" role="group" aria-label="Tema visual">
+          {(["light", "dark", "system"] as const).map((key, i) => (
+            <button
+              type="button"
+              key={key}
+              aria-pressed={form.appearance.theme === key}
+              onClick={() => handleThemeChange(key)}
+            >
+              <span className={"theme-preview " + key + "-sample"} aria-hidden>
+                <i />
+                <i />
+                <i />
+              </span>
+              <span>
+                {["Claro", "Oscuro", "Sistema"][i]} {form.appearance.theme === key && <Check size={16} />}
+              </span>
+            </button>
+          ))}
         </div>
         <div className="flex items-center justify-between">
           <div>
             <p className="font-medium text-foreground">Animaciones</p>
-            <p className="text-sm text-muted-foreground">Suaviza las transiciones de dashboards y listados.</p>
+            <p className="text-sm text-muted-foreground">
+              Permite transiciones suaves en el panel y los listados.
+            </p>
           </div>
           <Switch
+            aria-label="Animaciones"
             checked={form.appearance.animations}
-            onCheckedChange={(checked) =>
+            onCheckedChange={(checked) => {
+              setMotionPreference(checked)
               onChange((current) =>
                 current
                   ? {
                       ...current,
                       appearance: { ...current.appearance, animations: checked },
                     }
-                  : current
+                  : current,
               )
-            }
+            }}
           />
         </div>
       </CardContent>

@@ -1,5 +1,6 @@
+import { cache } from "react"
 import { visibleCategories, hiddenProductIds } from "@/lib/assortment"
-import { addDays, endOfDay, formatISO, startOfDay } from "date-fns"
+import { addDays, endOfDay, formatISO, parseISO, startOfDay } from "date-fns"
 
 import { getSupabaseAdminClient } from "@/lib/supabase/server"
 import {
@@ -185,7 +186,8 @@ const normalizeDashboardFilters = (filters?: DashboardFiltersInput): DashboardFi
 
   const parse = (value?: string | null) => {
     if (!value) return null
-    const parsed = new Date(value)
+    // Las fechas de calendario del panel se reciben sin hora. Respeta el día local.
+    const parsed = parseISO(value)
     if (Number.isNaN(parsed.getTime())) {
       return null
     }
@@ -416,7 +418,7 @@ const computeProductTraffic = (events: ProductEventRecord[]): ProductTrafficItem
 
   return [
     { type: "view", label: "Vistas", count: counter.view },
-    { type: "tryon", label: "Try-on", count: counter.tryon },
+    { type: "tryon", label: "Pruebas", count: counter.tryon },
     { type: "favorite", label: "Favoritos", count: counter.favorite },
     { type: "share", label: "Compartidos", count: counter.share },
   ]
@@ -512,7 +514,7 @@ const mapRecentReports = (records: ReportRecord[]) =>
     summary: typeof report.payload?.resumen === "string" ? report.payload?.resumen : null,
   }))
 
-const fetchRawAnalyticsData = async (): Promise<RawAnalyticsData> => {
+const fetchRawAnalyticsData = cache(async (): Promise<RawAnalyticsData> => {
   const supabase = getSupabaseAdminClient()
 
   const categories = await supabase.from("categorias").select("id,nombre,estado,prendas:prendas(id)").in("nombre", visibleCategories.map(c => c.name))
@@ -550,7 +552,7 @@ const fetchRawAnalyticsData = async (): Promise<RawAnalyticsData> => {
     inventoryMovements: Array.isArray(movementsRes.data) ? (movementsRes.data as InventoryMovementRecord[]).filter(m => ids.includes(firstItem(firstItem(m.inventario_items)?.prendas ?? null)?.id ?? "")) : [],
     reports: Array.isArray(reportsRes.data) ? (reportsRes.data as ReportRecord[]) : [],
   }
-}
+})
 
 export const getDashboardOverview = async (filters?: DashboardFiltersInput): Promise<DashboardOverview> => {
   const raw = await fetchRawAnalyticsData()

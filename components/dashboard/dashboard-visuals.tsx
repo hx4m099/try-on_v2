@@ -1,174 +1,109 @@
 "use client"
 
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Tooltip as RechartsTooltip, XAxis, YAxis } from "recharts"
+import { useEffect, useRef, useState, useMemo, type ReactNode } from "react"
+import { useInView } from "framer-motion"
+import { CalendarDays } from "lucide-react"
+import { InventoryFlowChart } from "./inventory-flow-chart"
+import { TryOnTrendChart } from "./tryon-trend-chart"
+import { DemandTrendChart } from "./demand-trend-chart"
+import type { DemandTrendPoint, InventoryFlowPoint, TryOnTrendPoint } from "@/lib/types/analytics"
 
-import { StatValue } from "@/components/storefront/stat-value"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart"
-import type { DemandTrendPoint, ProductTrafficItem, TryOnStats } from "@/lib/types/analytics"
+const day = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", timeZone: "UTC" })
+const month = new Intl.DateTimeFormat("es-CO", { month: "short", year: "2-digit", timeZone: "UTC" })
 
-const formatNumber = (value: number) => new Intl.NumberFormat("es-CO").format(value)
-
-type DashboardVisualsProps = {
-  panelClass: string
-  demandTrendData: DemandTrendPoint[]
-  productTrafficData: ProductTrafficItem[]
-  tryOnSummary: TryOnStats
+function group(data: DemandTrendPoint[], interval: string) {
+  const result = new Map<string, { label: string; views: number; tryons: number }>()
+  for (const point of data) {
+    const date = new Date(point.date)
+    const year = date.getUTCFullYear()
+    const label =
+      interval === "Día"
+        ? day.format(date)
+        : interval === "Mes"
+          ? month.format(date)
+          : interval === "Trimestre"
+            ? `T${Math.floor(date.getUTCMonth() / 3) + 1} · ${year}`
+            : String(year)
+    const key = interval === "Día" ? point.date : label
+    const value = result.get(key) ?? { label, views: 0, tryons: 0 }
+    value.views += point.views
+    value.tryons += point.tryons
+    result.set(key, value)
+  }
+  return [...result.values()]
 }
 
-export function DashboardVisuals({
-  panelClass,
-  demandTrendData,
-  productTrafficData,
-  tryOnSummary,
-}: DashboardVisualsProps) {
-  const visitsBySourceData = productTrafficData.map((item) => ({
-    key: item.type,
-    label: item.label,
-    value: item.count,
-  }))
-
-  const totalViews = visitsBySourceData.find((item) => item.key === "view")?.value ?? 0
-  const totalTryOns = visitsBySourceData.find((item) => item.key === "tryon")?.value ?? 0
-  const totalFavorites = visitsBySourceData.find((item) => item.key === "favorite")?.value ?? 0
-  const totalShares = visitsBySourceData.find((item) => item.key === "share")?.value ?? 0
-
-  const monthFormatter = new Intl.DateTimeFormat("es-CO", { month: "short" })
-  const heroAreaData = demandTrendData.map((point) => {
-    const date = new Date(point.date)
-    return {
-      month: monthFormatter.format(date),
-      views: point.views,
-      tryons: point.tryons,
-    }
-  })
-
-  const heroMetrics = [
-    { id: "users", label: "Vistas", value: totalViews, accent: "from-[var(--chart-3)] to-[var(--chart-1)]" },
-    { id: "events", label: "Pruebas", value: totalTryOns, accent: "from-primary to-primary" },
-    { id: "sessions", label: "Sesiones", value: tryOnSummary.sessions, accent: "from-primary to-primary" },
-    { id: "new", label: "Guardados y compartidos", value: totalShares + totalFavorites, accent: "from-[var(--chart-2)] to-[var(--chart-2)]" },
-  ]
-
-  const userPulseData = [
-    { label: "Vistas", value: totalViews },
-    { label: "Try-on", value: totalTryOns },
-    { label: "Favoritos", value: totalFavorites },
-    { label: "Shares", value: totalShares },
-  ]
-
+// Montamos las gráficas inferiores al aproximarse. El espacio queda reservado desde el inicio.
+function Plot({ children, empty }: { children: ReactNode; empty: boolean }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const ready = useInView(ref, { once: true, margin: "300px" })
   return (
-    <>
-      <section className="grid gap-6 xl:grid-cols-12">
-        <Card
-          className={`${panelClass} xl:col-span-8`}
-        >
-          <CardHeader className="flex flex-wrap items-center justify-between gap-4 border-none p-6 pb-3">
-            <div>
-              <CardTitle className="text-lg font-semibold text-slate-900 dark:text-slate-50">Panorama de interacción</CardTitle>
-              <CardDescription className="text-sm text-slate-600 dark:text-slate-300">
-                Evolución mensual de vistas y try-ons del catálogo principal.
-              </CardDescription>
-            </div>
-            <Badge variant="outline" className="rounded-full border-transparent bg-white dark:bg-slate-900/80 text-slate-600 dark:text-slate-300 shadow-sm">
-              Últimos 12 meses
-            </Badge>
-          </CardHeader>
-          <CardContent className="space-y-6 px-6 pb-6">
-            <ChartContainer
-              className="h-[220px]"
-              config={{
-                views: { label: "Vistas", color: "var(--chart-1)" },
-                tryons: { label: "Try-ons", color: "var(--chart-2)" },
-              }}
-            >
-              <AreaChart data={heroAreaData}>
-                <defs>
-                  <linearGradient id="areaViews" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="areaTryons" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--chart-2)" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="var(--chart-2)" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} className="stroke-slate-200" />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} />
-                <YAxis axisLine={false} tickLine={false} width={32} />
-                <RechartsTooltip content={(props: any) => <ChartTooltipContent {...props} />} cursor={{ stroke: "var(--stone)", strokeWidth: 1 }} />
-                <Area type="monotone" dataKey="views" stroke="var(--chart-1)" strokeWidth={2.5} fill="url(#areaViews)" />
-                <Area type="monotone" dataKey="tryons" stroke="var(--chart-2)" strokeWidth={2.5} fill="url(#areaTryons)" />
-              </AreaChart>
-            </ChartContainer>
+    <div ref={ref} className="dash-plot">
+      {empty ? (
+        <p className="work-empty">Sin actividad registrada en este período.</p>
+      ) : ready ? (
+        children
+      ) : null}
+    </div>
+  )
+}
+export function Flow({ data }: { data: InventoryFlowPoint[] }) {
+  return (
+    <Plot empty={!data.some((d) => d.inbound || d.outbound)}>
+      <InventoryFlowChart data={data} />
+    </Plot>
+  )
+}
+export function Sessions({ data }: { data: TryOnTrendPoint[] }) {
+  return (
+    <Plot empty={!data.some((d) => d.sessions || d.items)}>
+      <TryOnTrendChart data={data} />
+    </Plot>
+  )
+}
 
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-              {heroMetrics.map((metric) => (
-                <div key={metric.id} className="flex items-center justify-between rounded-2xl border border-white/60 dark:border-slate-700/60 bg-white dark:bg-slate-900/80 px-4 py-3 shadow-sm">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-400 dark:text-slate-400">{metric.label}</p>
-                    <p className="mt-1 text-2xl font-semibold text-slate-900 dark:text-slate-50"><StatValue value={metric.value} /></p>
-                  </div>
-                  <span className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${metric.accent} text-white text-sm font-semibold`}>
-                    {metric.id === "users" ? "UA" : metric.id === "events" ? "EV" : metric.id === "sessions" ? "SE" : "NU"}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className={`${panelClass} xl:col-span-4`} >
-          <CardHeader className="flex flex-wrap items-center justify-between gap-2 border-none p-6 pb-3">
-            <div>
-              <CardTitle className="text-lg font-semibold text-slate-900 dark:text-slate-50">Usuarios activos</CardTitle>
-              <CardDescription className="text-sm text-slate-600 dark:text-slate-300">Actividad reciente por minuto.</CardDescription>
-            </div>
-            <span className="text-3xl font-semibold text-slate-900 dark:text-slate-50">{formatNumber(totalViews || tryOnSummary.sessions)}</span>
-          </CardHeader>
-          <CardContent className="space-y-5 px-6 pb-6">
-            <ChartContainer className="h-[140px]" config={{ pulse: { label: "Actividad", color: "var(--chart-3)" } }}>
-              <BarChart data={userPulseData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} className="stroke-slate-200" />
-                <XAxis dataKey="label" axisLine={false} tickLine={false} />
-                <YAxis axisLine={false} tickLine={false} width={28} />
-                <RechartsTooltip content={(props: any) => <ChartTooltipContent {...props} />} cursor={{ fill: "rgba(168,85,247,0.12)" }} />
-                <Bar dataKey="value" radius={[6, 6, 0, 0]} fill="var(--color-pulse)" />
-              </BarChart>
-            </ChartContainer>
-
-            <div className="rounded-2xl border border-white/70 dark:border-slate-700/70 bg-white dark:bg-slate-900/80 p-4 text-sm text-slate-600 dark:text-slate-300">
-              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 dark:text-slate-400">
-                <span>Fuente</span>
-                <span>Usuarios</span>
-              </div>
-              <div className="mt-3 space-y-2">
-                {visitsBySourceData.slice(0, 4).map((entry, index) => {
-                  const chipPalette = [
-                    "bg-indigo-100 text-indigo-700",
-                    "bg-sky-100 text-sky-600",
-                    "bg-emerald-100 text-emerald-600",
-                    "bg-rose-100 text-rose-600",
-                  ]
-                  const chipClass = chipPalette[index % chipPalette.length]
-
-                  return (
-                    <div key={entry.key} className="flex items-center justify-between">
-                      <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${chipClass}`}>
-                        <span className="h-2 w-2 rounded-full bg-current" />
-                        {entry.label}
-                      </span>
-                      <span className="text-sm font-semibold text-slate-900 dark:text-slate-50">{formatNumber(entry.value)}</span>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </section>
-
-    </>
+export function ActivityChart({ data }: { data: DemandTrendPoint[] }) {
+  const [interval, setIntervalLabel] = useState("Día")
+  const [series, setSeries] = useState("")
+  const grouped = useMemo(() => group(data, interval), [data, interval])
+  useEffect(() => {
+    // Al volver de un enlace antiguo, el navegador pudo buscar el ancla antes de validar la sesión.
+    const target = document.getElementById(location.hash.slice(1))
+    if (target?.closest(".dash-body")) target.scrollIntoView()
+  }, [])
+  return (
+    <section className="work-sheet" id="analytics">
+      <div className="work-row" id="demanda">
+        <h2 className="work-title">Actividad del catálogo</h2>
+        <label className="dash-period">
+          <CalendarDays size={15} />
+          <select
+            aria-label="Agrupar actividad por"
+            value={interval}
+            onChange={(e) => setIntervalLabel(e.target.value)}
+          >
+            {["Día", "Mes", "Trimestre", "Año"].map((label) => (
+              <option key={label}>{label}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div className="dash-legend" aria-label="Series visibles">
+        {(["views", "tryons"] as const).map((key) => (
+          <button
+            type="button"
+            key={key}
+            aria-pressed={series !== key}
+            onClick={() => setSeries((s) => (s === key ? "" : key))}
+          >
+            {key === "views" ? "Vistas" : "Pruebas"}{" "}
+            <b>{data.reduce((n, d) => n + d[key], 0).toLocaleString("es-CO")}</b>
+          </button>
+        ))}
+      </div>
+      <Plot empty={!data.some((d) => d.views || d.tryons)}>
+        <DemandTrendChart data={grouped} hidden={series} />
+      </Plot>
+    </section>
   )
 }

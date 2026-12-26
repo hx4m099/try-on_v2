@@ -1,11 +1,15 @@
 "use client"
-import {Manage} from "@/components/shop/manage"
+import { Manage } from "@/components/shop/manage"
 
-import { useCallback, useEffect, useState } from "react"
-
+import { useCallback, useEffect, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { Workspace, WorkspaceLoading } from "@/components/operations/workspace"
+import { PreferencesNav } from "@/components/settings/preferences-nav"
+import { useTheme } from "next-themes"
+import { ArrowUpRight, Check, ScanLine } from "lucide-react"
+import { setMotionPreference } from "@/components/storefront/use-reduced-motion"
+import "./preferences.css"
 import { Spinner } from "@/components/ui/spinner"
 import { useToast } from "@/hooks/use-toast"
 import { apiFetch } from "@/lib/api-client"
@@ -19,12 +23,34 @@ import { SecurityCard } from "@/components/settings/security-card"
 import { MetricsCard } from "@/components/settings/metrics-card"
 import { type SettingsFormState, type PasswordFormState } from "@/components/settings/types"
 
-
 export default function ConfiguracionPage() {
-
   const { toast } = useToast()
 
   const [form, setForm] = useState<SettingsFormState | null>(null)
+  const [saved, setSaved] = useState<SettingsFormState | null>(null)
+  const { setTheme } = useTheme()
+  const preview = useRef<SettingsFormState["appearance"] | null>(null)
+  useEffect(() => {
+    preview.current =
+      saved &&
+      form &&
+      (saved.appearance.theme !== form.appearance.theme ||
+        saved.appearance.animations !== form.appearance.animations)
+        ? saved.appearance
+        : null
+  }, [saved, form])
+
+  // La vista previa no debe sobrescribir las preferencias al salir sin guardar.
+  useEffect(
+    () => () => {
+      if (!preview.current) return
+      setTheme(preview.current.theme)
+      setMotionPreference(preview.current.animations)
+    },
+    [setTheme],
+  )
+
+  const dirty = JSON.stringify(saved) !== JSON.stringify(form)
   const [metrics, setMetrics] = useState<SettingsMetrics | null>(null)
   const [email, setEmail] = useState("")
   const [loading, setLoading] = useState(true)
@@ -32,14 +58,17 @@ export default function ConfiguracionPage() {
   const [saving, setSaving] = useState(false)
 
   const mapResponseToState = useCallback((data: SettingsResponseData) => {
-    setForm({
+    const mapped = {
       displayName: data.profile.displayName ?? "",
       phone: data.profile.phone ?? "",
       company: data.profile.company ?? "",
       notifications: data.preferences.notifications,
       appearance: data.preferences.appearance,
       security: data.preferences.security,
-    })
+    }
+    setForm(mapped)
+    setSaved(mapped)
+    setMotionPreference(mapped.appearance.animations)
     setEmail(data.profile.email)
     setMetrics(data.metrics)
   }, [])
@@ -115,67 +144,70 @@ export default function ConfiguracionPage() {
     toast({ title: "Contraseña actualizada" })
   }
 
+  const discard = () => {
+    if (!saved) return
+    setTheme(saved.appearance.theme)
+    setMotionPreference(saved.appearance.animations)
+    setForm(saved)
+  }
   return (
-    <>
-      <div className="min-h-screen bg-background">
-
-        <main className="container mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <div className="h-1 w-8 bg-primary rounded-full" />
-                <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium">Preferencias</p>
+    <Workspace
+      title="Configuración"
+      caption="Tu cuenta, la experiencia de compra y las preferencias del equipo."
+    >
+      {loading && <WorkspaceLoading label="Cargando preferencias" />}
+      {loadError && (
+        <div role="alert" className="work-sheet work-empty">
+          {loadError}
+          <button onClick={fetchSettings}>Reintentar</button>
+        </div>
+      )}
+      {form && (
+        <div className="preferences-layout">
+          <PreferencesNav name={form.displayName} email={email} />
+          <div className="preferences-body work-stagger">
+            <section id="perfil">
+              <ProfileCard form={form} email={email} onChange={setForm} />
+            </section>
+            <section id="apariencia">
+              <AppearanceCard form={form} onChange={setForm} />
+            </section>
+            <section id="notificaciones">
+              <NotificationsCard form={form} onChange={setForm} />
+            </section>
+            <section id="envios">
+              <Manage mode="settings" />
+            </section>
+            <section id="camara" className="work-sheet work-row">
+              <div>
+                <h2 className="work-title flex items-center gap-2">
+                  <ScanLine size={21} />
+                  Probador virtual
+                </h2>
+                <p className="work-sub">Vincula el archivo GLB de cada pieza desde Inventario.</p>
               </div>
-              <h1 className="mb-2 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">Configuración</h1>
-              <Manage mode="settings"/>
-              <p className="text-lg text-muted-foreground">Administra las preferencias de tu cuenta y del módulo AR</p>
-            </div>
+              <Link href="/inventario" className="work-button work-secondary">
+                Ir al inventario <ArrowUpRight size={16} />
+              </Link>
+            </section>
+            <section id="seguridad">
+              <SecurityCard form={form} onChange={setForm} onPasswordSubmit={handlePasswordSubmit} />
+            </section>
+            <section id="datos">{metrics && <MetricsCard metrics={metrics} />}</section>
+            {dirty && (
+              <div className="preferences-save">
+                <span role="status">{saving ? "Guardando…" : "Cambios sin guardar"}</span>
+                <button disabled={saving} onClick={discard}>
+                  Descartar
+                </button>
+                <Button className="work-button" onClick={handleSave} disabled={saving}>
+                  {saving ? <Spinner /> : <Check />}Guardar cambios
+                </Button>
+              </div>
+            )}
           </div>
-
-          <div>
-            {loading && !form && (
-              <div className="flex justify-center py-20">
-                <Spinner className="h-6 w-6" />
-              </div>
-            )}
-
-            {loadError && (
-              <Card className="mb-6 border-destructive/40">
-                <CardContent className="py-6 text-center text-destructive">{loadError}</CardContent>
-              </Card>
-            )}
-
-            {form && (
-              <div className="space-y-6">
-                <ProfileCard form={form} email={email} onChange={setForm} />
-                <NotificationsCard form={form} onChange={setForm} />
-                <AppearanceCard form={form} onChange={setForm} />
-                <Card><CardContent className="space-y-2 py-6"><h2 className="font-semibold">Probador con cámara</h2><p className="text-sm text-muted-foreground">Asocia el archivo GLB de cada prenda desde su ficha de inventario.</p><Link className="underline" href="/inventario">Abrir inventario</Link></CardContent></Card>
-                <SecurityCard form={form} onChange={setForm} onPasswordSubmit={handlePasswordSubmit} />
-                {metrics && <MetricsCard metrics={metrics} />}
-
-                <div className="flex justify-center pt-4">
-                  <Button
-                    onClick={handleSave}
-                    disabled={saving || !form}
-                    className="bg-primary text-primary-foreground hover:bg-primary/90 w-full md:w-auto md:min-w-[200px]"
-                  >
-                    {saving ? (
-                      <span className="flex items-center gap-2">
-                        <Spinner className="h-4 w-4" /> Guardando
-                      </span>
-                    ) : (
-                      "Guardar configuración"
-                    )}
-                  </Button>
-                </div>
-              </div>
-            )}
-            </div>
-          </div>
-        </main>
-      </div>
-    </>
+        </div>
+      )}
+    </Workspace>
   )
 }
