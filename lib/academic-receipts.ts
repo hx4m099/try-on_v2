@@ -1,11 +1,11 @@
 import type { Quote } from "@/components/shop/cart"
-import type { DispatchStatus, Order } from "./orders"
+import type { DispatchStatus, Order, OrderStatus } from "./orders"
 
 export type Receipt = Quote & {
   id: string
   created: string
-  status?: DispatchStatus
-  tracking?: string
+  status?: OrderStatus
+  tracking?: string | null
 }
 export const receiptsKey = "tryon:academic-receipts"
 

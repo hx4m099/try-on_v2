@@ -2,15 +2,19 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { money, type Quote } from "./cart"
+import { useOrderUpdates } from "./use-order-updates"
+import { countsAsSale, orderReference, type OrderStatus } from "@/lib/orders"
 import type { Variant } from "./options"
 type Order = Quote & {
+  source: "shop" | "demo"
   id: string
   created: string
-  status: string
+  status: OrderStatus
   tracking: string
   contact: Record<string, string>
 }
 type Data = {
+  topic?: string
   orders: Order[]
   variants: (Variant & {
     product: string
@@ -25,11 +29,6 @@ type Data = {
     inventario_items: { id: string; ubicacion: string; cantidad: number }[]
   }[]
 }
-const next: Record<string, string> = {
-  Pagado: "En preparación",
-  "En preparación": "Enviado",
-  Enviado: "Entregado",
-}
 const date = (iso: string) => new Date(iso).toLocaleDateString("sv-SE", { timeZone: "America/Bogota" })
 export function Manage({ mode }: { mode: "settings" | "dashboard" | "stock" }) {
   const [data, set] = useState<Data>(),
@@ -37,11 +36,19 @@ export function Manage({ mode }: { mode: "settings" | "dashboard" | "stock" }) {
     [filter, choose] = useState(""),
     [counter, reload] = useState(0),
     [sku, select] = useState("")
+  useOrderUpdates(mode === "dashboard" ? data?.topic : undefined, () => reload((n) => n + 1))
   useEffect(() => {
     const controller = new AbortController()
     fetch("/api/shop/manage?admin=1&view=" + mode, { signal: controller.signal })
       .then((r) => r.json())
-      .then((d) => (d.message ? say(d.message) : set(d)))
+      .then((d) => {
+        if (controller.signal.aborted) return
+        if (d.message) say(d.message)
+        else {
+          set(d)
+          if (mode === "dashboard") say("")
+        }
+      })
       .catch(() => {
         if (!controller.signal.aborted) say("No se pudo conectar.")
       })
@@ -78,7 +85,7 @@ export function Manage({ mode }: { mode: "settings" | "dashboard" | "stock" }) {
   const products = data.products ?? []
   if (mode === "settings" && !settings) return <p role="status">Las tarifas no están disponibles.</p>
   const product = products?.find((p) => p.sku === sku)
-  const paid = orders.filter((o) => Object.hasOwn(next, o.status) || o.status === "Entregado")
+  const paid = orders.filter(countsAsSale)
   const sales = (days: number) =>
     money(
       paid
@@ -99,16 +106,24 @@ export function Manage({ mode }: { mode: "settings" | "dashboard" | "stock" }) {
               Ver pedidos
             </Link>
           </div>
+          {message && (
+            <p role="alert" className="work-sub">
+              {message}
+            </p>
+          )}
           <div className="dash-list">
             {orders.slice(0, 4).map((o) => (
               <div key={o.id}>
                 <div>
-                  #{o.id.slice(0, 8)}
-                  <small>{date(o.created)}</small>
+                  {orderReference(o.id, o.source === "demo")}
+                  <small>
+                    {o.source === "demo" && "Prueba · "}
+                    {date(o.created)}
+                  </small>
                 </div>
                 <span>
                   {money(o.total)}
-                  <small>{o.status}</small>
+                  <small>{o.source === "demo" && o.status === "Pagado" ? "Por preparar" : o.status}</small>
                 </span>
               </div>
             ))}
@@ -117,6 +132,9 @@ export function Manage({ mode }: { mode: "settings" | "dashboard" | "stock" }) {
         </section>
         <section className="work-sheet">
           <h2 className="work-title">Ventas</h2>
+          {orders.some((o) => o.source === "demo") && (
+            <p className="work-sub">Las simulaciones no suman ingresos.</p>
+          )}
           <div className="dash-list">
             <div>
               Hoy <b>{sales(10)}</b>

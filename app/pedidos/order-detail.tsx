@@ -234,7 +234,9 @@ export function OrderDetail({ order, locations, busy, saving, update }: DetailPr
         </div>
       </dl>
       {demo ? (
-        <p className="order-local">Solo en este navegador. Sin cobro ni envío real.</p>
+        <p className="order-local">
+          {order.id.startsWith("DEMO-") ? "Archivo local." : "Pedido de prueba."} Sin cobro ni envío real.
+        </p>
       ) : (
         contact && (
           <div className="order-recipient">

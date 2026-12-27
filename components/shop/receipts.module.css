@@ -407,3 +407,100 @@
     break-inside: avoid;
   }
 }
+
+.sync, .sync span, .state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  font-size: .85rem;
+  color: var(--soft);
+}
+.sync span, .sync button {
+  gap: 6px;
+  color: var(--ink);
+  font-weight: 550;
+}
+.sync svg { color: var(--highlight); }
+.tracking {
+  padding: 21px 32px 24px;
+  border-bottom: 1px solid var(--edge);
+}
+.state {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.state strong {
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -.035em;
+}
+.tracking ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 18px;
+}
+.tracking li {
+  position: relative;
+  text-align: center;
+  color: var(--soft);
+  font-size: clamp(.72rem, 1.45vw, .88rem);
+  line-height: 1.3;
+}
+.tracking li span {
+  margin: 0 auto 9px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+}
+.tracking li:not(:last-child)::before, .tracking li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  width: calc(100% - 54px);
+  height: 2px;
+  left: calc(50% + 27px);
+  top: 18px;
+  background: var(--edge);
+}
+.tracking li:not(:last-child)::after {
+  background: var(--highlight);
+  transform-origin: left;
+  opacity: 0;
+}
+.tracking li[data-done="true"]::after { opacity: 1; }
+.tracking li[data-done="true"] span {
+  color: var(--highlight);
+  border-color: currentColor;
+}
+.tracking li[aria-current] { color: var(--ink); font-weight: 600; }
+.tracking li[aria-current] span {
+  background: #c07a4b;
+  color: var(--coal);
+  border-color: transparent;
+  box-shadow: 0 0 0 5px #c07a4b1a;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tracking li[aria-current] span { animation: pop .48s ease-out both; }
+  .tracking li:not(:last-child)::after {
+    transform: scaleX(0);
+    transition: transform .42s ease-out, opacity .2s;
+  }
+  .tracking li[data-done="true"]::after { transform: scaleX(1); }
+}
+@media (max-width: 540px) {
+  .tracking { padding: 16px 9px 18px; }
+  .state { padding-inline: 8px; }
+  .tracking li { font-size: .68rem; }
+  .tracking li span { height: 32px; width:32px; }
+  .tracking li:not(:last-child)::before, .tracking li:not(:last-child)::after {
+    width: calc(100% - 44px);
+    left: calc(50% + 22px);
+    top: 15px;
+  }
+}
+@media print { .sync {display:none;} }

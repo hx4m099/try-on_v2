@@ -1,5 +1,6 @@
 import { getAuthenticatedUser } from "@/lib/auth/session"
 import { getSupabaseAdminClient } from "@/lib/supabase/server"
+import { missingTable } from "@/lib/services/orders.server"
 import { z } from "zod"
 const lines = z
   .array(
@@ -17,6 +18,8 @@ export async function GET() {
     .select("items")
     .eq("owner", user.id)
     .maybeSingle()
+  // Los proyectos académicos sin 07_shop conservan el carrito en este dispositivo.
+  if (missingTable(error)) return Response.json({ guest:true })
   return Response.json(
     { items: data?.items ?? [], owner: user.id },
     { status: error ? 503 : 200 },

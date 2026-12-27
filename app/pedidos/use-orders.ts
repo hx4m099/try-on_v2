@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { receiptsKey, simulatedOrders, updateReceipt } from "@/lib/academic-receipts"
+import { useOrderUpdates } from "@/components/shop/use-order-updates"
+import { shortId } from "./order-format"
 import { validDispatch, type Order, type DispatchStatus, type OrderPage } from "@/lib/orders"
 
 const initialPage: OrderPage = { orders: [], locations: {}, total: 0, missingLocations: false }
@@ -29,17 +31,21 @@ export function useOrders() {
   }, [])
 
   const load = useCallback(
-    async (append = false) => {
+    async (append = false, silent = false) => {
       if (pending.current) return
       controller.current?.abort()
       const request = new AbortController()
       controller.current = request
-      setLoading(true)
+      if (!silent) setLoading(true)
       setError("")
       if (!append) readLocal()
       const start = append ? offset.current : 0
+      const limit = silent ? Math.max(80, offset.current) : 80
       try {
-        const result = await fetch(endpoint + "&offset=" + start, { signal: request.signal, cache: "no-store" })
+        const result = await fetch(endpoint + "&offset=" + start + "&limit=" + limit, {
+          signal: request.signal,
+          cache: "no-store",
+        })
         if (result.status === 401 || result.status === 403) {
           window.location.replace("/")
           return
@@ -86,15 +92,20 @@ export function useOrders() {
     return () => window.clearTimeout(timer)
   }, [notice])
 
+  useOrderUpdates(shop.topic, () => {
+    if (!pending.current && !loading && offset.current <= 400) void load(false, true)
+  })
+
   const update = useCallback(
     async (order: Order, status: DispatchStatus, tracking: string) => {
       if (pending.current || loading) return
       if (!validDispatch(order.status, status, tracking)) throw new Error("Revisa el estado y la guía.")
+      controller.current?.abort()
       pending.current = true
       setSaving(order.id)
       setNotice("")
       try {
-        if (order.source === "demo") {
+        if (order.source === "demo" && order.id.startsWith("DEMO-")) {
           updateReceipt(order, status, tracking)
           readLocal()
         } else {
@@ -122,7 +133,7 @@ export function useOrders() {
           }))
         }
         const action = order.status === status ? "Guía actualizada" : status
-        setNotice((order.source === "demo" ? order.id : "#" + order.id.slice(0, 8)) + " · " + action)
+        setNotice(shortId(order) + " · " + action)
       } finally {
         pending.current = false
         setSaving("")
@@ -132,5 +143,16 @@ export function useOrders() {
   )
 
   const orders = useMemo(() => [...shop.orders, ...local], [shop.orders, local])
-  return { orders, shop, localError, localCount: local.length, error, loading, saving, notice, load, update }
+  return {
+    orders,
+    shop,
+    localError,
+    demoCount: orders.filter((o) => o.source === "demo").length,
+    error,
+    loading,
+    saving,
+    notice,
+    load,
+    update,
+  }
 }

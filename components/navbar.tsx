@@ -264,6 +264,11 @@ export function Navbar() {
 
           {/* Actions */}
           <div className="flex items-center gap-4">
+            {userRole !== "admin" && (
+              <Link aria-label="Mis pedidos" title="Mis pedidos" href="/cuenta/pedidos" className="inline-flex items-center justify-center h-9 w-8">
+                <Package size={20} />
+              </Link>
+            )}
             <CartIcon/>
             {pathname === "/productos" && (
               <div className="flex items-center relative w-10 h-10 justify-center">

@@ -1,8 +1,7 @@
 "use client"
 import { useCart, money } from "@/components/shop/cart"
-import { demoQuote, makeReceipt } from "@/lib/demo-shop"
-import { useState } from "react"
-import { saveReceipt } from "@/lib/academic-receipts"
+import { demoQuote } from "@/lib/demo-shop"
+import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 const regions =
@@ -15,6 +14,7 @@ export default function Checkout() {
   const [fast, choose] = useState(false),
     [error, warn] = useState(""),
     [busy, wait] = useState(false)
+  const pending = useRef<{ cart: string; id: string } | null>(null)
   const { quote, error: quoteError } = items.length
     ? demoQuote({ items, code, fast })
     : {}
@@ -24,19 +24,41 @@ export default function Checkout() {
       <h1 className="text-4xl font-semibold my-6">Finalizar compra</h1>
       <form
         className="grid md:grid-cols-2 gap-10"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault()
           if (busy || !quote) return
+          warn("")
           wait(true)
           try {
-            const next = makeReceipt(quote)
-            saveReceipt(next)
+            const cart = JSON.stringify({ items, code, fast })
+            if (pending.current?.cart !== cart)
+              pending.current = { cart, id: crypto.randomUUID() }
+            const res = await fetch("/api/shop/order", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                items,
+                code,
+                fast,
+                confirm: true,
+                requestId: pending.current.id,
+              }),
+            })
+            const next = await res.json()
+            if (!res.ok || !next.id) {
+              warn(
+                next.message ||
+                  "No pudimos confirmar la compra. Revisa tu carrito.",
+              )
+              wait(false)
+              return
+            }
             update([])
             coupon("")
             router.replace("/checkout/confirmacion?pedido=" + next.id)
           } catch {
             warn(
-              "No se pudo guardar el comprobante. Permite el almacenamiento en este navegador y vuelve a intentarlo.",
+              "No pudimos confirmar la compra. Revisa tu conexión antes de reintentar.",
             )
             wait(false)
           }
@@ -45,8 +67,9 @@ export default function Checkout() {
         <div className="grid gap-3">
           <h2 className="text-xl font-semibold">01　Contacto</h2>
           <p>
-            Usa los datos ficticios de ejemplo. Este formulario no envía ni
-            guarda tus datos personales.
+            Usa datos ficticios. Solo guardamos el pedido de prueba, sin los
+            datos de contacto ni la dirección. Con tu cuenta podrás seguirlo
+            desde otros dispositivos. Como invitado, usa este navegador.
           </p>
           <label>
             Nombre completo

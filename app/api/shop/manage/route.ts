@@ -1,6 +1,7 @@
 import { ensureAdmin, getAuthenticatedUser } from "@/lib/auth/session"
 import { getSupabaseAdminClient } from "@/lib/supabase/server"
-import { orderStates, priorStatus, validDispatch, type Order } from "@/lib/orders"
+import { orderStates, priorStatus, validDispatch } from "@/lib/orders"
+import { listOrders, missingTable, ordersTopic, saveDispatch } from "@/lib/services/orders.server"
 import { z } from "zod"
 const fail = (message: string, status = 400) => Response.json({ message }, { status })
 export async function GET(req: Request) {
@@ -30,17 +31,17 @@ export async function GET(req: Request) {
   }
   if (view === "orders") {
     const offset = Number(params.get("offset") ?? 0)
-    if (!Number.isSafeInteger(offset) || offset < 0) return fail("Página de pedidos inválida.")
-    const result = await db
-      .from("shop_orders")
-      .select("id,status,created,total,contact,tracking,items,shipping,discount", { count: "exact" })
-      .order("created", { ascending: false })
-      .order("id", { ascending: false })
-      .range(offset, offset + 79)
-    if (result.error) return fail("No pudimos consultar los pedidos de la tienda.", 503)
-
-    const orders = result.data.map((row) => ({ ...row, source: "shop" })) as Order[]
-    const skus = [...new Set(orders.flatMap((order) => order.items.map((item) => item.sku)))]
+    const limit = Number(params.get("limit") ?? 80)
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 400 || !Number.isSafeInteger(offset) || offset < 0)
+      return fail("Página de pedidos inválida.")
+    const result = await listOrders({ offset, limit }).catch(() => null)
+    if (!result) return fail("No pudimos consultar los pedidos de la tienda.", 503)
+    const { orders, total } = result
+    const skus = [
+      ...new Set(
+        orders.filter((o) => o.source === "shop").flatMap((order) => order.items.map((item) => item.sku)),
+      ),
+    ]
     const locations: Record<string, string> = {}
     let missingLocations = false
     // Limitar el tamaño de la URL de PostgREST y no descargar el inventario completo.
@@ -60,32 +61,41 @@ export async function GET(req: Request) {
       }
     }
     return Response.json(
-      { orders, locations, missingLocations, total: result.count ?? orders.length },
+      { orders, locations, missingLocations, total, topic: ordersTopic() },
       { headers: { "Cache-Control": "private, no-store" } },
     )
   }
   if (view === "dashboard") {
-    const [orders, variants] = await Promise.all([
-      db.from("shop_orders").select("id,status,created,total,items").order("created", { ascending: false }),
+    const [result, variants] = await Promise.all([
+      listOrders({ limit: 1000 }).catch(() => null),
       db.from("shop_variants").select("sku,stock,reserved"),
     ])
-    if (orders.error || variants.error) return fail("Pedidos o variantes no disponibles", 503)
-    return Response.json({ orders: orders.data, variants: variants.data })
+    if (!result || (variants.error && !missingTable(variants.error)))
+      return fail("Pedidos o variantes no disponibles", 503)
+    const orders = result.orders.map(({ id, status, created, total, items, source }) => ({
+      id,
+      status,
+      created,
+      total,
+      source,
+      items: items.map(({ name, qty }) => ({ name, qty })),
+    }))
+    return Response.json(
+      { orders, variants: variants.data ?? [], topic: ordersTopic() },
+      { headers: { "Cache-Control": "private, no-store" } },
+    )
   }
-  const query = db
-    .from("shop_orders")
-    .select("id,status,created,total,contact,tracking,items")
-    .order("created", { ascending: false })
-  const orders = await (admin ? query : query.eq("owner", user.id))
-  if (orders.error) return fail("Pedidos no disponibles", 503)
-  if (!admin) return Response.json({ orders: orders.data })
+  const orders = await listOrders({ owner: admin ? undefined : user.id, limit: 1000 }).catch(() => null)
+  if (!orders) return fail("Pedidos no disponibles", 503)
+  if (!admin)
+    return Response.json({ orders: orders.orders }, { headers: { "Cache-Control": "private, no-store" } })
   const [variants, settings, products] = await Promise.all([
     db.from("shop_variants").select("*,inventario_items(ubicacion)"),
     db.from("shop_settings").select().single(),
     db.from("prendas").select("sku,nombre,inventario_items(id,ubicacion,cantidad)").eq("estado", "disponible"),
   ])
   return Response.json({
-    orders: orders.data,
+    orders: orders.orders,
     variants: variants.data,
     settings: settings.data,
     products: products.data,
@@ -172,18 +182,13 @@ export async function POST(req: Request) {
   } else {
     const from = d.from ?? priorStatus[d.status]
     if (!validDispatch(from, d.status, d.tracking)) return fail("Revisa el estado y la guía.")
-    let query = db
-      .from("shop_orders")
-      .update({ status: d.status, tracking: d.tracking })
-      .eq("id", d.id)
-      .eq("status", from)
-    // Evita que dos gestores sobrescriban una guía editada en paralelo.
-    if (d.previousTracking === null) query = query.is("tracking", null)
-    else if (d.previousTracking !== undefined) query = query.eq("tracking", d.previousTracking)
-    const { data, error } = await query.select("id,status,tracking").maybeSingle()
-    if (error) return fail("No pudimos guardar el pedido. Vuelve a intentarlo.", 503)
-    if (!data) return fail("Otro usuario cambió este pedido. Actualiza la lista antes de continuar.", 409)
-    return Response.json({ ok: true, order: data })
+    try {
+      const order = await saveDispatch(d, from)
+      if (!order) return fail("Otro usuario cambió este pedido. Actualiza la lista antes de continuar.", 409)
+      return Response.json({ ok: true, order })
+    } catch {
+      return fail("No pudimos guardar el pedido. Vuelve a intentarlo.", 503)
+    }
   }
   return Response.json({ ok: true })
 }

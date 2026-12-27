@@ -50,7 +50,7 @@ function Status({ order }: { order: Order }) {
 }
 
 export function OrdersWorkspace() {
-  const { orders, shop, localError, localCount, error, loading, saving, notice, load, update } = useOrders()
+  const { orders, shop, localError, demoCount, error, loading, saving, notice, load, update } = useOrders()
   const [selected, pick] = useState("")
   const [search, setSearch] = useState("")
   const [status, setStatus] = useState<OrderStatus | "">("")
@@ -78,7 +78,6 @@ export function OrdersWorkspace() {
   const active = rows.find((o) => o.id === selected) || (compact ? undefined : rows[0])
   const more = shop.total > shop.orders.length
   const busy = loading || !!saving
-  const localOnly = localCount > 0 && !shop.orders.length
   function filter(value: OrderStatus | "") {
     setStatus(value)
     setPage(0)
@@ -151,7 +150,7 @@ export function OrdersWorkspace() {
               <ClipboardList size={34} strokeWidth={1.35} />
             </div>
             <h2 className="work-title">{error ? "Sin pedidos para mostrar" : "Aún no hay pedidos"}</h2>
-            <p>Simula una compra desde el catálogo para probar la preparación y el envío en este navegador.</p>
+            <p>Simula una compra desde el catálogo para probar la preparación y el envío.</p>
             <Link href="/productos" className="work-button">
               Ir al catálogo <ChevronRight size={16} />
             </Link>
@@ -166,11 +165,9 @@ export function OrdersWorkspace() {
               threads
               value={orders.length}
               note={
-                localOnly
-                  ? "Simulaciones locales"
-                  : localCount
-                    ? shop.orders.length + " de tienda · " + localCount + " de prueba"
-                    : "Pedidos de tienda"
+                demoCount
+                  ? orders.length - demoCount + " de tienda · " + demoCount + " de prueba"
+                  : "Pedidos de tienda"
               }
               active={!status}
               action={() => {

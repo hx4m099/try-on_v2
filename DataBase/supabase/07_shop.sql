@@ -12,7 +12,7 @@ insert into shop_settings values(1,'Estándar de 3 a 6 días hábiles. Exprés d
 create table shop_carts(owner uuid primary key,items jsonb not null);
 create table shop_codes(code text primary key,percent int not null check(percent between 1 and 100),expires timestamptz not null);
 create table shop_limits(bucket text primary key, hits int not null,started timestamptz default now());
-create table shop_orders(
+create table if not exists shop_orders(
  id uuid primary key default gen_random_uuid(),owner uuid,created timestamptz default now(),
  status text not null default 'Pendiente de pago' check(status in ('Pendiente de pago','Pagado','En preparación','Enviado','Entregado','Cancelado','Reembolsado')),
  contact jsonb not null,items jsonb not null,total bigint not null,shipping int not null,discount bigint not null,tracking text,payment text unique

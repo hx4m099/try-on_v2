@@ -9,12 +9,14 @@ Scripts alineados con los módulos del proyecto (inventario, probador virtual, g
 | `01_schema.sql` | Esquema completo de la base de datos. Incluye todas las tablas (`profiles`, `prendas`, `inventario`, `tryon_sessions`, etc.), índices, triggers y funciones. |
 | `02_policies.sql` | Configuración de seguridad. Habilita Row Level Security (RLS) en todas las tablas y define las políticas de acceso para lectura y escritura. |
 | `03_seed.sql` | Datos iniciales y de demostración. Incluye categorías, prendas de prueba, datos para el dashboard, y configuración de Storage Buckets. |
+| `08_academic_orders.sql` | Pedidos de prueba en Supabase, índices y permisos de servidor. Funciona sin instalar la tienda comercial 07. |
 
 ## Orden sugerido de ejecución
 
 1. `01_schema.sql` - Crea la estructura.
 2. `02_policies.sql` - Aplica la seguridad.
 3. `03_seed.sql` - Carga datos y configura almacenamiento.
+4. `08_academic_orders.sql` - Habilita el seguimiento de pedidos de prueba.
 
 Puedes ejecutar cada archivo desde la consola SQL de Supabase o mediante `psql`:
 

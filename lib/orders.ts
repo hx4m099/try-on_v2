@@ -19,7 +19,13 @@ export type Order = Quote & {
   tracking: string | null
   source: "shop" | "demo"
 }
+export function orderReference(id: string, demo: boolean) {
+  if (id.startsWith("DEMO-")) return id
+  return (demo ? "DEMO-" : "#") + id.slice(0, 8).toUpperCase()
+}
+
 export type OrderPage = {
+  topic?: string
   orders: Order[]
   total: number
   locations: Record<string, string>
@@ -27,6 +33,20 @@ export type OrderPage = {
 }
 
 export const dispatchSteps = ["Pagado", "En preparación", "Enviado", "Entregado"] as const
+export function countsAsSale(order: Pick<Order, "source" | "status">) {
+  return order.source === "shop" && dispatchSteps.some((step) => step === order.status)
+}
+
+export function matchesRetry(existing: Quote | undefined, quote: Quote) {
+  if (!existing || existing.items.length !== quote.items.length) return false
+  return (
+    existing.shipping === quote.shipping &&
+    existing.discount === quote.discount &&
+    existing.total === quote.total &&
+    existing.items.every((line, i) => line.sku === quote.items[i].sku && line.qty === quote.items[i].qty)
+  )
+}
+
 export const priorStatus: Record<DispatchStatus, OrderStatus> = {
   "En preparación": "Pagado",
   Enviado: "En preparación",
@@ -58,6 +78,7 @@ export function searchableOrder(order: Order) {
   return searchText(
     [
       order.id,
+      orderReference(order.id, order.source === "demo"),
       order.tracking,
       order.contact?.name,
       order.contact?.city,

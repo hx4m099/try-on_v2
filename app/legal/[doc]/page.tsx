@@ -2,12 +2,12 @@ import { notFound } from "next/navigation"
 const docs: Record<string, string[]> = {
   terminos: [
     "Términos y condiciones",
-    "TryOn opera en modo de prueba. No se generan cobros ni entregas reales. Los precios se expresan en pesos colombianos. La disponibilidad se valida al reservar el pedido. El probador muestra un ajuste aproximado y no garantiza la talla.",
+    "TryOn opera en modo de prueba. No se generan cobros ni entregas reales. Los precios se expresan en pesos colombianos. La compra simulada no reserva existencias. El probador muestra un ajuste aproximado y no garantiza la talla.",
     "Antes de operar comercialmente deben completarse razón social, NIT, domicilio, canales de atención y procedimiento de garantías. Los derechos legales del consumidor prevalecen.",
   ],
   privacidad: [
     "Privacidad y tratamiento de datos",
-    "El video y las fotos del probador se procesan localmente. El formulario académico no envía datos de contacto ni direcciones. Los comprobantes de prueba se guardan en el navegador. El carrito de invitado se guarda en el navegador.",
+    "El video y las fotos del probador se procesan localmente. El formulario académico no envía datos de contacto ni direcciones. Guardamos los artículos, importes, fecha, estado y guía de prueba en Supabase. Vinculamos cada pedido a tu cuenta o a un identificador de invitado mediante una cookie de 180 días. Si eliminas la cookie perderás el acceso a los pedidos de invitado. Los comprobantes antiguos siguen en tu navegador. El carrito de invitado se guarda en el navegador.",
     "Puedes consultar, actualizar, corregir y solicitar la supresión de tus datos o revocar la autorización cuando corresponda. Pendientes de revisión el responsable, plazos de conservación, transferencias y canal de consultas y reclamos.",
   ],
   envios: [

@@ -1,4 +1,4 @@
-import type { Order } from "@/lib/orders"
+import { orderReference, type Order } from "@/lib/orders"
 
 const shortDate = new Intl.DateTimeFormat("es-CO", {
   day: "numeric",
@@ -13,8 +13,7 @@ const time = new Intl.DateTimeFormat("es-CO", {
 })
 export const dateLabel = (order: Order) => shortDate.format(new Date(order.created))
 export const timeLabel = (order: Order) => time.format(new Date(order.created))
-export const shortId = (order: Order) =>
-  order.source === "demo" ? order.id : "#" + order.id.slice(0, 8).toUpperCase()
+export const shortId = (order: Order) => orderReference(order.id, order.source === "demo")
 export const pieces = (order: Order) => order.items.reduce((n, item) => n + item.qty, 0)
 
 // El archivo no incluye contactos, direcciones ni números de guía.

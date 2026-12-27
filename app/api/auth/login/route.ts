@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 
 import { signSessionToken } from "@/lib/auth/jwt"
 import { setSessionCookie } from "@/lib/auth/session"
-import { getSupabaseAdminClient } from "@/lib/supabase/server"
+import { newSupabaseServerClient } from "@/lib/supabase/server"
 import { loginSchema } from "@/lib/schemas/auth"
 
 export const runtime = "nodejs"
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
 
   try {
     const { email, password } = result.data
-    const supabase = getSupabaseAdminClient()
+    const supabase = newSupabaseServerClient()
 
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     if (error || !data.user) {

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 
-import { getSupabaseAdminClient } from "@/lib/supabase/server"
+import { newSupabaseServerClient } from "@/lib/supabase/server"
 import { registerSchema } from "@/lib/schemas/auth"
 
 export const runtime = "nodejs"
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   }
 
   const { email, password, nombre, telefono } = result.data
-  const supabase = getSupabaseAdminClient()
+  const supabase = newSupabaseServerClient()
 
   const { data, error } = await supabase.auth.signUp({
     email,
